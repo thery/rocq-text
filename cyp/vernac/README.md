@@ -65,3 +65,14 @@ coq-parse-argument); the rest of this directory builds in either switch.
 
 Not yet: nested steps and local scopes, the header's `by:` and `rules:`,
 French and Italian words, and writing the checked Markdown back.
+
+
+lists only Rocq's standard axioms (classical logic, functional
+extensionality, classical reals) and the axioms of primitive integers and
+floats (33 s).  In the switch `elpi4`, built in a separate copy of
+its sources, so that the .vo files of the repository (built with the
+switch `native`) are not overwritten:
+
+    rocq c -Q . CypV Cyp.v && rocq c -Q . CypV CypFile.v
+
+Role tags `{.fact}` and `{.claim}` after a formula are understood.
