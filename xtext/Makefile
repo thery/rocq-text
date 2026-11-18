@@ -27,7 +27,6 @@ elim_type.vo: elim_type.v Explain.vo
 partial.vo: partial.v Explain.vo
 	$(ROCQ) partial.v
 
-
 clean:
 	rm -f *.vo *.vok *.vos *.glob .*.aux
 

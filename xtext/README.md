@@ -312,7 +312,7 @@ is written `Prouvez G` at its place, is now `Explain_partial` (below).
 
 Files: `thesis.v` (the theses' examples, above), `stdlib.v` (40 lemmas
 of Rocq's Stdlib, explained from the library itself: `Time Explain
-proof, read from its compiled `.vo` files, not in `make all`: `make
+app_assoc to ...`).  `measure.sh f.v` prints, for each text, the time of
 `Explain` (Rocq's `Time`), the number of list items and the size;
 copy checked by cyp also loads Reals, Flocq and the exp files: the header
 written by xtext only requires the file of the theorem, and its notations
