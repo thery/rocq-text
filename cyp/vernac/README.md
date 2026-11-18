@@ -106,6 +106,7 @@ defines `square_pos`
 ([square_pos.v](square_pos.v)); a word `"by X"` in a step is its
 justification ([named_v.v](named_v.v)).  A false step leaves a condition
 that the Proof block cannot prove ([wrong.v](wrong.v)).
+(A lemma of the private case study has also been written this way.)
 
 ## How it works
 
