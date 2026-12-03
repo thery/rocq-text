@@ -15,7 +15,8 @@
 # driver built (dune build ./bin/cyp.exe).
 here=$(cd "$(dirname "$0")" && pwd)
 update=no; [ "${1:-}" = --update ] && update=yes
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 export CYP_LIB="$here/vernac"
 exe=${CYP_EXE:-$here/_build/default/bin/cyp.exe}
 [ -x "$exe" ] || { echo "examples_check: no driver $exe (dune build ./bin/cyp.exe)"; exit 2; }

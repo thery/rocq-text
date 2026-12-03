@@ -508,7 +508,7 @@ the command `Typst`, so that each formula elaborates in Rocq (see
 "Formulas as mathematics"); with `--code` they are Rocq code, as written,
 and nothing is required.  The command says how many formulas it shows as
 code (those that do not elaborate).  It
-needs the opam switch `elpi5` and `typst`; it compiles `Typst.vo` when it
+needs an opam switch with rocq-elpi 3.7.0 or later and `typst`; it compiles `Typst.vo` when it
 is older than its sources.  Typst is installed as a snap here: it reads
 and writes only under the home directory, not in `/tmp`.
 

@@ -7,13 +7,14 @@
 #                         the same checked by cyp, cyp's examples checked
 #   usage: sh site.sh [OUT]          (default: _site; under the home directory,
 #                                     typst is a snap)
-# Needs what `make` and textformat/gallery.sh need: the switch elpi5,
+# Needs what `make` and textformat/gallery.sh need: an opam switch with rocq-elpi >= 3.7.0,
 # typst 0.15, qpdf.  The repository is not written (cyp runs on a copy of
 # its examples).
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 out=${1:-$here/_site}
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)" || true
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 ulimit -v 8000000
 make -C "$here" all > /dev/null
 rm -rf "$out"; mkdir -p "$out"

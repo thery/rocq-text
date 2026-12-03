@@ -18,13 +18,13 @@ result.  The program `cyp` ([bin/cyp.ml](bin/cyp.ml)) is only a driver:
 it writes the small Rocq file that loads the proof's libraries and rules
 and runs this command.
 
-It needs the opam switch `elpi5` (Rocq 9.1.1, Elpi 4.0.0, rocq-elpi master
-4a8efd9: `coq.parse.argument`, coq-elpi pull request #1133, and
+It needs an opam switch with Rocq 9.1 and rocq-elpi 3.7.0 or later
+(`coq.parse.argument`, coq-elpi pull request #1133, and
 `coq.ltac.name-uvar`, which names the goals of a Proof block), and
 coq-itauto, which cyp runs for the name `tauto` (`tauto` may run for
 minutes on small goals that itauto closes at once).  The released
 coq-itauto 9.1.0 needs two fixes for Rocq 9, in the copy pinned in
-`elpi5` (`~/git/itauto-rocq9`): its opam file depends on `rocq-core` and
+the switch (`~/git/itauto-rocq9`): its opam file depends on `rocq-core` and
 `rocq-stdlib` instead of the `coq` meta-package (which would bring the
 standard library down to 9.0.0), and its classical mode (`Itauto
 Classic`, which cyp sets) looks for `Stdlib.Logic.Classical_Prop`, the
@@ -504,7 +504,7 @@ build): on saving a proof it runs `cyp --json`, colours each formula by
 its role, marks each step with a green ✓ or a red ✗, and shows the goal and
 Rocq's message of a failing step on hover.  Install it by linking the
 directory into `~/.vscode/extensions/`; set `cyp.command` to the command
-that runs cyp (for instance `opam exec --switch=elpi5 -- env
+that runs cyp (for instance `opam exec --switch=<switch> -- env
 CYP_LIB=/path/to/cyp/vernac cyp`).
 
 ## Departures from the 2003 paper

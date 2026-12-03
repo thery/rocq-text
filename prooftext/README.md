@@ -50,19 +50,20 @@ constants.
 
 ## Build
 
-Rocq 9.1.1, Elpi 4.0.0 and rocq-elpi master (opam switch `elpi5`, the
-switch of cyp).  prooftext needs two libraries that it shares with cyp, and
+Rocq 9.1 and rocq-elpi 3.7.0 or later (the opam switch of
+cyp).  prooftext needs two libraries that it shares with cyp, and
 nothing of cyp itself: the lexicon, `../lexicon` (logical name `Lexicon`,
 the words of each language), and textformat, `../textformat` (logical name
 `TextFormat`, [the format of proof texts](../textformat/README.md): the
 document and its writer, the header, formulas with their roles, the
 justifications `*X*{.just}`, fresh names, the tactics a text may name),
-and coq-itauto, the one of cyp (pinned in `elpi5`, see [cyp's
+and coq-itauto, the one of cyp (pinned in the switch, see [cyp's
 README](../cyp/README.md)), which prooftext runs for the name `tauto`, as
 cyp does:
 
 ```sh
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 make          # builds ExtractText.vo, then the example files, which write examples/*.md
 ```
 

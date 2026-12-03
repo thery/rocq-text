@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run cyp (the driver cyp/bin/cyp.ml, Cyp File, switch elpi5) on the given
+# Run cyp (the driver cyp/bin/cyp.ml, Cyp File) on the given
 # examples, copied to cyp-check/, one text at a time; print: name,
 # seconds, the nodes proved, not proved, and the remarks (▫️), or "failed"
 # (no checked text written).
@@ -17,7 +17,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 CYP=${CYP:-$here/../cyp/_build/default/bin/cyp.exe}
 CYP_LIB=${CYP_LIB:-$here/../cyp/vernac}
 export CYP_LIB
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 # the memory allowed per text, in GB: 8 by default, so that runs in
 # parallel fit on the machine; a hard text may get more (CYP_MEMORY_GB=16),
 # one such run at a time (some texts went over 16 GB)

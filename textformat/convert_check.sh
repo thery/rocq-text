@@ -21,11 +21,12 @@
 # ../cyp/tutorial/ch08_*): the converted text compared with its twin.
 # Prints the counts; the details in the log (the last line says where).
 # Needs: the cyp library compiled and the driver built (../cyp/README.md),
-# prooftext's libraries compiled (cd ../prooftext && make), the switch elpi5.
+# prooftext's libraries compiled (cd ../prooftext && make), an opam switch with rocq-elpi >= 3.7.0.
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 jobs=4; [ "${1:-}" = -j ] && jobs=$2
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 export CYP_LIB="$root/cyp/vernac"
 exe=${CYP_EXE:-$root/cyp/_build/default/bin/cyp.exe}
 [ -x "$exe" ] || { echo "convert_check: no driver $exe (cd ../cyp && dune build ./bin/cyp.exe)"; exit 2; }

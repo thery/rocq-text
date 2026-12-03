@@ -34,7 +34,7 @@
 #    links to the index, to the same text in French and checked by cyp,
 #    and back; the legend.
 #
-# Needs: the opam switch elpi5, typst, qpdf; prooftext built (cd prooftext && make).
+# Needs: an opam switch with rocq-elpi >= 3.7.0, typst, qpdf; prooftext built (cd prooftext && make).
 # typst (a snap) reads and writes only under the home directory, not /tmp.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
@@ -42,7 +42,8 @@ textformat=$(dirname "$here")
 repo=$(dirname "$textformat")
 out=$here/tests/out
 rm -rf "$out"; mkdir -p "$out"
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)" || true
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 ulimit -v 8000000
 prooftext_flags="-R $repo/prooftext ProofText"
 
@@ -167,13 +168,13 @@ typ=$out/syntaxes/praeclarum.structured.typ
 [ "$(grep -n 'Altogether' "$typ" | cut -d: -f1)" -gt "$(grep -n 'step("1.2"' "$typ" | cut -d: -f1)" ] \
   || { echo "FAIL praeclarum: the closing paragraph before the sub-items"; exit 1; }
 echo "ok   the closing paragraph after the sub-items"
-else echo "7. SKIPPED: no proposal examples ($pdir; set PROPOSAL_DIR to coq_tmp/proposal)"; fi
 # a free text has no list in the PDF: its nodes are spans (node), its
 # text is in paragraphs
 typ=$out/syntaxes/praeclarum.free.typ
 grep -q '#node("1.1")' "$typ" && ! grep -q 'steps((' "$typ" \
   || { echo "FAIL praeclarum.free: not written as paragraphs and spans"; exit 1; }
 echo "ok   a free text is paragraphs with spans"
+else echo "7. SKIPPED: no proposal examples ($pdir; set PROPOSAL_DIR to coq_tmp/proposal)"; fi
 
 echo "8. the round: prooftext's text, checked by cyp, then its PDF"
 cyp=$repo/cyp/_build/default/bin/cyp.exe

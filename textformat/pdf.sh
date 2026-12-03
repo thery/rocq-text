@@ -43,11 +43,12 @@
 #                   prefix R (CypV: CypV.Cyp is the file Cyp.v);
 #                   repeatable; no link without it;
 #
-# Needs: the opam switch elpi5 (rocq-elpi), typst (0.15).  Typst.vo is
+# Needs: an opam switch with rocq-elpi >= 3.7.0 (rocq-elpi), typst (0.15).  Typst.vo is
 # compiled when it is older than its sources.
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)" || true
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 ulimit -v 8000000
 
 # [elpi_clause PRED A B]: the Elpi clause textformat.PRED "A" "B". (after a

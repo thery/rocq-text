@@ -1,6 +1,6 @@
 # cyp inside Rocq: Cyp File and Cyp Lemma
 
-The library [Cyp.v](Cyp.v) (Rocq-Elpi, opam switch `elpi5`) is cyp
+The library [Cyp.v](Cyp.v) (Rocq-Elpi 3.7.0 or later) is cyp
 itself: what a proof means, how its nodes are checked, and how the
 Markdown is read and written back.  It gives two commands.
 
@@ -79,7 +79,7 @@ Lemma: [vc_demo.v](vc_demo.v); the node 3, `[c3]:`, in
 [bare_demo.v](bare_demo.v)).  The proof is closed by `CypQed.`, not
 `Qed.` (Rocq-Elpi does not let `Qed` close a proof opened by an Elpi
 command).  The names are given by `coq.ltac.name-uvar` of rocq-elpi
-master (switch `elpi5`).  Ltac cannot read the name of a goal: a tactic
+3.7.0 or later.  Ltac cannot read the name of a goal: a tactic
 run on every goal (`all: tac.`) does not know which condition it is on.
 
 `CypFile "proof.md".`, used by the program `cyp`, has no Proof block:

@@ -6,7 +6,8 @@
 # the times printed by CYP_TIME; OUTDIR/NAME.json: the statuses of the steps.
 out=$1; mkdir -p "$out"; out=$(cd "$out" && pwd)
 here=$(cd "$(dirname "$0")" && pwd)
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 export CYP_LIB="$here/vernac" CYP_TIME=1
 exe=${CYP_EXE:-$here/_build/default/bin/cyp.exe}
 ulimit -v 8000000

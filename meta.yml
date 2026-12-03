@@ -56,10 +56,10 @@ dependencies:
     `rocq-textformat` (this repository: lexicon and textformat)
 - opam:
     name: rocq-elpi
-    version: '{(>= "3.5.1")}'
+    version: '{(>= "3.7.0")}'
   description: |-
-    [Rocq-Elpi](https://github.com/LPCIC/coq-elpi) 3.5.1 or later (master
-    from 4a8efd9: `coq.parse.argument`, `coq.ltac.name-uvar`)
+    [Rocq-Elpi](https://github.com/LPCIC/coq-elpi) 3.7.0 or later
+    (`coq.parse.argument`, `coq.ltac.name-uvar`)
 - opam:
     name: coq-itauto
     version: '{(>= "9.1.0")}'
@@ -89,7 +89,7 @@ build: |-
   ## Building and tests
 
   The three packages from the sources (opam switch with the dependencies
-  above, as `elpi5`: Rocq 9.1.1, Elpi 4.0.0, rocq-elpi master):
+  above: Rocq 9.1, rocq-elpi 3.7.0 or later):
 
   ```shell
   git clone https://github.com/thery/rocq-text.git
@@ -105,6 +105,10 @@ build: |-
                 # prooftext's examples, cyp (examples_check.sh, tutorial/check.sh),
                 # the converter (textformat/convert_check.sh), Typst (textformat/typst/check.sh)
   ```
+
+  The test scripts run in the current opam switch; set `OPAM_SWITCH`
+  (and `OPAMROOT` if needed) to run them in another one, for instance
+  `OPAM_SWITCH=elpi7 make test`.
 
   `make install PART=textformat` (or `prooftext`, `cyp`) installs one part
   (`make install`: all three).  Without installing, cyp is run with

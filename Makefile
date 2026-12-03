@@ -5,7 +5,7 @@
 #
 #   make                 the three parts (from the sources, one repository)
 #   make textformat | prooftext | cyp
-#   make test            the tests of all parts (switch elpi5, see README.md)
+#   make test            the tests of all parts (current opam switch or OPAM_SWITCH, see README.md)
 #   make install PART=textformat|prooftext|cyp   (default: all three; BINDIR for cyp)
 #   make clean
 ROCQ = rocq c

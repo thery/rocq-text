@@ -5,7 +5,7 @@
 `sh cyprun.sh name...` copies each text to `cyp-check/`, adds a
 `flags:` line to its header (so that `Require Import ProofText.<file>`
 finds the example files), and runs cyp's driver (`cyp/bin/cyp.ml`, which runs
-`Cyp File` in the switch `elpi5`; `CYP_LIB` the directory where
+`Cyp File` in an opam switch with rocq-elpi 3.7.0 or later; `CYP_LIB` the directory where
 `cyp/vernac/Cyp.v` is compiled), one text at a time, under `nice`, with
 at most 8 GB of memory per text.  It prints, per text, the time and the
 list items proved / not proved / not checked (`cyp-check/results.tsv`).

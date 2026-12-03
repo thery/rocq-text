@@ -13,7 +13,8 @@
 # cyp/_build/default/bin/cyp.exe (or CYP_EXE).
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 export CYP_LIB="$root/cyp/vernac"
 exe=${CYP_EXE:-$root/cyp/_build/default/bin/cyp.exe}
 ulimit -v 8000000

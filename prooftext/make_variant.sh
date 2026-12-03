@@ -10,7 +10,8 @@
 # files are compiled again with them.
 name=$1; shift
 for setting in "$@"; do export "$setting"; done
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 here=$(pwd)
 lexicon=$(cd ../lexicon && pwd)
 textformat=$(cd ../textformat && pwd)

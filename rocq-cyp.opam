@@ -43,7 +43,7 @@ depends: [
   "coq" {(>= "9.1")}
   "dune" {>= "3.0"}
   "rocq-textformat" {= version}
-  "rocq-elpi" {(>= "3.5.1")}
+  "rocq-elpi" {(>= "3.7.0")}
   "coq-itauto" {(>= "9.1.0")}
   "rocq-stdlib" 
 ]

@@ -17,7 +17,8 @@ xt=$(cd "$here/.." && pwd)
 lex=$(cd "$xt/../lexicon" && pwd)
 pt=$(cd "$xt/../textformat" && pwd)
 CYP_LIB=${CYP_LIB:-$(cd "$xt/../cyp/vernac" && pwd)}
-eval "$(opam env --root=/home/thery/opam-rocq.9.1.0 --switch=elpi5 2>/dev/null)"
+# the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
+if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 ulimit -v $(( ${CYP_MEMORY_GB:-8} * 1000000 ))
 mkdir -p "$out/probe"; out=$(cd "$out" && pwd)
 # Probe.v is compiled in OUTDIR/probe: prooftext/ is mapped to ProofText, gaps/ with it
