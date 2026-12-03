@@ -118,13 +118,29 @@ one machine):
 | "that is" (4) | 2572 | 293478 | 12.2 |
 | all | 905 | 113685 | 6.5 |
 
-The tactics shorten the texts by 65 % in items; the inferable arguments
-alone change no text; the formulas that type-check and "that is" make
+The tactics shorten the texts by 65 % in items; the formulas that type-check and "that is" make
 them slightly longer (by 0.5 % and 0.03 % in characters).  With all four,
 the texts have 65 % fewer items, and are generated in 6.5 s in all.
 (An earlier round, before 6.4.1 and before the tree, on 76 texts: 2916
 items with none, 1856 with all; the inferable arguments alone then took
 17 % of the items off.)
+
+The inferable arguments are a rule of the direct translation only (the
+staged one, the default, names every argument: [staged
+translation](staged-translation.md)), so they change no text above.
+With `PROOFTEXT_TRANSLATION=direct` (same texts, same day):
+
+| mechanisms on (direct) | list items | characters | generation time (s) |
+|---|---|---|---|
+| none | 1976 | 287277 | 17.4 |
+| formulas that type-check (3a) | 1976 | 295740 | 21.1 |
+| inferable arguments (3b) | 1581 | 229150 | 13.5 |
+| tactics (5) | 1280 | 177293 | 9.8 |
+| "that is" (4) | 2031 | 305443 | 17.3 |
+| all | 1167 | 166674 | 9.1 |
+
+There the inferable arguments take 20 % of the items off, the tactics
+35 %, all four 41 %.
 
 Per text: items and characters with no mechanism and with all, and the
 generation time with all.
