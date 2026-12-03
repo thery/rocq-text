@@ -475,11 +475,11 @@ differently (the rule above).
 
 Tests: `bash convert_check.sh` (8 minutes, 4 runs of cyp at a time;
 `-j N` for N): every public text (cyp's examples, tutorial and demos,
-prooftext's examples in all their languages, the proposal's examples, 247
+prooftext's examples in all their languages, the proposal's examples, 248
 texts) converted to the other style and back, the trees checked by cyp
 (cyp's `.cyp.json`, line numbers aside), and the twins written by hand
-compared; it prints the counts.  Today: the 247 trees are the same; back
-in their style, 239 texts are the same (all the 190 of prooftext), 8
+compared; it prints the counts.  Today: the 248 trees are the same; back
+in their style, 240 texts are the same (all the 190 of prooftext), 8
 differ for the reasons above (the 6 free texts, a span in a structured
 text, an unclosed `[`).
 
