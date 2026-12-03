@@ -10,7 +10,7 @@ tr-lam (fun _ A _ as T) Ctx Path P :-
 % [lam-run K Acc T FT Fl Ctx Path P]: the text P of the abstraction T of
 % conclusion FT: its leading binders of kind K gathered in Acc (an induction
 % hypothesis where the flags Fl say so), then its body translated under them
-pred lam-run i:bk, i:list binder, i:term, i:string, i:list bool, i:ctx, i:list int, o:pf.
+pred lam-run i:bk, i:list binder, i:term, i:part, i:list bool, i:ctx, i:list int, o:pf.
 lam-run K Acc (fun N A F) FT Fl Ctx Path P :- binder-kind A K1, K1 = K, !,
   (if (Fl = [F0|Fr]) true (F0 = ff, Fr = [])),
   binder-name N N1 Id,
@@ -25,45 +25,40 @@ lam-run K Acc Body FT Fl Ctx Path P :-
 % [lam-text K Bs FT LB Ctx P]: the text of binders Bs of kind K over the
 % lines LB of the body: a Let, an Assume, a Consider or a Choose line with
 % LB as sub-lines, and the conclusion FT (none under a star)
-pred lam-text i:bk, i:list binder, i:string, i:list line, i:ctx, o:pf.
+pred lam-text i:bk, i:list binder, i:part, i:list line, i:ctx, o:pf.
 lam-text bk-let Bs FT LB Ctx (prf [it H LB] C) :-
-  let-lines Bs Ls, std.map Ls (l\ s\ sigma T\ l = it T [], end-dot T s) Ss,
-  std.string.concat " " Ss H,
-  concl Ctx [wd "proved", tx FT] C.
-lam-text bk-assume Bs FT LB Ctx (prf [it H LB] C) :-
+  let-lines Bs Ls, std.map Ls end-dot H,
+  concl Ctx [wd "proved", FT] C.
+lam-text bk-assume Bs FT LB Ctx (prf [it [[wd "assume", enum L]] LB] C) :-
   std.map Bs assume-text L,
-  sentence [wd "assume", enum L] H,
-  concl Ctx [wd "proved", tx FT] C.
-lam-text bk-set [b _ Id FA] FT LB Ctx (prf [it H LB] C) :- !,
-  declaration-formula [Id] FA V, textformat.untagged-formula Id X,
-  sentence [wd "consider", tx V] H,
-  concl Ctx [wd "have", tx FT, tx ",", wd "since", tx X, wd "arbitrary"] C.
-lam-text bk-set Bs FT LB Ctx (prf [it H LB] C) :-
-  std.map Bs (x\ y\ sigma Id FA\ x = b _ Id FA,
-     declaration-formula [Id] FA y) L,
-  std.map L (v\ p\ p = [tx v]) L1,
-  sentence [wd "choose", enum L1] H,
-  concl Ctx [wd "thus-have", tx FT] C.
+  concl Ctx [wd "proved", FT] C.
+lam-text bk-set [b _ Id FA] FT LB Ctx (prf [it [[wd "consider", V]] LB] C) :- !,
+  declaration-formula [Id] FA V,
+  concl Ctx [wd "have", FT, tx ",", wd "since", untagged Id, wd "arbitrary"] C.
+lam-text bk-set Bs FT LB Ctx (prf [it [[wd "choose", enum L]] LB] C) :-
+  std.map Bs (x\ y\ sigma Id FA V\ x = b _ Id FA,
+     declaration-formula [Id] FA V, y = [V]) L,
+  concl Ctx [wd "thus-have", FT] C.
 
 % [assume-text B Ps]: the hypothesis of the binder B, with its name, as it
 % is written in an Assume line ("the induction hypothesis" for an ih)
 pred assume-text i:binder, o:list part.
-assume-text (b _ Id FA) Ps :- textformat.formula rhyp FA F, with-name F Id Ps.
-assume-text (bih Id FA) [wd "ih" | Ps] :- textformat.formula rhyp FA F, with-name F Id Ps.
+assume-text (b _ Id FA) Ps :- with-name (fml rhyp FA) Id Ps.
+assume-text (bih Id FA) [wd "ih" | Ps] :- with-name (fml rhyp FA) Id Ps.
 
 % [concl Ctx Ps C]: the closing sentence Ps of a node, or none when the
 % context is star (the conclusion is said by the caller)
 pred concl i:ctx, i:list part, o:option line.
 concl star _ none.
-concl nostar Ps (some (it S [])) :- sentence Ps S.
+concl nostar Ps (some (it [Ps] [])).
 
 % "Let A B : T" for consecutive binders with the same type
-pred let-lines i:list binder, o:list line.
+pred let-lines i:list binder, o:list (list part).
 let-lines [] [].
-let-lines [b _ Id FA|Bs] [it S []|Ls] :-
+let-lines [b _ Id FA|Bs] [[wd U, V]|Ls] :-
   same-type FA Bs Ids Rest,
   declaration-formula [Id|Ids] FA V,
-  (if (Ids = []) (U = "let") (U = "let-plural")), sentence [wd U, tx V] S,
+  (if (Ids = []) (U = "let") (U = "let-plural")),
   let-lines Rest Ls.
 
 % [same-type FA Bs Ids Rest]: the names Ids of the binders at the head of Bs
@@ -86,20 +81,19 @@ tr-let R N Ty V F Ctx Path P :-
       (tr V nostar Path PV, dashed PV L0, named-line L0 Id L1,
        unwrap PB (prf LB C), P = prf [L1|LB] C)
       % the variable scopes over the text of the rest, its sub-lines
-      (ppf V FV, ppf Ty FTy,
-       textformat.formula rvar {calc (Id ^ " : " ^ FTy ^ " := " ^ FV)} LV,
-       sentence [wd "let", tx LV] SL, flatten PB LB,
-       P = prf [] (some (it SL LB)))).
+      (ppf V FV, ppf Ty FTy, flatten PB LB,
+       P = prf [] (some (it [[wd "let", fml rvar {calc (Id ^ " : " ^ FTy ^ " := " ^ FV)}]] LB)))).
 
 % [named-line L N L1]: the line L, its conclusion named N, the name right
-% after the formula: `C`{.claim} (N)
+% after the formula: `C`{.claim} (N); the conclusion is in the last
+% sentence (merged-text)
 pred named-line i:line, i:string, o:line.
-named-line (it S Ch) N (it S1 Ch) :- named-claim S N S1.
-named-line (with-closing S Ch C) N (with-closing S Ch C1) :- named-claim C N C1.
+named-line (it S Ch) N (it S1 Ch) :- on-last (named-claim N) S S1.
+named-line (with-closing S Ch C) N (with-closing S Ch C1) :- on-last (named-claim N) C C1.
 
-% [named-claim S N S1]: the sentence S with the name (N) right after its
-% conclusion `C`{.claim}, or at its end when it has none
-pred named-claim i:string, i:string, o:string.
-named-claim S N S1 :- rex.match ".*`{[.]claim}" S, !,
-  rex.replace "`{[.]claim}" {calc ("`{.claim} (" ^ N ^ ")")} S S1.
-named-claim S N S1 :- S1 is S ^ " (" ^ N ^ ")".
+% [named-claim N Ps Ps1]: the sentence Ps with the name (N) right after its
+% claim, or at its end when it has none
+pred named-claim i:string, i:list part, o:list part.
+named-claim N [fml rclaim C | Ps] [fml rclaim C, tx "(", nm N, tx ")" | Ps] :- !.
+named-claim N [P | Ps] [P | Ps1] :- named-claim N Ps Ps1.
+named-claim N [] [tx "(", nm N, tx ")"].

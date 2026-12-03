@@ -17,7 +17,7 @@ top-run Acc (fun N A F) Ty Stmt L :- not (statement-stops-at Ty N A), !,
   pi x\ (decl x N1 A, ctx-name Id) => top-run [b K Id FA|Acc] (F x) (B x) Stmt L.
 top-run Acc Body Ty0 Stmt L :-
   std.rev Acc Bs, beta-ty Ty0 Ty, formula rclaim Ty FT,
-  statement Bs Ss, sentence [wd "we-prove", tx FT, tx "."] WP, std.append Ss [WP] Ss1,
+  statement Bs Ss, sentence [wd "we-prove", FT, tx "."] WP, std.append Ss [WP] Ss1,
   std.string.concat " " Ss1 Stmt,
   (if (staged-mode)
      % (thesis 3.3.4: the body has the statement as required type; an
@@ -36,9 +36,7 @@ statement [b bk-assume Id FA|Bs] [S|Ss] :- !,
   sentence [wd "assume", enum Hs, tx "."] S,
   statement Rest Ss.
 statement Bs [S|Ss] :-
-  let-run Bs Ls Rest, let-lines Ls Lines,
-  std.map Lines (l\ s\ sigma T\ l = it T [], s is T ^ ".") L,
-  std.string.concat " " L S,
+  let-run Bs Ls Rest, let-lines Ls Ss0, std.map Ss0 end-dot Ss1, text-string Ss1 S,
   statement Rest Ss.
 
 % [assume-run Bs Hs Rest]: the hypotheses Hs of the Assume binders at the
@@ -74,9 +72,9 @@ proof-text Title Path Body Type
 % punctuation mark
 pred document-step i:line, o:textformat.step.
 document-step (it S Ch) (textformat.step textformat.unplaced S1 Steps) :-
-  end-dot S S1, std.map Ch document-step Steps.
+  text-string S S1, std.map Ch document-step Steps.
 document-step (with-closing S Ch C) (textformat.closed-step textformat.unplaced S1 Steps C1) :-
-  end-dot S S1, end-dot C C1, std.map Ch document-step Steps.
+  text-string S S1, text-string C C1, std.map Ch document-step Steps.
 
 % The fields of the header, for cyp: the libraries (prooftext-header-require)
 % and the module of the theorem, so that the lemmas it uses are known

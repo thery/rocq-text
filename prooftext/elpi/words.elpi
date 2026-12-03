@@ -7,17 +7,20 @@
 % phrase that gives the role of the formula after it, which is also a
 % phrase of the reading table [phrase], and [write-word Lang Use Words] for the
 % other words.  A sentence is a list of parts: [wd Use], the phrase of a
-% use in the language of the text, and [tx S], text as it is (formulas,
-% names, punctuation).  The language is the switch "lang" (switches.elpi).
+% use in the language of the text, [tx S], text as it is (names,
+% punctuation), and the formulas [fml R F] and [untagged F].  The text
+% of a line is a list of sentences, turned into a string at the end
+% (text-string).  The language is the switch "lang" (switches.elpi).
 kind part type.
 type wd string -> part.
 type tx string -> part.
-% a formula, from its term, with its role for cyp: `F`{.claim}
-type fml role -> term -> part.
-% a formula, from its term, with no role: `F`, shown and not used by cyp
+% a formula, printed (under the binders where it is built), with its role
+% for cyp: `F`{.claim}
+type fml role -> string -> part.
+% a formula, printed, with no role: `F`, shown and not used by cyp
 % (a witness, the object of an induction, the first form of "A, that is
 % B")
-type untagged term -> part.
+type untagged string -> part.
 % a name (of a hypothesis, a constant, ...), as it is
 type nm string -> part.
 % a justification, written where the sentence names it: the name of a
@@ -82,8 +85,8 @@ scope-end (tx S) :- std.mem! [",", ".", ":", ";"] S.
 pred part-text i:part, o:string.
 part-text (wd U) S :- word U S.
 part-text (tx S) S.
-part-text (fml R T) S :- formula R T S.
-part-text (untagged T) S :- ppf T F, textformat.untagged-formula F S.
+part-text (fml R F) S :- textformat.formula R F S.
+part-text (untagged F) S :- textformat.untagged-formula F S.
 part-text (nm N) N.
 part-text (jst N) S :- textformat.justification-name N S.
 part-text (enum Ls) S :- enumeration Ls Ps, text-of-parts Ps S.
@@ -97,11 +100,10 @@ join-words [A, B | L] S :-
   (if (rex.match "^[,.:;)]" B ; rex.match ".*($" A) (Sp = "") (Sp = " ")),
   A1 is A ^ Sp ^ B, join-words [A1 | L] S.
 
-% [with-name X N Ps]: the text X followed by the name N in parentheses: a
-% hypothesis and its name, `A`{.hyp} (h), an inductive type and its rule,
-% or (or_ind)
-pred with-name i:string, i:string, o:list part.
-with-name X N [tx X, tx "(", tx N, tx ")"].
+% [with-name X N Ps]: the part X followed by the name N in parentheses: a
+% hypothesis and its name, `A`{.hyp} (h), a conclusion and its name
+pred with-name i:part, i:string, o:list part.
+with-name X N [X, tx "(", nm N, tx ")"].
 
 % [enumeration Ls Ps]: the lists of parts Ls as an enumeration: "A", "A and
 % B", "A, B and C"
@@ -118,8 +120,17 @@ separated _ [] [].
 separated _ [L] L :- !.
 separated Sep [L | Ls] Ps :- separated Sep Ls Ps1, std.append L Sep L1, std.append L1 Ps1 Ps.
 
-% [end-dot S S1]: the text S ending with a punctuation mark (a period
-% added if it has none)
-pred end-dot i:string, o:string.
-end-dot S S :- rex.match "^.*[:.,]$" S, !.
-end-dot S S1 :- S1 is S ^ ".".
+% [end-dot Ps Ps1]: the sentence Ps ending with a punctuation mark (a
+% period added if it has none)
+pred end-dot i:list part, o:list part.
+end-dot Ps Ps :- std.rev Ps [tx M | _], std.mem! [":", ".", ","] M, !.
+end-dot Ps Ps1 :- std.append Ps [tx "."] Ps1.
+
+% [on-last F Ss Ss1]: the sentences Ss, the last one changed by F
+pred on-last i:(pred i:list part, o:list part), i:list (list part), o:list (list part).
+on-last F Ss Ss1 :- std.rev Ss [L | Init], F L L1, std.rev [L1 | Init] Ss1.
+
+% [text-string Ss S]: the sentences Ss, each capitalised, joined by spaces,
+% the last one ending with a punctuation mark
+pred text-string i:list (list part), o:string.
+text-string Ss S :- on-last end-dot Ss Ss1, std.map Ss1 sentence Strs, std.string.concat " " Strs S.

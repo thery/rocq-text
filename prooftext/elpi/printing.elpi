@@ -66,17 +66,21 @@ fresh U N N1 Id :- coq.name->id N Id0,
 % the formula printed so that it type-checks again (defined in reparse.elpi)
 pred ppf i:term, o:string.
 
-% [formula Role T S]: the formula T, printed so that it type-checks again,
-% with its role for cyp: rclaim (proved by the step), rhyp, rvar, rfact
-% (shown only); ../textformat/formulas.elpi
-pred formula i:role, i:term, o:string.
-formula Role T S :- ppf T S0, textformat.formula Role S0 S.
+% [formula Role T P]: the formula T, printed so that it type-checks again,
+% as a part with its role for cyp: rclaim (proved by the step), rhyp, rvar,
+% rfact (shown only); ../textformat/formulas.elpi
+pred formula i:role, i:term, o:part.
+formula Role T (fml Role S) :- ppf T S.
+
+% [untagged-formula T P]: the formula T, printed, as a part with no role
+pred untagged-formula i:term, o:part.
+untagged-formula T (untagged S) :- ppf T S.
 
 % [declaration-formula Ids Type S]: the variables Ids of type Type (printed),
 % as the formula of their declaration: `x y : A`{.var}
-pred declaration-formula i:list string, i:string, o:string.
-declaration-formula Ids Type S :-
-  std.string.concat " " Ids Vars, textformat.formula rvar {calc (Vars ^ " : " ^ Type)} S.
+pred declaration-formula i:list string, i:string, o:part.
+declaration-formula Ids Type (fml rvar S) :-
+  std.string.concat " " Ids Vars, S is Vars ^ " : " ^ Type.
 
 % ------------------------------------------------------------------
 % Beta-reduction

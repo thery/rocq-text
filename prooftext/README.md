@@ -79,10 +79,10 @@ accumulate.  The writer is in `elpi/`, one file per subject, loaded in this orde
 
 | file | what it does |
 |---|---|
-| `text-tree.elpi` | the data of a text: lines with sub-lines (and a closing paragraph), the text of a proof (its lines and its conclusion), kinds of binders and of arguments, the \* context |
-| `printing.elpi` | terms: the names of the context, the terms sent to Rocq (`away-from-context`, `whnf`), printing (`pp`, bound names renamed, fresh names of binders), formulas with their roles (`formula`), beta-reduction |
 | `switches.elpi` | the switches (`switch`, see "Switches"), and `PROOFTEXT_OFF` |
-| `words.elpi` | sentences: a sentence is a list of parts (phrases of the lexicon, text, formulas, enumerations "A, B and C"), `sentence` writes it in the language of the text |
+| `words.elpi` | sentences: a sentence is a list of parts (phrases of the lexicon, text, formulas with their roles, enumerations "A, B and C"); the text of a line is a list of sentences, written in the language of the text at the end (`text-string`) |
+| `text-tree.elpi` | the data of a text: lines (lists of sentences) with sub-lines (and a closing paragraph), the text of a proof (its lines and its conclusion), kinds of binders and of arguments, the \* context |
+| `printing.elpi` | terms: the names of the context, the terms sent to Rocq (`away-from-context`, `whnf`), printing (`pp`, bound names renamed, fresh names of binders), formulas with their roles (`formula`), beta-reduction |
 | `reparse.elpi` | formulas that type-check again (the implicit arguments to print); the type of a term (`typ`); the name of a justification (`justification-of`, `short-name`) |
 | `kinds.elpi` | the kind of a binder (`Let`, `Assume`, arbitrary element) and of an argument (specialisation, modus ponens); with the switch `naming`, a binder the rest of the type depends on is a variable (thesis Fig. 4.13) |
 | `inductive.elpi` | introduction, elimination and rewriting theorems, recognised by their type |
@@ -304,8 +304,8 @@ writer's phrases:
   analysis"`, `"base" "base"`).
 
 A sentence is written as a list of parts, `wd Use` (the phrase of a use in
-the language of the text) and `tx S` (formulas, names, punctuation), joined
-by spaces (`text-of-parts` in `elpi/words.elpi`); a sentence that starts with a phrase
+the language of the text), `tx S` (names, punctuation) and `fml R F` (a
+formula F, printed where it is built, with its role R), joined by spaces (`text-of-parts` in `elpi/words.elpi`); a sentence that starts with a phrase
 has its first letter capitalised, by the capital letters of the lexicon
 (`sentence`).  The same lists serve every language: only the table changes,
 so a text in another language has the structure, the formulas and the

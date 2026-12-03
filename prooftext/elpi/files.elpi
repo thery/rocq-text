@@ -25,10 +25,10 @@ accumulate "TextFormat/maths".
 accumulate "TextFormat/maths-typst".
 accumulate "TextFormat/links".
 accumulate "TextFormat/typst".
-accumulate "text-tree".
-accumulate "printing".
 accumulate "switches".
 accumulate "words".
+accumulate "text-tree".
+accumulate "printing".
 accumulate "reparse".
 accumulate "kinds".
 accumulate "inductive".
