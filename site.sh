@@ -25,8 +25,15 @@ ex=$out/.work/examples   # named examples: gallery.sh keeps no directory for it
 mkdir -p "$out/.work"; cp -r "$here/cyp/examples" "$ex"
 rm -f "$ex"/*.checked.md
 export CYP_LIB="$here/cyp/vernac"
+# exit code 1 (a step not proved: some examples show errors) is expected;
+# 2 (cyp cannot run) or no checked text written stops the site
 for f in "$ex"/*.md; do
-  (cd "$ex" && "$here/cyp/_build/default/bin/cyp.exe" "$(basename "$f")" > /dev/null 2>&1) || true
+  b=$(basename "$f" .md)
+  rc=0
+  (cd "$ex" && "$here/cyp/_build/default/bin/cyp.exe" "$b.md" > "$out/.work/$b.log" 2>&1) || rc=$?
+  if [ $rc -ge 2 ] || [ ! -f "$ex/$b.checked.md" ]; then
+    echo "site.sh: cyp failed on cyp/examples/$b.md (exit $rc):"; cat "$out/.work/$b.log"; exit 1
+  fi
 done
 
 pt="-R $here/prooftext ProofText"
