@@ -85,3 +85,26 @@ Elpi Accumulate prooftext.db lp:{{
 }}.
 
 ExtractText imp_trans.
+
+(* ------------------------------------------------------------------ *)
+(* 9. Arithmetic *)
+
+(* A long subproof (here: of at least 50 nodes) is first tried with
+   tactics; one whose conclusion is arithmetic (an equality or an order on
+   nat, Z, N, or R with ArithReals) is named "arith".  Pos.lt, the order
+   of the positive numbers, is not in the list: its step reads "lia". *)
+From Stdlib Require Import PArith Lia.
+Elpi Accumulate prooftext.db lp:{{
+  :before "prooftext-threshold" prooftext-threshold 50 :- !.
+}}.
+Lemma pos_lt (p q : positive) :
+  (p <= q)%positive -> (forall n : nat, n = n) /\ (p < q + 1)%positive.
+Proof. intro H. split; [reflexivity | lia]. Qed.
+
+ExtractText pos_lt.
+
+(* ProofText Arith adds a relation (or, with Type, a type for equalities)
+   to the list, until the end of the file. *)
+ProofText Arith Relation Pos.lt.
+
+ExtractText pos_lt.

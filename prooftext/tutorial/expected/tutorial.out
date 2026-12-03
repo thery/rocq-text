@@ -85,4 +85,18 @@ Let A B C : Prop. Assume A -> B (f), B -> C (g) and A (a). We prove C.
   - By a we have A.
 - By application, we have C.
 
+Let p q : positive. Assume (p <= q)%positive (H). We prove (forall n : nat, n = n) /\ (p < q + 1)%positive.
+
+- We have proved forall n0 : nat, n0 = n0.
+  - Let us choose arbitrarily n : nat. By definition of eq (eq_refl), we have n = n.
+- By lia we have (p < q + 1)%positive.
+- So by definition of and (conj), we have (forall n : nat, n = n) /\ (p < q + 1)%positive.
+
+Let p q : positive. Assume (p <= q)%positive (H). We prove (forall n : nat, n = n) /\ (p < q + 1)%positive.
+
+- We have proved forall n0 : nat, n0 = n0.
+  - Let us choose arbitrarily n : nat. By definition of eq (eq_refl), we have n = n.
+- By arith we have (p < q + 1)%positive.
+- So by definition of and (conj), we have (forall n : nat, n = n) /\ (p < q + 1)%positive.
+
 exit 0

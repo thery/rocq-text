@@ -24,7 +24,7 @@ textformat:
 
 # prooftext/Makefile builds ExtractText.vo, then its examples (which are its tests)
 prooftext: textformat
-	$(MAKE) -C prooftext ExtractText.vo
+	$(MAKE) -C prooftext ExtractText.vo ArithReals.vo
 
 cyp: textformat
 	cd cyp && dune build ./bin/cyp.exe
@@ -66,7 +66,7 @@ install-textformat:
 	cd textformat && $(call install_files,$(USERCONTRIB)/TextFormat,*.elpi Tactics.v Tactics.vo Tactics.glob Convert.v Convert.vo Typst.v Typst.vo)
 
 install-prooftext:
-	cd prooftext && $(call install_files,$(USERCONTRIB)/ProofText,ExtractText.v ExtractText.vo ExtractText.glob elpi/*.elpi)
+	cd prooftext && $(call install_files,$(USERCONTRIB)/ProofText,ExtractText.v ExtractText.vo ExtractText.glob ArithReals.v ArithReals.vo ArithReals.glob elpi/*.elpi)
 
 install-cyp:
 	cd cyp/vernac && $(call install_files,$(USERCONTRIB)/CypV,Gaps.v Gaps.vo Cyp.v Cyp.vo elpi/*.elpi)

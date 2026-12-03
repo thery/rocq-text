@@ -73,9 +73,10 @@ sh examples_check.sh   # the same in a copy, compared with the committed example
 
 `ExtractText.v` defines the commands `ExtractText` and `ExtractText_partial`, the
 database `prooftext.db` (the parameters: tactics, thresholds, switches, the
-header's libraries) and loads the lexicon, textformat and the writer, all
+header's libraries, what is arithmetic) and the command `ProofText Arith`,
+and loads the lexicon, textformat and the writer, all
 listed in `elpi/files.elpi` (each by its logical path), which both commands
-accumulate.  The writer is in `elpi/`, one file per subject, loaded in this order:
+accumulate; `ArithReals.v` makes the reals arithmetic.  The writer is in `elpi/`, one file per subject, loaded in this order:
 
 | file | what it does |
 |---|---|
@@ -207,7 +208,14 @@ Let `A B : Prop`{.var}. Assume `A \/ B`{.hyp} (h). We prove `B \/ A`{.claim}.
   tactic-built steps, each as cyp runs it, with no time limit; a step
   whose conclusion is arithmetic (an equality or an order on `nat`, `Z`,
   `N`, `R`, or the negation of one) is named `arith` (`lia`, then
-  `tauto`).  What each runs and its bound: ["No time
+  `tauto`).  What is arithmetic is a table of `prooftext.db`: the types
+  `prooftext-arith-type` (for `=`) and the relations
+  `prooftext-arith-relation`, by default `nat`, `Z`, `N` and their `<=`,
+  `<`, `>=`, `>`; `From ProofText Require Import ArithReals.` adds `R`
+  and its orders (`reals.v` does).  `ProofText Arith Type Q.` and
+  `ProofText Arith Relation Qle.` add yours, until the end of the file
+  and in the files that require it ([TUTORIAL.md](TUTORIAL.md#9-arithmetic)).
+  What each runs and its bound: ["No time
   limit"](doc/contraction-eliminations-partial.md#2-contraction-of-application-steps-thesis-342-fig-311-313).
   The tactic check of a contraction is prooftext's addition, so that cyp can
   check the text; the thesis's guarded contraction (3.4.2, Fig. 3.13) is

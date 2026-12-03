@@ -1,7 +1,7 @@
 # Build the command and regenerate the examples (examples/*.md).
 ROCQ = rocq c -R . ProofText -Q ../lexicon Lexicon -Q ../textformat TextFormat
 
-all: ExtractText.vo paper.vo lemmas.vo inductive.vo thesis.vo stdlib.vo elim_type.vo partial.vo vocab_check.vo selection.vo subproofs.vo multilingual.vo typst_examples.vo implicit_motive.vo reals.vo printed.vo
+all: ExtractText.vo ArithReals.vo paper.vo lemmas.vo inductive.vo thesis.vo stdlib.vo elim_type.vo partial.vo vocab_check.vo selection.vo subproofs.vo multilingual.vo typst_examples.vo implicit_motive.vo reals.vo printed.vo
 
 ../textformat/Tactics.vo:
 	cd ../textformat && rocq c -Q . TextFormat Tactics.v
@@ -48,7 +48,10 @@ typst_examples.vo: typst_examples.v paper.vo lemmas.vo inductive.vo
 implicit_motive.vo: implicit_motive.v test-helpers.elpi ExtractText.vo lemmas.vo
 	$(ROCQ) implicit_motive.v
 
-reals.vo: reals.v ExtractText.vo
+ArithReals.vo: ArithReals.v ExtractText.vo
+	$(ROCQ) ArithReals.v
+
+reals.vo: reals.v ArithReals.vo
 	$(ROCQ) reals.v
 
 printed.vo: printed.v ExtractText.vo lemmas.vo thesis.vo

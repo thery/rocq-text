@@ -64,12 +64,35 @@ Elpi Db prooftext.db lp:{{
   % [prooftext-arith-tactic Ltac Text]: a step closed by prooftext-tactic or by the
   % guard whose conclusion is arithmetic (arith-conclusion, transducer.elpi:
   % under its foralls and implications, an equality, a disequality or an
-  % order on nat, Z, N or R) is first tried with this tactic, and then
+  % order on the types and relations of prooftext-arith-type and
+  % prooftext-arith-relation below) is first tried with this tactic, and then
   % reads "By *arith*{.just} ..."; the others keep the tactic that closes
   % them.  arith runs lia and itauto auto, which both lists have: the same
   % steps are closed, only their name changes.
   pred prooftext-arith-tactic o:string, o:string.
   prooftext-arith-tactic "word_arith" "arith".
+  % [prooftext-arith-type T] and [prooftext-arith-relation R]: what
+  % arith-conclusion calls arithmetic, an equality on a type T or a relation R.
+  % By default nat, Z and N and their orders; the reals with
+  % [From ProofText Require Import ArithReals.].  Add yours with
+  % [ProofText Arith Type Q.] and [ProofText Arith Relation Qle.].
+  pred prooftext-arith-type o:gref.
+  prooftext-arith-type {{:gref nat}}.
+  prooftext-arith-type {{:gref BinNums.Z}}.
+  prooftext-arith-type {{:gref BinNums.N}}.
+  pred prooftext-arith-relation o:gref.
+  prooftext-arith-relation {{:gref le}}.
+  prooftext-arith-relation {{:gref lt}}.
+  prooftext-arith-relation {{:gref ge}}.
+  prooftext-arith-relation {{:gref gt}}.
+  prooftext-arith-relation {{:gref BinInt.Z.le}}.
+  prooftext-arith-relation {{:gref BinInt.Z.lt}}.
+  prooftext-arith-relation {{:gref BinInt.Z.ge}}.
+  prooftext-arith-relation {{:gref BinInt.Z.gt}}.
+  prooftext-arith-relation {{:gref BinNat.N.le}}.
+  prooftext-arith-relation {{:gref BinNat.N.lt}}.
+  prooftext-arith-relation {{:gref BinNat.N.ge}}.
+  prooftext-arith-relation {{:gref BinNat.N.gt}}.
   % [prooftext-implicit-choice-limit N]: a formula whose applications with
   % implicit arguments do not all type-check again without them is printed
   % with the arguments of each application decided one by one (doc/generic-mechanisms.md,
@@ -122,6 +145,21 @@ Elpi Accumulate lp:{{
     open_out F O, output O T, close_out O, coq.say "ExtractText: written" F.
 }}.
 Elpi Export ExtractText.
+
+(* [ProofText Arith Type T.] and [ProofText Arith Relation R.]: T (a type)
+   or R (a relation) is arithmetic from now on (prooftext-arith-type,
+   prooftext-arith-relation above); this lasts to the end of the file, and
+   in the files that require it. *)
+Elpi Command ProofText.
+Elpi Accumulate Db prooftext.db.
+Elpi Accumulate lp:{{
+  main [str "Arith", str "Type", str S] :- !, coq.locate S GR,
+    coq.elpi.accumulate _ "prooftext.db" (clause _ _ (prooftext-arith-type GR)).
+  main [str "Arith", str "Relation", str S] :- !, coq.locate S GR,
+    coq.elpi.accumulate _ "prooftext.db" (clause _ _ (prooftext-arith-relation GR)).
+  main _ :- coq.error "usage: ProofText Arith Type name.  or  ProofText Arith Relation name.".
+}}.
+Elpi Export ProofText.
 
 (* [ExtractText_partial.] inside a proof: prints the text of the proof so far,
    each open goal written "Prove G" at its place.  It ends the proof (as

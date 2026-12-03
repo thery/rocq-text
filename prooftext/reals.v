@@ -2,7 +2,7 @@
    (fractions, powers, square roots, absolute values): ../textformat/pdf.sh
    examples/reals_sqrt_sq.md. *)
 From Stdlib Require Import Reals.
-From ProofText Require Import ExtractText.
+From ProofText Require Import ExtractText ArithReals.
 Open Scope R_scope.
 
 (* the require line of the texts: the reals, their notations and scope *)

@@ -280,3 +280,40 @@ A file written this way can be checked by cyp
 ([../cyp/README.md](../cyp/README.md)); the examples of
 [examples/](examples) are written so, by the example files of this
 directory (`make`).
+
+## 9. Arithmetic
+
+A long subproof is first tried with tactics; when its conclusion is
+arithmetic (an equality or an order on `nat`, `Z`, `N`, and on `R` after
+`From ProofText Require Import ArithReals.`) the step is named `arith`.
+`Pos.lt` is not in that list, so its step reads `lia` (the threshold is
+lowered to 50 nodes for this small lemma):
+
+<!-- tutorial: tutorial.v -->
+```coq
+Lemma pos_lt (p q : positive) :
+  (p <= q)%positive -> (forall n : nat, n = n) /\ (p < q + 1)%positive.
+Proof. intro H. split; [reflexivity | lia]. Qed.
+
+ExtractText pos_lt.
+```
+
+<!-- tutorial: expected/tutorial.out -->
+```
+- By lia we have (p < q + 1)%positive.
+```
+
+`ProofText Arith Relation` adds a relation to the list (`ProofText
+Arith Type` adds a type, for its equality), until the end of the file:
+
+<!-- tutorial: tutorial.v -->
+```coq
+ProofText Arith Relation Pos.lt.
+
+ExtractText pos_lt.
+```
+
+<!-- tutorial: expected/tutorial.out -->
+```
+- By arith we have (p < q + 1)%positive.
+```
