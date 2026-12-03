@@ -4,6 +4,8 @@
 accumulate "Lexicon/lexicon".
 accumulate "TextFormat/header".
 accumulate "TextFormat/document".
+accumulate "TextFormat/ident-table".
+accumulate "TextFormat/ident".
 accumulate "TextFormat/formulas".
 accumulate "TextFormat/tree".
 accumulate "TextFormat/nodes".

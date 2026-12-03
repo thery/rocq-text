@@ -22,6 +22,8 @@ From Lexicon Extra Dependency "lang_ko.elpi" as lex_ko.
 From Lexicon Extra Dependency "lang_la.elpi" as lex_la.
 From TextFormat Extra Dependency "header.elpi" as pt_header.
 From TextFormat Extra Dependency "document.elpi" as pt_document.
+From TextFormat Extra Dependency "ident-table.elpi" as pt_ident_table.
+From TextFormat Extra Dependency "ident.elpi" as pt_ident.
 From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
 From TextFormat Extra Dependency "tree.elpi" as pt_tree.
 From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
@@ -31,7 +33,7 @@ Elpi Command Convert.
 Elpi Accumulate File lex_core lex_en lex_fr lex_it lex_de lex_nl lex_ru lex_zh lex_ar lex_ko lex_la.
 (* the capital letters of the languages (lexicon.elpi, capital): convert.elpi
    capitalises the start of a paragraph with them *)
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_convert.
+Elpi Accumulate File pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes pt_convert.
 Elpi Accumulate lp:{{
   main [str In, str "to", str Out, str "as", str Style] :- !, convert In Out Style.
   main _ :- coq.error "usage: Convert \"in.md\" to \"out.md\" as free.  (or as structured.)".

@@ -17,6 +17,8 @@ From Lexicon Extra Dependency "lexicon.elpi" as lex_core.
 From Lexicon Extra Dependency "lang_en.elpi" as lex_en.   (* and the other tables *)
 From TextFormat Extra Dependency "header.elpi" as pt_header.
 From TextFormat Extra Dependency "document.elpi" as pt_document.
+From TextFormat Extra Dependency "ident-table.elpi" as pt_ident_table.
+From TextFormat Extra Dependency "ident.elpi" as pt_ident.
 From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
 From TextFormat Extra Dependency "tree.elpi" as pt_tree.
 From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
@@ -28,13 +30,15 @@ From TextFormat Extra Dependency "maths.elpi" as pt_maths.
 From TextFormat Extra Dependency "maths-typst.elpi" as pt_maths_typst.
 From TextFormat Extra Dependency "links.elpi" as pt_links.
 From TextFormat Extra Dependency "typst.elpi" as pt_typst.
-Elpi Accumulate File lex_core lex_en pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_tactics
+Elpi Accumulate File lex_core lex_en pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree
+  pt_nodes pt_names pt_tactics
   pt_checked pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
 ```
 
 with `-Q textformat TextFormat` and `-Q lexicon Lexicon`.  `lexicon.elpi`
 comes first (`formulas.elpi` uses its roles), `header.elpi` before
-`document.elpi`, `document.elpi` before `formulas.elpi`, `tree.elpi`
+`document.elpi`, `document.elpi` before `formulas.elpi`, `ident-table.elpi` then
+`ident.elpi` (the identifiers) before `formulas.elpi`, `tree.elpi`
 (the reader) and `nodes.elpi` (what its nodes say) in this order, and
 before `checked.elpi`, the table of
 notations, `maths-table.elpi`, before the printer, `maths.elpi`, before its
@@ -264,6 +268,12 @@ that names no formula in scope).
 - `maths-table.elpi`, `maths.elpi`, `maths-typst.elpi`: the formulas as
   mathematics, the table of notations, the printer of Rocq terms and its
   Typst writer; see "Formulas as mathematics";
+- `ident-table.elpi`, `ident.elpi`: the identifiers of Rocq, as Rocq's
+  lexer reads them: `is-ident S` (`h4`, `x'`, `α₁`; not `∀`, `≤`),
+  `is-qualid S` (`Nat.add_comm`), `ident-end S I J`, and the characters
+  of a UTF-8 string, `utf8-char S I C J`, `char-prefix S N P`.  The table
+  of characters is generated from Rocq's classification
+  (`clib/unicode.ml`) by `tools/unicode/gen.ml`;
 - `formulas.elpi`: `role-tag Role Tag` (`rvar` `var`, `rhyp` `hyp`,
   `rclaim` `claim`, `rgoal` `goal` (an open goal), `rfact` `fact`, and `rback`, a backward claim of the
   lexicon, which the format no longer has, written as a claim: read back,

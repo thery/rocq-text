@@ -119,13 +119,13 @@ slowest K Ts All :-
   K1 is K - 1, slowest K1 Rest All.
 
 % [first-line N L]: the first line of the own text of the node N (at most
-% 80 characters)
+% 80 characters, cut on a character boundary)
 pred first-line i:textformat.node, o:string.
 first-line (textformat.node _ _ _ _ Cs) L :-
   std.mem Cs (textformat.run S _), rex.split "\n" S Ls,
   std.mem Ls L1, textformat.trim L1 L0, not (L0 = ""), !,
-  % lint: allow R8 -- 80: the width of a line shown in a message
-  if (size L0 > 80) (L is substring L0 0 80 ^ "...") (L = L0).
+  textformat.char-prefix L0 80 P,
+  if (P = L0) (L = L0) (L is P ^ "...").
 
 % [say-heaviest Ss All]: with stats-on, the ten conditions of Ss with the
 % most matches, then the ten with the biggest proofs (nodes)

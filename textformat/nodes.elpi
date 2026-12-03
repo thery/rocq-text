@@ -92,8 +92,7 @@ variable-names Ps Ns :-
 pred declared-names i:string, o:list string.
 declared-names F Ns :-
   rex.replace ":.*" "" F Before, rex.split " +" Before Ws,
-  % lint: known K9 R7
-  std.filter Ws (w\ rex.match "^[A-Za-z_][A-Za-z0-9_']*$" w) Ns.
+  std.filter Ws textformat.is-ident Ns.
 
 % [auto-name Id Name]: the name of the conclusion of node Id when the
 % text gives it none: c and its number, dots written _ (2.1 gives c2_1)

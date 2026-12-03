@@ -47,8 +47,7 @@ is-justification S :- rex.match "^[*]by .*[*]$" S.
 % [is-name S]: S has the form of a name, possibly qualified: h4,
 % Nat.add_comm, Corelib.Init.Logic.conj, x'
 pred is-name i:string.
-% lint: known K9 R7
-is-name S :- rex.match "^[A-Za-z_][A-Za-z0-9_']*\\([.][A-Za-z_][A-Za-z0-9_']*\\)*$" S.
+is-name S :- is-qualid S.
 
 % [is-word S]: S has the form of a justification word: a name (is-name),
 % or several words separated by single spaces, each of letters, digits,
@@ -129,13 +128,16 @@ formula-class S "" S.
 % after it
 pred formula-name i:string, o:option string, o:string.
 formula-name S (some N) Rest :-
-  % lint: known K9 R7
-  rex.match "^ *([A-Za-z_][A-Za-z0-9_']*)" S, !,
-  % lint: known K9 R7
-  rex.replace "^ *(\\([A-Za-z_][A-Za-z0-9_']*\\)).*" "\\1" S N,
-  % lint: known K9 R7
-  rex.replace "^ *([A-Za-z_][A-Za-z0-9_']*)" "" S Rest.
+  spaces-end S 0 I, I < size S, "(" is substring S I 1,
+  ident-end S {calc (I + 1)} J, J < size S, ")" is substring S J 1, !,
+  N is substring S (I + 1) (J - I - 1),
+  Rest is substring S (J + 1) (size S - J - 1).
 formula-name S none S.
+
+% [spaces-end S I J]: the spaces of S from byte I end before byte J
+pred spaces-end i:string, i:int, o:int.
+spaces-end S I J :- I < size S, " " is substring S I 1, !, spaces-end S {calc (I + 1)} J.
+spaces-end _ I I.
 
 % [plain-parts Text Parts]: a text without formulas: plain text, the
 % tagged names *X*{.tag} and the justifications *by X* in it (no part for
