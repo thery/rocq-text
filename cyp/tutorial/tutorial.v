@@ -494,8 +494,8 @@ Check goals.
    ▫️); textformat/pdf.sh makes its PDF.  These need a Markdown file: see
    TUTORIAL.md, section 2, and TUTORIAL-2.md, section 8.
 
-   With the environment variable CYP_TIME set, cyp prints the time spent
-   on each condition. *)
+   With the attribute #[time] (#[time] Cyp File "goals.md".), cyp prints
+   the time spent on each condition. *)
 
 (* ------------------------------------------------------------------ *)
 (* 9. Writing a text from a Rocq proof: prooftext                          *)

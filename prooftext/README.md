@@ -80,7 +80,7 @@ accumulate; `ArithReals.v` makes the reals arithmetic.  The writer is in `elpi/`
 
 | file | what it does |
 |---|---|
-| `switches.elpi` | the switches (`switch`, see "Switches"), and `PROOFTEXT_OFF` |
+| `switches.elpi` | the switches (`switch`, see "Switches"), and the attribute `off` |
 | `words.elpi` | sentences: a sentence is a list of parts (phrases of the lexicon, text, formulas with their roles, enumerations "A, B and C"); the text of a line is a list of sentences, written in the language of the text at the end (`text-string`) |
 | `text-tree.elpi` | the data of a text: lines (lists of sentences) with sub-lines (and a closing paragraph), the text of a proof (its lines and its conclusion), kinds of binders and of arguments, the \* context |
 | `printing.elpi` | terms: the names of the context, the terms sent to Rocq (`away-from-context`, `whnf`), printing (`pp`, bound names renamed, fresh names of binders), formulas with their roles (`formula`), beta-reduction |
@@ -138,42 +138,51 @@ Examples and checks:
 - `test-helpers.elpi`: what these three test files share (`expect`, the
   text of a theorem from its statement on, `expect-text`);
 - `examples-staged-none/`, `examples-staged-maximal/`,
-  `examples-staged-selection/` (with `PROOFTEXT_SELECTION=thesis`),
+  `examples-staged-selection/` (with `selection="thesis"`),
   `examples-staged-naming/` and `examples-staged-shared/` (with
-  `PROOFTEXT_SELECTION=thesis` and `PROOFTEXT_NAMING=all` or `shared`),
-  `examples-direct/` (with `PROOFTEXT_TRANSLATION=direct`): the texts with
-  other switches, written by `sh make_variant.sh NAME VAR=VALUE...` (e.g.
-  `sh make_variant.sh direct PROOFTEXT_TRANSLATION=direct`);
+  `selection="thesis"` and `naming="all"` or `"shared"`),
+  `examples-direct/` (with `translation="direct"`): the texts with
+  other switches, written by `sh make_variant.sh NAME ATTRIBUTES` (e.g.
+  `sh make_variant.sh direct 'translation="direct"'`);
 - `measure.sh`, `measure_all.sh`: times and sizes of the texts (`measure.sh`
   writes the texts in place, `measure_all.sh` in a temporary copy; both
-  stop when a file does not compile, e.g. on an unknown `PROOFTEXT_OFF`
-  name);
+  stop when a file does not compile, e.g. on an unknown name in the
+  attribute `off`); `add_attributes.sh`: the attributes put on every
+  `ExtractText` of copied files, for these scripts;
 - optional checks with cyp: `cyprun.sh`, `cyp-check/` (cyp's results,
   see ["Checking the texts with cyp"](doc/checking-with-cyp.md)).
 
 ## Switches
 
 Five switches change how a text is written (`elpi/switches.elpi`).  Each
-has an environment variable that sets it and a default, in `prooftext.db`
-(`prooftext-switch Name Variable Default`, `ExtractText.v`):
+is an attribute of `ExtractText` and `ExtractText_partial`, for that
+command only (`#[contraction="none", lang="fr"] ExtractText foo.`), and
+has a default, in `prooftext.db` (`prooftext-switch Name Default`,
+`ExtractText.v`; a file can change it, to its end, with
+`Elpi Accumulate prooftext.db lp:{{ :before "prooftext-switch" prooftext-switch "contraction" "none" :- !. }}.`):
 
-| switch | variable | values | default |
-|---|---|---|---|
-| `translation` | `PROOFTEXT_TRANSLATION` | `staged` (the three stages of the thesis, see ["The staged translation"](doc/staged-translation.md)), `direct` (one walk; its contraction is checked by tactics, not the thesis's) | `staged` |
-| `contraction` | `PROOFTEXT_CONTRACTION` | `none`, `guarded`, `maximal` (thesis 3.4.2, see ["Contraction of application steps"](doc/contraction-eliminations-partial.md#2-contraction-of-application-steps-thesis-342-fig-311-313)) | `guarded` |
-| `selection` | `PROOFTEXT_SELECTION` | `none` (the contraction decides), `thesis` (the selection of thesis 4.3.1, in place of the contraction; staged translation only, see ["The selection of type annotations"](doc/staged-translation.md#the-selection-of-type-annotations-thesis-431-fig-410)) | `none` |
-| `naming` | `PROOFTEXT_NAMING` | `none`, `all` (after the selection, each subproof used in an application is named, P1, P2, ..., and proved before the step that uses it; thesis 4.3.2-4.3.3), `shared` (the same, a result proved once for each type in scope); needs `selection` = `thesis` (see ["The subproofs"](doc/subproofs.md)) | `none` |
-| `lang` | `PROOFTEXT_LANG` | the languages of the lexicon: `en`, `fr`, `it`, `de`, `nl`, `ru`, `zh`, `ar`, `ko`, `la` | `en` |
+| switch (attribute) | values | default |
+|---|---|---|
+| `translation` | `staged` (the three stages of the thesis, see ["The staged translation"](doc/staged-translation.md)), `direct` (one walk; its contraction is checked by tactics, not the thesis's) | `staged` |
+| `contraction` | `none`, `guarded`, `maximal` (thesis 3.4.2, see ["Contraction of application steps"](doc/contraction-eliminations-partial.md#2-contraction-of-application-steps-thesis-342-fig-311-313)) | `guarded` |
+| `selection` | `none` (the contraction decides), `thesis` (the selection of thesis 4.3.1, in place of the contraction; staged translation only, see ["The selection of type annotations"](doc/staged-translation.md#the-selection-of-type-annotations-thesis-431-fig-410)) | `none` |
+| `naming` | `none`, `all` (after the selection, each subproof used in an application is named, P1, P2, ..., and proved before the step that uses it; thesis 4.3.2-4.3.3), `shared` (the same, a result proved once for each type in scope); needs `selection` = `thesis` (see ["The subproofs"](doc/subproofs.md)) | `none` |
+| `lang` | the languages of the lexicon: `en`, `fr`, `it`, `de`, `nl`, `ru`, `zh`, `ar`, `ko`, `la` | `en` |
 
 The language given to the command (`ExtractText foo in "fr"`) comes before
-the variable.  A value that is not in the list, an empty one included,
-is an error, so that a misspelt value does not silently give the texts of
-another setting.  The switches are read when `ExtractText` runs, from the
-environment of the Rocq process that runs it: `make` does not see the
-variables, so after changing one, compile the example files again
-(`make_variant.sh` does it in a copy of the directory).  `PROOFTEXT_OFF`
-(see ["Inferable arguments, tactics, unfolding"](doc/generic-mechanisms.md)) switches mechanisms off for measurements; an unknown name in it
-is an error too.
+the attribute `lang`.  A value that is not in the list, an empty one
+included, is an error, so that a misspelt value does not silently give the
+texts of another setting; an attribute the command does not know is an
+error too.  The attribute `off`, a comma-separated list of `explicit`,
+`args`, `motive`, `tactics`, `thatis` (see ["Inferable arguments, tactics, unfolding"](doc/generic-mechanisms.md)), switches mechanisms off for
+measurements; an unknown name in it is an error.  The attribute `tags`
+prints the text in the format of proof texts (see "The output").
+
+The scripts that regenerate all the examples with some switches set,
+`make_variant.sh NAME ATTRIBUTES` and `measure_all.sh ATTRIBUTES` (e.g.
+`sh measure_all.sh 'off="args,motive"'`), put the attributes on every
+`ExtractText` of a copy of the example files (`add_attributes.sh`): no
+other path sets a switch.
 
 ## The output
 

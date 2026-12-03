@@ -35,9 +35,8 @@ dune exec cyp -- --conditions examples/square_pos.md   # prints the conditions, 
 dune exec cyp -- --time examples/square_pos.md   # the time of each condition, how it was closed, the ten slowest
 ```
 
-`--time` (`#[time]` on the Rocq commands; the environment variable
-`CYP_TIME` does the same) prints the time of each condition and how it
-was closed, then the ten slowest: [vernac/README.md](vernac/README.md#the-text-as-a-verification-condition-generator),
+`--time` (`#[time]` on the Rocq commands) prints the time of each
+condition and how it was closed, then the ten slowest: [vernac/README.md](vernac/README.md#the-text-as-a-verification-condition-generator),
 "Timing".  It is a measure only: it changes nothing that cyp tries.
 `--stats`, `--only` and `--extract` help to find the steps of a text
 that make its proof big or slow: [Debugging a text](#debugging-a-text).

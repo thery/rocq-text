@@ -3,8 +3,9 @@
 # Inferable arguments, tactics, unfolding
 
 Four generic mechanisms, after Coscoy's thesis.  Each can be switched
-off for measurements with the environment variable `PROOFTEXT_OFF` (a
-comma-separated list of `explicit`, `args`, `tactics`, `thatis`; and
+off for measurements with the attribute `off` of `ExtractText`
+(`#[off="args,motive"] ExtractText foo.`; `sh measure_all.sh 'off="args"'`
+for all the examples), a comma-separated list of `explicit`, `args`, `tactics`, `thatis`; and
 `motive`, the motive of an elimination left out, thesis 6.4.1, see ["Rules
 of the thesis"](rules.md#rules-of-the-thesis-chapter-6-inductive-constructions)).
 
@@ -105,7 +106,7 @@ it may use `u`.
 The 73 texts of `measure_all.sh` (the example files `paper`, `lemmas`,
 `inductive`, `thesis`, `stdlib`, `elim_type`), generated with each
 mechanism alone and with all of them, rerun 2026-12-03 (Rocq 9.2,
-rocq-elpi 3.7.0, the staged translation; `PROOFTEXT_OFF`, the motive
+rocq-elpi 3.7.0, the staged translation; `#[off]`, the motive
 always on; generation time is the sum of Rocq's `Time` over the texts, on
 one machine):
 
@@ -128,7 +129,7 @@ items with none, 1856 with all; the inferable arguments alone then took
 The inferable arguments are a rule of the direct translation only (the
 staged one, the default, names every argument: [staged
 translation](staged-translation.md)), so they change no text above.
-With `PROOFTEXT_TRANSLATION=direct` (same texts, same day):
+With `#[translation="direct"]` (same texts, same day):
 
 | mechanisms on (direct) | list items | characters | generation time (s) |
 |---|---|---|---|

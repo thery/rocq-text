@@ -36,7 +36,7 @@ characterising :- staged-mode, not (switch "naming" "none").
 name-subproofs C C :- switch "naming" "none", !.
 name-subproofs C N :-
   (switch "selection" "thesis", !
-  ; coq.error "prooftext: the switch naming names the subproofs of the selected term: set the switch selection to thesis (PROOFTEXT_SELECTION=thesis)"),
+  ; coq.error "prooftext: the switch naming names the subproofs of the selected term: set the switch selection to thesis (#[selection=\"thesis\"])"),
   translatable C K,
   enclosing-scope Path I Scope,
   name-in-scope Path I Scope K _ N.

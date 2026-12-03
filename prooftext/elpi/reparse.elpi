@@ -132,7 +132,7 @@ node-at I [_|L] A :- node-at I L A.
 
 pred ppf i:term, o:string.
 ppf T S :- off "explicit", !, pp T S.
-% lint: allow R6 -- the normal path; the clause before is the switch PROOFTEXT_OFF=explicit for measurements
+% lint: allow R6 -- the normal path; the clause before is the attribute #[off="explicit"] for measurements
 ppf T S :- droppable T D N, ints 0 N All,
   std.filter All (i\ not (std.mem! D i)) Keep,
   if (Keep = []) (pp T S) (pp-keep T Keep S).

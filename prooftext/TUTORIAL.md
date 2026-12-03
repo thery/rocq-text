@@ -207,21 +207,21 @@ Let A B : Prop. Assume A /\ B (H). We prove B /\ A.
 
 ## 7. Switches
 
-Switches change how a text is written.  Each one is set by an
-environment variable, read when `ExtractText` runs:
+Switches change how a text is written.  Each one is an attribute of
+`ExtractText` (and of `ExtractText_partial`), for that command only:
+`#[contraction="none"] ExtractText foo.`; several are separated by
+commas, `#[contraction="none", lang="fr"]`.
 
-| variable | values | default |
+| attribute | values | default |
 |---|---|---|
-| `PROOFTEXT_TRANSLATION` | `staged`, `direct` | `staged` |
-| `PROOFTEXT_CONTRACTION` | `none`, `guarded`, `maximal` | `guarded` |
-| `PROOFTEXT_SELECTION` | `none`, `thesis` | `none` |
-| `PROOFTEXT_NAMING` | `none`, `all`, `shared` (needs `PROOFTEXT_SELECTION=thesis`) | `none` |
-| `PROOFTEXT_LANG` | the languages of section 5 | `en` |
+| `translation` | `staged`, `direct` | `staged` |
+| `contraction` | `none`, `guarded`, `maximal` | `guarded` |
+| `selection` | `none`, `thesis` | `none` |
+| `naming` | `none`, `all`, `shared` (needs `selection="thesis"`) | `none` |
+| `lang` | the languages of section 5 | `en` |
 
-What each one does: [README.md, "Switches"](README.md#switches).  A
-default can also be changed inside a file, which is what tutorial.v does
-(the change lasts to the end of the file).  First the default, the
-contraction `guarded`, on a small lemma:
+What each one does: [README.md, "Switches"](README.md#switches).  First
+the default, the contraction `guarded`, on a small lemma:
 
 <!-- tutorial: tutorial.v -->
 ```coq
@@ -245,12 +245,7 @@ own:
 
 <!-- tutorial: tutorial.v -->
 ```coq
-Elpi Accumulate prooftext.db lp:{{
-  :before "prooftext-switch"
-  prooftext-switch "contraction" "PROOFTEXT_CONTRACTION" "none" :- !.
-}}.
-
-ExtractText imp_trans.
+#[contraction="none"] ExtractText imp_trans.
 ```
 
 <!-- tutorial: expected/tutorial.out -->

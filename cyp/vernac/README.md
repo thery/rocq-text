@@ -172,8 +172,7 @@ introducing the premises of the goal), `no name applies, ...` (the names
 given apply to nothing: the rules and the default tactics), `gap tactic
 (after N ms of failed tries)`; for a condition not proved, what was
 tried.  The phases of a check are timed too (`cyp: time conditions 75
-ms`, `markdown`, `json`, `type-check`, `definition`).  The environment
-variable `CYP_TIME` set does the same as `#[time]`.  Timing is a
+ms`, `markdown`, `json`, `type-check`, `definition`).  Timing is a
 measure only: what cyp tries, and its verdicts, are the same with it or
 without it.  `#[stats]` prints, instead of the time line, the time,
 the size of the condition's proof and the number of hypotheses in its
@@ -263,7 +262,7 @@ text may name):
 - `messages.elpi`: cyp's messages in the language of the proof, from the
   tables of `messages_en.elpi`, `messages_fr.elpi` and `messages_it.elpi`
   (a message missing there is the English one);
-- `timing.elpi`: with the environment variable `CYP_TIME` set, the time
+- `timing.elpi`: with the attribute `#[time]`, the time
   spent on each condition and on each phase of a check.
 - `stats.elpi`: the tools to debug a text (#[stats], #[only="N"],
   #[extract="N"], `CypTermStats`: [../README.md](../README.md#debugging-a-text)):

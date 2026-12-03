@@ -64,7 +64,7 @@ They replace the paper's rules for introduction and elimination theorems.
   A motive that abstracts only some occurrences of the object is not
   found, and the text generalises first, as above (`partial_motive` in
   `implicit_motive.v`).  It is always on, as the inferable arguments of
-  5.4; `PROOFTEXT_OFF=motive` switches it off.  It shortens every dependent
+  5.4; `#[off="motive"]` switches it off.  It shortens every dependent
   elimination of `examples/`: 50 generated texts change (21 in English,
   27 in the other languages, 2 in Typst), and 21 in each variant.  cyp
   reads and proves them: its justification *nat_ind*{.just} applies an elimination
