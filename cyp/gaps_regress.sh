@@ -13,7 +13,14 @@ if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --se
 export CYP_LIB="$here/vernac"
 exe=${CYP_EXE:-$here/_build/default/bin/cyp.exe}
 ulimit -v 8000000
-for md in "$here"/examples/*.md "$here"/vernac/*.md; do
+# cyp writes NAME.cyp.json next to each text: it runs on a copy of
+# examples/ and vernac/, at the same relative paths (cyp/examples/...), so
+# that the committed files are not touched
+tmp=$(mktemp -d) || exit 2
+trap 'rm -rf "$tmp"' EXIT
+mkdir "$tmp/cyp" && cp -r "$here/examples" "$here/vernac" "$tmp/cyp/"
+cd "$tmp" || exit 1
+for md in cyp/examples/*.md cyp/vernac/*.md; do
   case $md in *.checked.md|*/README.md) continue ;; esac
   n=$(basename "$md" .md)
   s=$(date +%s%N)
@@ -21,10 +28,7 @@ for md in "$here"/examples/*.md "$here"/vernac/*.md; do
   echo "total $(( ($(date +%s%N) - s) / 1000000 )) ms" >> "$out/$n.out"
   j=${md%.md}.cyp.json; [ -f "$j" ] && cp "$j" "$out/$n.json"
 done
-tmp=$(mktemp -d) || exit 2
-trap 'rm -rf "$tmp"' EXIT
-cp -r "$here/vernac" "$tmp/vernac"
-cd "$tmp/vernac" || exit 1
+cd "$tmp/cyp/vernac" || exit 1
 # #[time] on each Cyp command (Cyp Lemma, Cyp File, CypFile, CypQed,
 # CypJustification), at the start of a line or after a period, with the
 # attributes it has
@@ -35,3 +39,6 @@ for v in $demos; do
   nice -n 19 rocq c -Q . CypV -Q "$here/../lexicon" Lexicon -Q "$here/../textformat" TextFormat $v.v > "$out/$v.v.out" 2>&1
   echo "exit $? total $(( ($(date +%s%N) - s) / 1000000 )) ms" >> "$out/$v.v.out"
 done
+# the paths of the copy written from the root (cyp/examples/..., as
+# examples_check.sh), so that two runs can be compared
+sed -i "s|$tmp/||g" "$out"/*
