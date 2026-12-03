@@ -307,7 +307,9 @@ cyp --extract 2.1 proof.md    # #[extract="2.1"] CypFile "proof.md".
 
 `debug_check.sh` runs `--stats` and `--only` on every example and extracts
 every condition they prove: each file must compile, with the same number
-of `match` as cyp's proof.
+of `match` as cyp's proof.  `extract_check.sh` compares the text of
+these files with the committed ones, `examples/extract/NAME.v` (the
+proved conditions of `examples/NAME.md` in order; `--update` rewrites them).
 
 ## Deterministic bounds
 

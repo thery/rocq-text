@@ -42,6 +42,7 @@ test-fast: all
 	cd cyp/vernac && for v in vc_demo vc_file bare_demo square_pos named_v wrong errors_v errors_file goal_file match_v; do \
 	  $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat $$v.v > /dev/null || exit 1; done
 	bash cyp/examples_check.sh
+	bash cyp/extract_check.sh
 	sh cyp/tutorial/check.sh
 
 # test-fast, then the converter (on the proposal's texts too, ../coq_tmp) and

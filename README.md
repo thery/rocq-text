@@ -74,7 +74,8 @@ make          # textformat, prooftext (ExtractText) and cyp (library and program
 make test-fast  # lexicon, textformat (check.v, check_maths.v, lia_guard_check.v),
                # prooftext (examples_check.sh: its examples written in a copy and
                # compared with the committed ones; tutorial/check.sh), cyp (the
-               # demos of vernac/, examples_check.sh, tutorial/check.sh); run by the CI
+               # demos of vernac/, examples_check.sh, extract_check.sh,
+               # tutorial/check.sh); run by the CI
 make test       # test-fast, then the converter (textformat/convert_check.sh)
                # and Typst (textformat/typst/check.sh)
 ```
