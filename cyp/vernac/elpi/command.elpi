@@ -40,8 +40,9 @@ check-file F Lang Name Ty Proof Rs Stated :-
     check-tree Top Ty Proof Rs Stated,
     % #[only], #[extract] (stats.elpi): one condition tried, the text left as it is
     if (target-node _) true
-      (timed "markdown" (write-md OutMd Lines Top Rs),
-       timed "json" (write-json OutJs Top Rs))).
+      (std.map {textformat.all-nodes "0" Top} (status-of Rs) Ss,
+       timed "markdown" (write-md OutMd Lines Ss),
+       timed "json" (write-json OutJs Ss))).
 
 % [check-tree Top Ty Proof Rs Stated]: the statement Ty of the tree of the
 % top node Top and its proof, with the reports of its nodes (the errors of

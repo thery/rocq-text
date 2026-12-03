@@ -18,21 +18,26 @@
 % ------------------------------------------------------------------ %
 % The status of a node
 
-% [status-of Rs Id Status M]: the status of node Id and its message: its
+% [node-status Id N S M]: the node N numbered Id, its status S and message M
+% (computed once by status-of, read by write-md and write-json)
+kind node-status type.
+type node-status string -> textformat.node -> string -> string -> node-status.
+
+% [status-of Rs Node S]: the status of the numbered Node and its message: its
 % errors (with the goal left to the Proof block, if any), a condition not
 % proved, left to the Proof block (or an open goal of the text), proved,
 % or nothing to check (a remark)
-pred status-of i:list report, i:string, o:string, o:string.
-status-of Rs Id "ko" M :- report-errors Rs Id [E | Es], !,
+pred status-of i:list report, i:pair string textformat.node, o:node-status.
+status-of Rs (pr Id N) (node-status Id N "ko" M) :- report-errors Rs Id [E | Es], !,
   std.string.concat "; " [E | Es] E1,
   if (std.mem Rs (rep Id (todo G))) (M is E1 ^ "; " ^ {msg "md-todo" [Id, G]}) (M = E1).
-status-of Rs Id "ko" M :- std.mem Rs (rep Id (ko G)), !, msg "md-not-proved" [G] M.
-status-of Rs Id "todo" M :- std.mem Rs (rep Id (todo G)), !, msg "md-todo" [Id, G] M.
+status-of Rs (pr Id N) (node-status Id N "ko" M) :- std.mem Rs (rep Id (ko G)), !, msg "md-not-proved" [G] M.
+status-of Rs (pr Id N) (node-status Id N "todo" M) :- std.mem Rs (rep Id (todo G)), !, msg "md-todo" [Id, G] M.
 % an open goal of the text: the status of a condition left to the Proof
 % block (◆), with its own message
-status-of Rs Id "todo" M :- std.mem Rs (rep Id (goal G)), !, msg "md-goal" [Id, G] M.
-status-of Rs Id "ok" "" :- std.mem Rs (rep Id ok), !.
-status-of _ _ "none" "".
+status-of Rs (pr Id N) (node-status Id N "todo" M) :- std.mem Rs (rep Id (goal G)), !, msg "md-goal" [Id, G] M.
+status-of Rs (pr Id N) (node-status Id N "ok" "") :- std.mem Rs (rep Id ok), !.
+status-of _ (pr Id N) (node-status Id N "none" "").
 
 % [report-errors Rs Id Es]: the messages of the errors of node Id, in order
 pred report-errors i:list report, i:string, o:list string.
@@ -50,23 +55,21 @@ kind insertion type.
 type mark-at int -> int -> string -> insertion.   % a text at a line and a column
 type message-after int -> string -> insertion.    % a line after a line
 
-% [write-md Out Lines Top Rs]: the checked text of the lines of a file,
-% whose top node is Top, written to the file Out
-pred write-md i:string, i:list string, i:textformat.node, i:list report.
-write-md Out Lines Top Rs :-
-  textformat.all-nodes "0" Top All,
-  std.map All (node-insertions Rs) Inss, std.flatten Inss Ins,
+% [write-md Out Lines Ss]: the checked text of the lines of a file, whose
+% nodes have the statuses Ss, written to the file Out
+pred write-md i:string, i:list string, i:list node-status.
+write-md Out Lines Ss :-
+  std.map Ss node-insertions Inss, std.flatten Inss Ins,
   textformat.number-lines 0 Lines Numbered,
   std.map Numbered (checked-lines Ins) Outs, std.flatten Outs OutLines,
   open_out Out O,
   std.forall OutLines (l\ output O {calc (l ^ "\n")}),
   close_out O.
 
-% [node-insertions Rs Node Ins]: the mark and the message of a numbered
-% node
-pred node-insertions i:list report, i:pair string textformat.node, o:list insertion.
-node-insertions Rs (pr Id (textformat.node _ _ (textformat.spot L C) (textformat.spot ML MC) _)) Ins :-
-  status-of Rs Id S M, textformat.status-mark S Mk,
+% [node-insertions S Ins]: the mark and the message of a node
+pred node-insertions i:node-status, o:list insertion.
+node-insertions (node-status Id (textformat.node _ _ (textformat.spot L C) (textformat.spot ML MC) _) S M) Ins :-
+  textformat.status-mark S Mk,
   (if (S = "todo") (Num is " " ^ {textformat.conditions-mark Id}) (Num = "")),
   Mark = mark-at L C {calc (Mk ^ Num ^ " ")},
   (if (M = "") (Ins = [Mark])
@@ -110,24 +113,23 @@ json-string S J :-
   rex.replace "\\\\" "\\\\\\\\" S S1, rex.replace "\"" "\\\\\"" S1 S2,
   rex.replace "\n" "\\\\n" S2 S3, J is "\"" ^ S3 ^ "\"".
 
-% [write-json Out Top Rs]: the JSON file Out for the editor: each node of
-% the tree of Top, in the order of the text; then the declared words that
+% [write-json Out Ss]: the JSON file Out for the editor: each node of
+% Ss, in the order of the text; then the declared words that
 % its justifications use, one per line, each with its meaning and the
 % place of its declaration (for the links of the PDF and the HTML page:
 % textformat/pdf.sh reads them)
-pred write-json i:string, i:textformat.node, i:list report.
-write-json Out Top Rs :-
-  textformat.all-nodes "0" Top All,
-  std.map All (json-node Rs) Js, std.string.concat "," Js J,
-  json-justifications All JW,
+pred write-json i:string, i:list node-status.
+write-json Out Ss :-
+  std.map Ss json-node Js, std.string.concat "," Js J,
+  json-justifications Ss JW,
   open_out Out O, output O {calc ("{\"steps\":[" ^ J ^ "]," ^ JW ^ "}\n")}, close_out O.
 
 % [json-justifications Nodes J]: "justifications":[...], the declared
 % words of the justifications of the nodes (justification-word, Cyp.v),
 % each once
-pred json-justifications i:list (pair string textformat.node), o:string.
-json-justifications All J :-
-  std.map All (p\ ws\ sigma N Ps\ p = pr _ N, textformat.node-parts N Ps,
+pred json-justifications i:list node-status, o:string.
+json-justifications Ss J :-
+  std.map Ss (p\ ws\ sigma N Ps\ p = node-status _ N _ _, textformat.node-parts N Ps,
                  std.map-filter Ps justification-of-part ws) Wss,
   std.flatten Wss Ws0, undup Ws0 Ws,
   std.map-filter Ws json-word Es,
@@ -149,11 +151,10 @@ json-word W J :-
        ",\"library\":" ^ {json-string Lib} ^ ",\"file\":" ^ {json-string F} ^
        ",\"line\":" ^ {std.any->string L} ^ "}".
 
-% [json-node Rs Node J]: the JSON object of a numbered node
-pred json-node i:list report, i:pair string textformat.node, o:string.
-json-node Rs (pr Id (textformat.node _ Place _ _ _ as N)) J :-
+% [json-node S J]: the JSON object of a node and its status
+pred json-node i:node-status, o:string.
+json-node (node-status Id (textformat.node _ Place _ _ _ as N) S M) J :-
   place-lines Place F La,
-  status-of Rs Id S M,
   textformat.node-parts N Ps, std.map-filter Ps json-formula Fs, std.string.concat "," Fs FJ,
   J is "{\"id\":\"" ^ Id ^ "\",\"first\":" ^ {std.any->string F} ^ ",\"last\":" ^
      {std.any->string La} ^ ",\"status\":\"" ^ S ^ "\",\"formulas\":[" ^ FJ ^
