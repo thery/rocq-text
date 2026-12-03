@@ -131,13 +131,12 @@ ends-sentence S :- stop-regexp M, rex.match {calc ("^.*" ^ M ^ "$")} {sentence-e
 pred sentence-end i:string, o:string.
 sentence-end S T :- rex.replace "\\( *[*][^*]+[*]{[.][A-Za-z]+}\\)+$" "" {flat {strip S}} T0, strip T0 T.
 
-% [starts-lower S]: S starts with a lower case letter (of ASCII)
+% [starts-lower S], [starts-capital S]: S starts with a lower-case, an
+% upper-case letter of a language loaded (the facts capital of the lexicon)
 pred starts-lower i:string.
-starts-lower S :- rex.match "^[a-z]" {flat {strip S}}.
-
-% [starts-capital S]: S starts with an upper case letter (of ASCII)
+starts-lower S :- T = {flat {strip S}}, capital _ _ L, rex.match {calc ("^" ^ L)} T, !.
 pred starts-capital i:string.
-starts-capital S :- rex.match "^[A-Z]" {flat {strip S}}.
+starts-capital S :- T = {flat {strip S}}, capital _ U _, rex.match {calc ("^" ^ U)} T, !.
 
 % [sentence-count S N]: the number of ends of sentences in S, its
 % formulas left out (a mark that ends a sentence before a space or the
@@ -152,20 +151,6 @@ sentence-count S N :-
 % of S
 pred leading-marks i:string, o:string.
 leading-marks S Marks :- rex.replace "^\\([.,;:!?]*\\).*" "\\1" {flat S} Marks.
-
-% [capitalised S T]: S, its first letter in upper case (ASCII)
-pred capitalised i:string, o:string.
-capitalised S T :- rex.match "^[a-z]" S, !,
-  C is substring S 0 1, upper-letter C U, T is U ^ substring S 1 (size S - 1).
-capitalised S S.
-
-pred upper-letter i:string, o:string.
-upper-letter C U :-
-  Lower = "abcdefghijklmnopqrstuvwxyz", Upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  letter-index Lower C 0 I, U is substring Upper I 1.
-pred letter-index i:string, i:string, i:int, o:int.
-letter-index S C I I :- C1 is substring S I 1, C1 = C, !.
-letter-index S C I J :- I1 is I + 1, I1 < size S, letter-index S C I1 J.
 
 % [index-of S T From I]: the first offset I >= From of T in S
 pred index-of i:string, i:string, i:int, o:int.
@@ -494,8 +479,10 @@ fblock-lines _ (fpara Ps) Lines :-
 % [capitals Cap]: Cap = tt when the free writer puts a capital letter at
 % the start of a paragraph: for the languages of the lexicon written in
 % the Latin alphabet with capitals at the start of a sentence
-% (capitalised-lang); not for the others, where a paragraph may start
-% with a name (eq in Korean)
+% (capitalised-lang; nl and la have no capital facts of their own, they
+% use those of en, so this list is not the languages with capital facts);
+% not for the others, where a paragraph may start with a name (eq in
+% Korean).  The capital letter: capitalised of lexicon.elpi
 pred capitals o:bool.
 pred capitalised-lang i:string.
 capitalised-lang L :- std.mem ["en", "fr", "it", "de", "nl", "la"] L.

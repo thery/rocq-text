@@ -16,7 +16,7 @@ abs() { case $1 in /*) echo "$1" ;; *) echo "$PWD/$1" ;; esac; }
 in=$(abs "$1"); out=$(abs "$2")
 [ -f "$in" ] || { echo "convert.sh: no file $1"; exit 2; }
 Q="-Q $here/../lexicon Lexicon -Q $here TextFormat"
-if [ ! -f "$here/Convert.vo" ] || [ -n "$(find "$here/Convert.v" "$here"/*.elpi "$here/../lexicon/lexicon.elpi" -newer "$here/Convert.vo")" ]; then
+if [ ! -f "$here/Convert.vo" ] || [ -n "$(find "$here/Convert.v" "$here"/*.elpi "$here"/../lexicon/*.elpi -newer "$here/Convert.vo")" ]; then
   (cd "$here" && rocq c $Q Convert.v) || exit 1
 fi
 tmp=$(mktemp -d) || exit 2

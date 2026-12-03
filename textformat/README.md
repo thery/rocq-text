@@ -456,7 +456,8 @@ give the original (below).
 - punctuation: a full stop is added after a span whose text has no
   punctuation mark at its end when what follows starts with a capital
   letter, or ends a paragraph; a paragraph starts with a capital letter
-  (for the languages written with capitals in the Latin alphabet: `en`,
+  (the capital letters of the lexicon, `capital` in `lexicon/lang_*.elpi`,
+  which Convert.v loads; for the languages written with capitals in the Latin alphabet: `en`,
   `fr`, `it`, `de`, `nl`, `la`; not in the others, where a paragraph may
   start with a name, `eq`).
 
