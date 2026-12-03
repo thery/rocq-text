@@ -66,6 +66,77 @@ split-message T (some M) Rest :-
   textformat.trim Rest0 Rest.
 split-message T none T.
 
+% ------------------------------------------------------------------
+% A checked text read (tree.elpi), its marks and messages taken off
+
+% the contents that checked-in puts in place of what cyp wrote: the
+% status of the node, where its mark was; a message, with the status of
+% the node it is about
+type status-is check -> content.
+type message-is string -> string -> content.
+
+% [checked-in N0 Q0 N Q]: the node N0 of a text checked by cyp and the
+% nodes inside it, their marks and messages taken off their text
+% (status-is, message-is; N0 itself for a text that is not checked).  Q0:
+% the statuses of the nodes before N0 whose message is still to come, not
+% proved (ko) or left to a Proof block (todo), the oldest first (cyp
+% writes the messages in the order of the nodes, after the paragraph where
+% each node starts); Q after N0
+pred checked-in i:node, i:list string, o:node, o:list string.
+checked-in (node O P S E Cs0) Q0 (node O P S E Cs) Q :-
+  node-check Cs0 Check Cs1,
+  (if (Check = some (checked St _ _), (St = "ko" ; St = "todo")) (std.append Q0 [St] Q1) (Q1 = Q0)),
+  checked-contents Cs1 Q1 Cs Q.
+
+% [checked-contents Cs0 Q0 Cs Q]: the contents Cs0 of a node checked: a
+% paragraph that is a message of cyp, <details><summary>M</summary></details>,
+% becomes that message
+pred checked-contents i:list content, i:list string, o:list content, o:list string.
+checked-contents [] Q [] Q.
+checked-contents [para-end | Cs0] Q0 [para-end, message-is S M | Cs] Q :-
+  paragraph-text Cs0 Text Rest,
+  rex.match "^ *<details><summary>.*</summary></details> *$" Text, split-message Text (some M) _, !,
+  (if (Q0 = [S | Q1]) true (S = "ko", Q1 = [])),
+  checked-contents Rest Q1 Cs Q.
+checked-contents [sub N0 | Cs0] Q0 [sub N | Cs] Q :- !,
+  checked-in N0 Q0 N Q1, checked-contents Cs0 Q1 Cs Q.
+checked-contents [C | Cs0] Q0 [C | Cs] Q :- checked-contents Cs0 Q0 Cs Q.
+
+% [paragraph-text Cs Text Rest]: the text as written of the paragraph that
+% Cs starts with, its spans with their marks (a message may hold [ and
+% ]{.p}), and the contents Rest after the paragraph
+pred paragraph-text i:list content, o:string, o:list content.
+paragraph-text [] "" [].
+paragraph-text [para-end | Cs] "" [para-end | Cs] :- !.
+paragraph-text [run S _ | Cs] T Rest :- !, paragraph-text Cs T1 Rest, T is {one-line S} ^ T1.
+paragraph-text [sub (node _ _ _ _ Sub) | Cs] T Rest :- !,
+  paragraph-text Sub T0 _, paragraph-text Cs T1 Rest, T is "[" ^ T0 ^ "]{.p}" ^ T1.
+paragraph-text [_ | Cs] T Rest :- paragraph-text Cs T Rest.
+
+% [node-check Cs Check Cs1]: the status and the conditions of a node, the
+% mark at the start of its first run of text (some C), none for a node
+% that is not checked; Cs1 is Cs, status-is C in place of the mark
+pred node-check i:list content, o:option check, o:list content.
+node-check [flaw L E | Cs] Check [flaw L E | Cs1] :- !, node-check Cs Check Cs1.
+node-check [para-end | Cs] Check [para-end | Cs1] :- !, node-check Cs Check Cs1.
+node-check [run S _ | Cs] (some Check) [status-is Check | Cs1] :- node-mark S Check Rest, !,
+  (if (Rest = "") (Cs1 = Cs) (Cs1 = [run Rest {text-parts {one-line Rest}} | Cs])).
+node-check Cs none Cs.
+
+% [one-line S L]: the text S, its lines joined by a space (a run of text
+% keeps its line ends, tree.elpi)
+pred one-line i:string, o:string.
+one-line S L :- rex.replace "\n" " " S L.
+
+% [node-mark S Check Rest]: the status mark at the start of S, and the
+% conditions left after it (**[2.1]**), and the text after them (its
+% spaces at the end kept: a span may follow it)
+pred node-mark i:string, o:check, o:string.
+node-mark S (checked Status Conditions none) Rest :-
+  status-mark Status Mark, string-starts-with Mark S, !,
+  rex.replace "^ +" "" {calc (substring S (size Mark) (size S - size Mark))} S1,
+  split-conditions S1 Conditions Rest.
+
 % [string-starts-with Prefix S]: S starts with Prefix
 pred string-starts-with i:string, i:string.
 string-starts-with P S :-

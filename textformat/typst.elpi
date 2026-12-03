@@ -49,8 +49,8 @@
 % #claim("A /\\ B -> B /\\ A").  The names and the lemmas are links
 % (links.elpi): a name given to a formula is a label, its uses link to
 % it; a lemma links to its documentation.  In a text checked by cyp
-% (checked.elpi), the status of each node (the mark at the start of its
-% text) and the conditions left become arguments of proof and step, or an
+% (taken off its text by checked-in, checked.elpi), the status of each
+% node (the mark at the start of its text) and the conditions left become arguments of proof and step, or an
 % inline mark(...) at the start of a span or a div; cyp's messages are
 % message blocks, where cyp put them, and the items are numbered.  The
 % legend at the end gives the words of the roles (and of the statuses) in
@@ -85,13 +85,6 @@ type in-maths string -> list string -> formulas.
 kind context type.
 type context formulas -> list (pair string string) -> list string -> context.
 
-% what the writer carries through the whole text, in the order of the
-% text: the context, and the statuses of the nodes whose message is still
-% to come (the oldest first: cyp writes the messages in the order of the
-% nodes, after the paragraph where each node starts)
-kind walk type.
-type walk context -> list string -> walk.
-
 % [write-typst D Text]: the Typst source of the document D, its formulas
 % in mathematics
 pred write-typst i:textformat.document, o:string.
@@ -109,18 +102,17 @@ write-typst-in Style D Text :-
 % [write-typst-tree Style T Text]: the Typst source of the proof text T,
 % its formulas in the style Style
 pred write-typst-tree i:formula-style, i:textformat.proof-text, o:string.
-write-typst-tree Style (textformat.proof-text Fields Name (textformat.node _ _ _ _ Cs0) as T) Text :-
+write-typst-tree Style (textformat.proof-text Fields Name Top0) Text :-
   textformat.header-lang Fields Lang,
-  node-check Cs0 Check Cs,
+  textformat.checked-in Top0 [] Top _, Top = textformat.node _ _ _ _ Cs,
+  led-blocks Cs Check P Rest,
   (if (Check = some _) (Checked = tt, Numbers = "true") (Checked = ff, Numbers = "false")),
   textformat.typst-string Name TName,
   std.map Fields typst-field FieldLines,
-  first-context Style Fields Lang C0,
-  waiting Check [] Q0,
-  contents-blocks Cs Blocks,
-  (if (Blocks = [paragraph P | Rest]) true (P = [], Rest = Blocks)),
-  inline-typst (walk C0 Q0) "0" 1 P Statement W1 K1,
-  blocks-typst W1 "0" K1 "  " Rest BlockLines _ _,
+  first-context Style Fields Lang C,
+  textformat.placed-nodes Top Ps, node-context Ps C Top _ C0,
+  inline-typst Ps C0 "0" P Statement C1,
+  blocks-typst Ps C1 "0" "  " Rest BlockLines _,
   check-arguments Check Arguments,
   std.append [
     {calc ("// The proof text " ^ Name ^ ", written by textformat (write-typst).")},
@@ -131,19 +123,14 @@ write-typst-tree Style (textformat.proof-text Fields Name (textformat.node _ _ _
     {calc ("#title-block(" ^ TName ^ ", (")} | FieldLines]
     ["))", "", {calc ("#proof([" ^ Statement ^ "], (")} | BlockLines] Lines0,
   (if (Arguments = "") (Tail = "") (Tail is ", " ^ Arguments)),
-  (if (has-goal T) (Goals = tt) (Goals = ff)),
+  (if (std.exists Ps (p\ sigma N\ p = textformat.placed _ _ _ N, textformat.is-goal-node N)) (Goals = tt) (Goals = ff)),
   std.append Lines0 [{calc (")" ^ Tail ^ ")")}, "", {legend-typst Lang Checked Goals}] Lines,
   std.string.concat "\n" Lines Text0,
   Text is Text0 ^ "\n".
 
-% [has-goal T]: a node of the proof text T has an open goal, `C`{.goal}
-pred has-goal i:textformat.proof-text.
-has-goal (textformat.proof-text _ _ Top) :-
-  textformat.all-nodes "0" Top All, std.exists All (n\ sigma Id N\ n = pr Id N, textformat.is-goal-node N), !.
-
 % [first-context Style Fields Lang C]: the context at the start of a text
-% in the language Lang: its first formulas (first-formulas), no names, the
-% words of the lexicon of Lang
+% in the language Lang: its first formulas (first-formulas), no names
+% (node-context gives them), the words of the lexicon of Lang
 pred first-context i:formula-style, i:list textformat.field, i:string, o:context.
 first-context Style Fields Lang (context F [] Words) :-
   first-formulas Style Fields F,
@@ -197,96 +184,81 @@ pred paragraph-block i:list textformat.content, o:list block.
 paragraph-block [] [] :- !.
 paragraph-block Acc [paragraph Cs] :- std.rev Acc Cs.
 
-% [blocks-typst W0 Id K0 Indent Blocks Lines W K]: the Typst code of the
-% blocks of node Id, one per line or more, indented by Indent; K0, the
-% number of the next subnode of Id (K after them); W, the walk after them
-pred blocks-typst i:walk, i:string, i:int, i:string, i:list block, o:list string, o:walk, o:int.
-blocks-typst W _ K _ [] [] W K.
-blocks-typst W0 Id K0 Indent [B | Bs] Lines W K :-
-  block-typst W0 Id K0 Indent B Own W1 K1,
-  blocks-typst W1 Id K1 Indent Bs Next W K,
+% [led-blocks Cs Check P Rest]: the blocks of the contents Cs of a node
+% whose first paragraph P is its text: the status Check of the node at
+% its start (none if the text is not checked) taken off, the other
+% blocks Rest
+pred led-blocks i:list textformat.content, o:option textformat.check, o:list textformat.content, o:list block.
+led-blocks Cs Check P Rest :-
+  contents-blocks Cs Blocks,
+  if (Blocks = [paragraph [textformat.status-is C | P] | Rest]) (Check = some C)
+    (Check = none, if (Blocks = [paragraph P | Rest]) true (P = [], Rest = Blocks)).
+
+% [blocks-typst Ps C0 Id Indent Blocks Lines C]: the Typst code of the
+% blocks of node Id, one per line or more, indented by Indent; Ps: the
+% nodes of the text, placed; C0, the context before them, C after them
+pred blocks-typst i:list textformat.placed, i:context, i:string, i:string, i:list block, o:list string, o:context.
+blocks-typst _ C _ _ [] [] C.
+blocks-typst Ps C0 Id Indent [B | Bs] Lines C :-
+  block-typst Ps C0 Id Indent B Own C1,
+  blocks-typst Ps C1 Id Indent Bs Next C,
   std.append Own Next Lines.
 
-% [block-typst W0 Id K0 Indent B Lines W K]: the Typst code of one block
-% of node Id.  A paragraph that holds a message of cyp, a folded block
-% <details>, is that message, with the status of the node it is about
-pred block-typst i:walk, i:string, i:int, i:string, i:block, o:list string, o:walk, o:int.
-block-typst (walk C [S | Q]) _ K Indent (paragraph Cs) [Line] (walk C Q) K :-
-  message-paragraph Cs M, !,
+% [block-typst Ps C0 Id Indent B Lines C]: the Typst code of one block
+% of node Id.  A message of cyp is a block of its own
+pred block-typst i:list textformat.placed, i:context, i:string, i:string, i:block, o:list string, o:context.
+block-typst _ C _ Indent (paragraph [textformat.message-is S M]) [Line] C :- !,
   Line is Indent ^ "message(" ^ {textformat.typst-string S} ^ ", " ^ {textformat.typst-string M} ^ "),".
-block-typst (walk C []) _ K Indent (paragraph Cs) [Line] (walk C []) K :-
-  message-paragraph Cs M, !,
-  Line is Indent ^ "message(\"ko\", " ^ {textformat.typst-string M} ^ "),".
-block-typst W0 Id K0 Indent (paragraph Cs) [Line] W K :-
-  inline-typst W0 Id K0 Cs Inner W K,
+block-typst Ps C0 Id Indent (paragraph Cs) [Line] C :-
+  inline-typst Ps C0 Id Cs Inner C,
   Line is Indent ^ "paragraph[" ^ Inner ^ "],".
-block-typst W0 Id K0 Indent (items Ns) Lines W K :-
-  items-typst W0 Id K0 {calc (Indent ^ "  ")} Ns ItemLines W K,
+block-typst Ps C _ Indent (items Ns) Lines C :-
+  items-typst Ps C {calc (Indent ^ "  ")} Ns ItemLines,
   std.append [{calc (Indent ^ "steps((")} | ItemLines] [{calc (Indent ^ ")),")}] Lines.
-block-typst (walk C0 Q0) Id K0 Indent (division (textformat.node _ _ _ _ Cs0 as N)) Lines (walk C Q) K :-
-  textformat.child-number Id K0 Sub, K is K0 + 1,
-  node-check Cs0 Check Cs, waiting Check Q0 Q1,
-  (if (Check = some Ch) (inline-mark Ch Mark) (Mark = "")),
-  led-blocks-typst (walk C0 Q1) Sub {calc (Indent ^ "  ")} Mark {contents-blocks Cs} Inner (walk C1 Q),
-  after-subnode C0 C1 Sub N C,
+block-typst Ps C0 _ Indent (division (textformat.node _ _ _ _ Cs as N)) Lines C0 :-
+  node-context Ps C0 N Sub C1,
+  blocks-typst Ps C1 Sub {calc (Indent ^ "  ")} {contents-blocks Cs} Inner _,
   Head is Indent ^ "division(" ^ {textformat.typst-string Sub} ^ ", (",
   std.append [Head | Inner] [{calc (Indent ^ ")),")}] Lines.
 
-% [led-blocks-typst W0 Id Indent Mark Blocks Lines W]: the blocks of the
-% div numbered Id, the mark of its status Mark (a call, "" for none) at
-% the start of its first paragraph
-pred led-blocks-typst i:walk, i:string, i:string, i:string, i:list block, o:list string, o:walk.
-led-blocks-typst W Id Indent "" Bs Lines W1 :- !, blocks-typst W Id 1 Indent Bs Lines W1 _.
-led-blocks-typst W0 Id Indent Mark [paragraph Cs | Bs] [Line | Lines] W :-
-  not (message-paragraph Cs _), !,
-  inline-typst W0 Id 1 Cs Inner W1 K1,
-  Line is Indent ^ "paragraph[" ^ Mark ^ Inner ^ "],",
-  blocks-typst W1 Id K1 Indent Bs Lines W _.
-led-blocks-typst W0 Id Indent Mark Bs [Line | Lines] W :-
-  Line is Indent ^ "paragraph[" ^ Mark ^ "],",
-  blocks-typst W0 Id 1 Indent Bs Lines W _.
-% [items-typst W0 Id K0 Indent Ns Lines W K]: the calls of step for the
-% list items Ns, subnodes of node Id from the K0-th: the first paragraph
-% of an item is its text, its other blocks follow it (its sub-items, its
-% closing paragraph)
-pred items-typst i:walk, i:string, i:int, i:string, i:list textformat.node, o:list string, o:walk, o:int.
-items-typst W _ K _ [] [] W K.
-items-typst (walk C0 Q0) Id K0 Indent [(textformat.node _ _ _ _ Cs0 as N) | Ns] Lines W K :-
-  textformat.child-number Id K0 Sub, K1 is K0 + 1,
-  node-check Cs0 Check Cs, waiting Check Q0 Q1,
+% [items-typst Ps C Indent Ns Lines]: the calls of step for the list
+% items Ns: the first paragraph of an item is its text, its other blocks
+% follow it (its sub-items, its closing paragraph)
+pred items-typst i:list textformat.placed, i:context, i:string, i:list textformat.node, o:list string.
+items-typst _ _ _ [] [].
+items-typst Ps C0 Indent [(textformat.node _ _ _ _ Cs as N) | Ns] Lines :-
+  node-context Ps C0 N Sub C1,
+  led-blocks Cs Check P Rest,
   check-arguments Check Arguments,
   (if (Arguments = "") (Tail = "") (Tail is ", " ^ Arguments)),
-  contents-blocks Cs Blocks,
-  (if (Blocks = [paragraph P | Rest]) true (P = [], Rest = Blocks)),
-  inline-typst (walk C0 Q1) Sub 1 P Text W1 KS,
-  blocks-typst W1 Sub KS {calc (Indent ^ "  ")} Rest Inner (walk C1 Q2) _,
-  after-subnode C0 C1 Sub N C2,
+  inline-typst Ps C1 Sub P Text C2,
+  blocks-typst Ps C2 Sub {calc (Indent ^ "  ")} Rest Inner _,
   Head is Indent ^ "step(" ^ {textformat.typst-string Sub} ^ ", [" ^ Text ^ "], (",
   (if (Inner = [])
      (Own = [{calc (Head ^ ")" ^ Tail ^ "),")}])
      (std.append [Head | Inner] [{calc (Indent ^ ")" ^ Tail ^ "),")}] Own)),
-  items-typst (walk C2 Q2) Id K1 Indent Ns Next W K,
+  items-typst Ps C0 Indent Ns Next,
   std.append Own Next Lines.
 
-% [inline-typst W0 Id K0 Cs Text W K]: the Typst code of the contents Cs
-% of a paragraph of node Id: its runs of text (their parts) and its spans,
-% each a call node(number)[...], with the mark of its status first in a
-% checked text.  K0 is the number of the next subnode of Id (K after them)
-pred inline-typst i:walk, i:string, i:int, i:list textformat.content, o:string, o:walk, o:int.
-inline-typst W _ K [] "" W K.
-inline-typst (walk C0 Q) Id K0 [textformat.run _ Parts | Cs] Text W K :- !,
+% [inline-typst Ps C0 Id Cs Text C]: the Typst code of the contents Cs of
+% a paragraph of node Id: its runs of text (their parts), its spans, each
+% a call node(number)[...], and the mark of the status of a span or a div
+pred inline-typst i:list textformat.placed, i:context, i:string, i:list textformat.content, o:string, o:context.
+inline-typst _ C _ [] "" C.
+inline-typst Ps C0 Id [textformat.run _ Parts | Cs] Text C :- !,
   parts-typst C0 {node-where Id} Parts Calls C1,
-  inline-typst (walk C1 Q) Id K0 Cs Rest W K,
+  inline-typst Ps C1 Id Cs Rest C,
   Text is {std.string.concat "" Calls} ^ Rest.
-inline-typst (walk C0 Q0) Id K0 [textformat.sub (textformat.node _ _ _ _ Cs0 as N) | Cs] Text W K :- !,
-  textformat.child-number Id K0 Sub, K1 is K0 + 1,
-  node-check Cs0 Check Cs1, waiting Check Q0 Q1,
-  (if (Check = some Ch) (inline-mark Ch Mark) (Mark = "")),
-  inline-typst (walk C0 Q1) Sub 1 Cs1 Inner (walk C1 Q2) _,
-  after-subnode C0 C1 Sub N C2,
-  inline-typst (walk C2 Q2) Id K1 Cs Rest W K,
-  Text is "#node(" ^ {textformat.typst-string Sub} ^ ")[" ^ Mark ^ Inner ^ "]" ^ Rest.
-inline-typst W Id K0 [_ | Cs] Text W1 K :- inline-typst W Id K0 Cs Text W1 K.
+inline-typst Ps C0 Id [textformat.sub N | Cs] Text C :- !,
+  node-context Ps C0 N Sub C1,
+  N = textformat.node _ _ _ _ Cs1,
+  inline-typst Ps C1 Sub Cs1 Inner _,
+  inline-typst Ps C0 Id Cs Rest C,
+  Text is "#node(" ^ {textformat.typst-string Sub} ^ ")[" ^ Inner ^ "]" ^ Rest.
+inline-typst Ps C0 Id [textformat.status-is Check | Cs] Text C :- !,
+  inline-typst Ps C0 Id Cs Rest C,
+  Text is {inline-mark Check} ^ Rest.
+inline-typst Ps C0 Id [_ | Cs] Text C :- inline-typst Ps C0 Id Cs Text C.
 
 % [node-where Id Where]: the prefix of the labels of the names introduced
 % by node Id: "statement" for the top node, its number for the others
@@ -294,79 +266,22 @@ pred node-where i:string, o:string.
 node-where "0" "statement" :- !.
 node-where Id Id.
 
-% [after-subnode C0 C1 Id N C]: the context of a node after its subnode N
-% (numbered Id), C0 before it, C1 at its end: that of C0 (the variables
-% and hypotheses of N hold only inside N), with the name of the
-% conclusion of N, which the nodes after N use (and those of the
-% subnodes of N, when N is a remark)
-pred after-subnode i:context, i:context, i:string, i:textformat.node, o:context.
-after-subnode (context F Names Words) _ Id N (context F Names1 Words) :-
-  conclusion-names Id N Given, std.append Given Names Names1.
+% [node-context Ps C0 N Id C]: the number Id of the node N, and the
+% context of its own text: that of C0, with the names that N sees and
+% that the text writes (they have a label)
+pred node-context i:list textformat.placed, i:context, i:textformat.node, o:string, o:context.
+node-context Ps (context F _ Words) N Id (context F Names Words) :-
+  std.mem Ps (textformat.placed Id _ Seen N), !,
+  std.map-filter Seen written-name Names.
 
-% [conclusion-names Id N Names]: the names given to the conclusion of the
-% node N numbered Id, with their labels (none if it has no name); for a
-% remark, those of its subnodes
-pred conclusion-names i:string, i:textformat.node, o:list (pair string string).
-conclusion-names Id N Names :- textformat.is-remark N, !,
-  textformat.numbered-subnodes Id N Subs,
-  std.map Subs (s\ ns\ sigma I M\ s = pr I M, conclusion-names I M ns) Nss,
-  std.flatten Nss Names0, std.rev Names0 Names.
-conclusion-names Id N [pr Name Label] :-
-  textformat.node-parts N Ps, textformat.claim-parts Ps [Claim],
-  textformat.part-name Claim (some Name), !,
-  textformat.name-label {node-where Id} Name Label.
-conclusion-names _ _ [].
+% [written-name G Name]: a name of a hypothesis or of a conclusion
+% written in the text, with its label
+pred written-name i:textformat.given, o:pair string string.
+written-name (textformat.given N K Id) (pr N Label) :-
+  (K = "hyp" ; K = "node"), !, textformat.name-label {node-where Id} N Label.
 
 % ------------------------------------------------------------------
 % Checked texts
-
-% [node-check Cs Check Cs1]: the status and the conditions of a node of
-% a checked text, the mark at the start of its first run of text (some
-% C), none for a node that is not checked; Cs1 is Cs without the mark
-pred node-check i:list textformat.content, o:option textformat.check, o:list textformat.content.
-node-check [textformat.flaw L E | Cs] Check [textformat.flaw L E | Cs1] :- !, node-check Cs Check Cs1.
-node-check [textformat.para-end | Cs] Check [textformat.para-end | Cs1] :- !, node-check Cs Check Cs1.
-node-check [textformat.run S _ | Cs] (some Check) Cs1 :- node-mark S Check Rest, !,
-  (if (Rest = "") (Cs1 = Cs) (Cs1 = [textformat.run Rest {textformat.text-parts {one-line Rest}} | Cs])).
-
-% [one-line S L]: the text S, its lines joined by a space (a run of text
-% keeps its line ends, tree.elpi)
-pred one-line i:string, o:string.
-one-line S L :- rex.replace "\n" " " S L.
-node-check Cs none Cs.
-
-% [node-mark S Check Rest]: the status mark at the start of S, and the
-% conditions left after it (**[2.1]**), and the text after them (its
-% spaces at the end kept: a span may follow it)
-pred node-mark i:string, o:textformat.check, o:string.
-node-mark S (textformat.checked Status Conditions none) Rest :-
-  textformat.status-mark Status Mark, textformat.string-starts-with Mark S, !,
-  rex.replace "^ +" "" {calc (substring S (size Mark) (size S - size Mark))} S1,
-  textformat.split-conditions S1 Conditions Rest.
-
-% [waiting Check Q0 Q]: the statuses of the nodes whose message is to
-% come, Q0, and the node of status Check after them when it has a
-% message (not proved, or left to a Proof block)
-pred waiting i:option textformat.check, i:list string, o:list string.
-waiting (some (textformat.checked S _ _)) Q0 Q :- (S = "ko" ; S = "todo"), !, std.append Q0 [S] Q.
-waiting _ Q Q.
-
-% [message-paragraph Cs M]: the paragraph of contents Cs is a message of
-% the checker, <details><summary>M</summary></details>
-pred message-paragraph i:list textformat.content, o:string.
-message-paragraph Cs M :-
-  written-inline Cs Text,
-  rex.match "^ *<details><summary>.*</summary></details> *$" Text,
-  textformat.split-message Text (some M) _.
-
-% [written-inline Cs Text]: the text of the contents of a paragraph as
-% written, its spans with their marks (a message may hold [ and ]{.p})
-pred written-inline i:list textformat.content, o:string.
-written-inline [] "".
-written-inline [textformat.run S _ | Cs] T :- !, T is {one-line S} ^ {written-inline Cs}.
-written-inline [textformat.sub (textformat.node _ _ _ _ Sub) | Cs] T :- !,
-  T is "[" ^ {written-inline Sub} ^ "]{.p}" ^ {written-inline Cs}.
-written-inline [_ | Cs] T :- written-inline Cs T.
 
 % [check-arguments Check Arguments]: the named arguments of proof or step
 % that give a status and its conditions ("" for none)
@@ -435,10 +350,10 @@ parts-typst C0 Where [P | Ps] [Call | Calls] C :-
 % text link to what they name
 pred part-typst i:context, i:string, i:textformat.text-part, o:string, o:context.
 part-typst C _ (textformat.plain S) Call C :- plain-typst C S Call.
-part-typst (context F0 Names Words) Where (textformat.formula-part Tag Formula Name) Call C :-
+part-typst (context F0 Names Words) Where (textformat.formula-part Tag Formula Name) Call (context F Names Words) :-
   formula-typst F0 Tag Formula Shown F,
   (if (textformat.role-tag _ Tag) (Role = Tag) (Role = "formula")),
-  name-typst (context F Names Words) Where Tag Name NameCall C,
+  name-typst Names Where Tag Name NameCall,
   Call is "#" ^ Role ^ "(" ^ Shown ^ ")" ^ NameCall.
 part-typst C _ (textformat.by-part J) Call C :-
   justification-typst C J Just, Call is "#emph(\"by\")#\" \"" ^ Just.
@@ -456,25 +371,20 @@ justification-typst (context _ Names _) J Call :-
   justification-link Names J Arguments,
   Call is "#just(" ^ {textformat.typst-string J} ^ Arguments ^ ")".
 
-% [name-typst C0 Where Tag Name Call C]: the Typst code of the name (h)
+% [name-typst Names Where Tag Name Call]: the Typst code of the name (h)
 % written after a formula of class Tag, after one space ("" for none).
 % After a fact (a mention), it is the name of the hypothesis the fact
-% is, a link to it; after another formula (a hypothesis, or a claim that
-% a later step names), it is introduced: labelled Where:h, and put in
-% scope
-pred name-typst i:context, i:string, i:string, i:option string, o:string, o:context.
-name-typst C _ _ none "" C.
-name-typst (context F Names Words) _ "fact" (some N) Call (context F Names Words) :- !,
-  (if (textformat.name-in-scope Names N Label)
-     (Arguments is ", target: " ^ {textformat.typst-string Label})
-     (Arguments = "")),
-  Call is "#\" \"#name(" ^ {textformat.typst-string N} ^ Arguments ^ ")".
-name-typst (context F Names Words) Where _ (some N) Call (context F Names1 Words) :-
-  textformat.name-label Where N Label,
-  (if (std.mem! Names (pr N Label))
-     % the same name given twice in one text: the first one is the label
-     (Names1 = Names, Arguments = "")
-     (Names1 = [pr N Label | Names], Arguments is ", label: " ^ {textformat.typst-string Label})),
+% is, a link to it when it is in Names; after another formula (a
+% hypothesis, or a claim that a later step names), it is introduced:
+% labelled Where:h
+pred name-typst i:list (pair string string), i:string, i:string, i:option string, o:string.
+name-typst _ _ _ none "".
+name-typst Names Where Tag (some N) Call :-
+  (if (Tag = "fact")
+     (if (textformat.name-in-scope Names N Label)
+        (Arguments is ", target: " ^ {textformat.typst-string Label})
+        (Arguments = ""))
+     (Arguments is ", label: " ^ {textformat.typst-string {textformat.name-label Where N}})),
   Call is "#\" \"#name(" ^ {textformat.typst-string N} ^ Arguments ^ ")".
 
 % [justification-link Names J Arguments]: the link of the justification J,

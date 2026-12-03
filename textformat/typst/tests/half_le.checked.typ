@@ -54,7 +54,7 @@
                     ), status: "ok"),
                   )),
                 ), status: "ok"),
-                step("1.1.2.4", [#"Applying "#just("__arith")#", we have "#claim($n_(0) ≤ "Zpos"\("xO"\("xH"\)\) ⋅ n_(0)$)#"."], (
+                step("1.1.2.4", [#"Applying "#just("__arith", target: "1.1.2.4.2:__arith")#", we have "#claim($n_(0) ≤ "Zpos"\("xO"\("xH"\)\) ⋅ n_(0)$)#"."], (
                   steps((
                     step("1.1.2.4.1", [#"Applying "#just("Znat.Nat2Z.is_nonneg", url: "https://rocq-prover.org/stdlib/Stdlib.ZArith.Znat.html#Nat2Z.is_nonneg")#" to n0, we have "#claim($"Z0" ≤ n_(0)$)#" "#name("cstr", label: "1.1.2.4.1:cstr")#"."], (), status: "ok"),
                     step("1.1.2.4.2", [#"We have proved "#claim($∀ italic("__x10") ∈ ℤ , "eval_bf"\("Zeval_formula"\("find"\("Z0"\, "Elt"\(italic("__x10")\)\)\)\, "IMPL"\("A"\("isProp"\, "Build_Formula"\("PEc"\("Z0"\)\, "OpLe"\, "PEX"\("xH"\)\)\, "tt"\)\, "None"\, "A"\("isProp"\, "Build_Formula"\("PEX"\("xH"\)\, "OpLe"\, "PEmul"\("PEc"\("Zpos"\("xO"\("xH"\)\)\)\, "PEX"\("xH"\)\)\)\, "tt"\)\)\)$)#" "#name("__arith", label: "1.1.2.4.2:__arith")#"."], (
