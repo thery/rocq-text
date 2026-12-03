@@ -84,5 +84,5 @@ Let `n m : nat`{.var}. We prove `n + S m = S (n + m)`{.claim}.
     We deduce `Basics.flip Basics.impl (0 + S m = S (0 + m)) (S m = S (0 + m))`{.claim}.
 - By *tauto*{.just} we have `forall n0 : nat, n0 + S m = S (n0 + m) <-> S n0 + S m = S (S n0 + m)`{.claim}.
 - Using *PeanoNat.Nat.bi_induction*{.just} we get `forall A : nat -> Prop, Morphisms.Proper (Morphisms.respectful eq iff) A -> A 0 -> (forall n0 : nat, A n0 <-> A (S n0)) -> forall n0 : nat, A n0`{.claim}.
-- By *tauto*{.just} we deduce `forall n0 : nat, n0 + S m = S (n0 + m)`{.claim}.
+- By *arith*{.just} we deduce `forall n0 : nat, n0 + S m = S (n0 + m)`{.claim}.
 - In particular `n + S m = S (n + m)`{.claim}.

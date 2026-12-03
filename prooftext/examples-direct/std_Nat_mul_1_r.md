@@ -90,4 +90,4 @@ Let `n : nat`{.var}. We prove `n * 1 = n`{.claim}.
         - Using *Morphisms.trans_co_eq_inv_impl_morphism*{.just} we get `forall (A : Type) (R : Relation_Definitions.relation A), RelationClasses.Transitive R -> Morphisms.Proper (Morphisms.respectful R (Morphisms.respectful eq (Basics.flip Basics.impl))) R`{.claim}.
 
     We deduce `Basics.flip Basics.impl (n * 1 = n) (n * 1 = n)`{.claim}.
-- By *tauto*{.just} we deduce `n * 1 = n`{.claim}.
+- By *arith*{.just} we deduce `n * 1 = n`{.claim}.

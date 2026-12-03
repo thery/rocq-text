@@ -143,7 +143,9 @@ Examples and checks:
   `selection="thesis"` and `naming="all"` or `"shared"`),
   `examples-direct/` (with `translation="direct"`): the texts with
   other switches, written by `sh make_variant.sh NAME ATTRIBUTES` (e.g.
-  `sh make_variant.sh direct 'translation="direct"'`);
+  `sh make_variant.sh direct 'translation="direct"'`); `variants_check.sh`
+  (in `make test`) writes them all afresh in a temporary directory and
+  compares them with the committed ones (`--update` copies them over);
 - `measure.sh`, `measure_all.sh`: times and sizes of the texts (`measure.sh`
   writes the texts in place, `measure_all.sh` in a temporary copy; both
   stop when a file does not compile, e.g. on an unknown name in the

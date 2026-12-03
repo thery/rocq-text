@@ -16,7 +16,9 @@ lexicon=$(cd ../lexicon && pwd)
 textformat=$(cd ../textformat && pwd)
 copy=$(mktemp -d)
 rsync -a --exclude 'examples*' --exclude cyp-check ./ "$copy/"
-mkdir -p "$copy/examples" "$here/examples-$name"
+# the texts go to examples-NAME/, or to the directory VARIANT_OUT when set
+out=${VARIANT_OUT:-$here/examples-$name}
+mkdir -p "$copy/examples" "$out"
 cd "$copy" || exit 1
 rocq c -R . ProofText -Q "$lexicon" Lexicon -Q "$textformat" TextFormat ExtractText.v || exit 1
 sh add_attributes.sh "$attrs" paper.v lemmas.v inductive.v thesis.v stdlib.v elim_type.v partial.v
@@ -24,5 +26,5 @@ for f in paper lemmas inductive thesis stdlib elim_type partial; do
   rocq c -R . ProofText -Q "$lexicon" Lexicon -Q "$textformat" TextFormat $f.v > log.txt 2>&1 || { echo "FAIL $f"; cat log.txt; }
   printf "%s\t%s\n" $f "$(grep 'Finished transaction' log.txt | awk '{s+=$4} END {print s}')"
 done
-cp examples/*.md "$here/examples-$name/"
+cp examples/*.md "$out/"
 cd "$here" && rm -rf "$copy"

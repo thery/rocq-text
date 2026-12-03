@@ -15,14 +15,14 @@ Let `n : nat`{.var}. We prove `n / 2 <= n`{.claim}.
           - By *PeanoNat.Nat.Div0.div_le_upper_bound*{.just} we have `forall a b q : nat, a <= b * q -> a / b <= q`{.claim}.
         - The element `2` belongs to `nat`.
     - By application, we have `n0 <= 2 * n0`{.claim}.
-      - By application, we have `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)) -> n0 <= 2 * n0`{.claim}.
-        - By application, we have `n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)) -> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)) -> n0 <= 2 * n0`{.claim}.
+      - By application, we have `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)) -> n0 <= 2 * n0`{.claim}.
+        - By application, we have `n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)) -> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)) -> n0 <= 2 * n0`{.claim}.
           - By application, we have `forall Q : Prop, n0 <= 2 * n0 <-> Q -> Q -> n0 <= 2 * n0`{.claim}.
             - By *ZifyClasses.rew_iff_rev*{.just} we have `forall P Q : Prop, P <-> Q -> Q -> P`{.claim}.
             - The element `n0 <= 2 * n0` belongs to `Prop`.
-          - The element `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))` belongs to `Prop`.
-        - By application, we have `n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
-          - By application, we have `BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0) -> n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
+          - The element `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))` belongs to `Prop`.
+        - By application, we have `n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
+          - By application, we have `BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0) -> n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
             - By application, we have `forall t2 : BinNums.Z, BinInt.Z.of_nat (2 * n0) = t2 -> n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) t2`{.claim}.
               - By application, we have `forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> n0 <= s2 <-> BinInt.Z.le (BinInt.Z.of_nat n0) t2`{.claim}.
                 - By application, we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0 -> forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> n0 <= s2 <-> BinInt.Z.le (BinInt.Z.of_nat n0) t2`{.claim}.
@@ -43,12 +43,12 @@ Let `n : nat`{.var}. We prove `n / 2 <= n`{.claim}.
                   - The element `BinInt.Z.of_nat n0` belongs to `BinNums.Z`.
                 - By definition of eq (*eq_refl*{.just}), we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0`{.claim}.
               - The element `2 * n0` belongs to `nat`.
-            - The element `BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)` belongs to `BinNums.Z`.
-          - By application, we have `BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)`{.claim}.
-            - By application, we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0 -> BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)`{.claim}.
-              - By application, we have `forall t2 : BinNums.Z, BinInt.Z.of_nat n0 = t2 -> BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) t2`{.claim}.
-                - By application, we have `forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (2 * s2) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) t2`{.claim}.
-                  - By application, we have `BinInt.Z.of_nat 2 = BinNums.Zpos (BinNums.xO BinNums.xH) -> forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (2 * s2) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) t2`{.claim}.
+            - The element `BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)` belongs to `BinNums.Z`.
+          - By application, we have `BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)`{.claim}.
+            - By application, we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0 -> BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)`{.claim}.
+              - By application, we have `forall t2 : BinNums.Z, BinInt.Z.of_nat n0 = t2 -> BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) t2`{.claim}.
+                - By application, we have `forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (2 * s2) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) t2`{.claim}.
+                  - By application, we have `BinInt.Z.of_nat 2 = BinInt.Z.pos (BinNums.xO BinNums.xH) -> forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (2 * s2) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) t2`{.claim}.
                     - By application, we have `forall t1 : BinNums.Z, BinInt.Z.of_nat 2 = t1 -> forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (2 * s2) = BinInt.Z.mul t1 t2`{.claim}.
                       - By application, we have `forall (s1 : nat) (t1 : BinNums.Z), BinInt.Z.of_nat s1 = t1 -> forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (s1 * s2) = BinInt.Z.mul t1 t2`{.claim}.
                         - By application, we have `(forall n00 m : nat, BinInt.Z.of_nat (n00 * m) = BinInt.Z.mul (BinInt.Z.of_nat n00) (BinInt.Z.of_nat m)) -> forall (s1 : nat) (t1 : BinNums.Z), BinInt.Z.of_nat s1 = t1 -> forall (s2 : nat) (t2 : BinNums.Z), BinInt.Z.of_nat s2 = t2 -> BinInt.Z.of_nat (s1 * s2) = BinInt.Z.mul t1 t2`{.claim}.
@@ -76,15 +76,15 @@ Let `n : nat`{.var}. We prove `n / 2 <= n`{.claim}.
                           - The element `BinInt.Z.mul` belongs to `BinNums.Z -> BinNums.Z -> BinNums.Z`.
                         - By *Znat.Nat2Z.inj_mul*{.just} we have `forall n00 m : nat, BinInt.Z.of_nat (n00 * m) = BinInt.Z.mul (BinInt.Z.of_nat n00) (BinInt.Z.of_nat m)`{.claim}.
                       - The element `2` belongs to `nat`.
-                    - The element `BinNums.Zpos (BinNums.xO BinNums.xH)` belongs to `BinNums.Z`.
-                  - By definition of eq (*eq_refl*{.just}), we have `BinNums.Zpos (BinNums.xO BinNums.xH) = BinNums.Zpos (BinNums.xO BinNums.xH)`{.claim}.
+                    - The element `BinInt.Z.pos (BinNums.xO BinNums.xH)` belongs to `BinNums.Z`.
+                  - By definition of eq (*eq_refl*{.just}), we have `BinInt.Z.pos (BinNums.xO BinNums.xH) = BinInt.Z.pos (BinNums.xO BinNums.xH)`{.claim}.
               - The element `BinInt.Z.of_nat n0` belongs to `BinNums.Z`.
             - By definition of eq (*eq_refl*{.just}), we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0`{.claim}.
-      - By application, we have `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
+      - By application, we have `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
         - By application, we have `BinInt.Z.le BinNums.Z0 (BinInt.Z.of_nat n0)`{.claim} (cstr).
           - By *Znat.Nat2Z.is_nonneg*{.just} we have `forall n1 : nat, BinInt.Z.le BinNums.Z0 (BinInt.Z.of_nat n1)`{.claim}.
-        - We have proved `forall __x10 : BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula (VarMap.find BinNums.Z0 (VarMap.Elt __x10))) (Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinNums.Zpos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt))`{.claim} (__arith).
-          - Let us choose arbitrarily `__x1 : BinNums.Z`{.var}. Let `__wit : list ZMicromega.ZArithProof := nil`{.var}. Let `__varmap : VarMap.t BinNums.Z := VarMap.Elt __x1`{.var}. Let `__ff : Tauto.BFormula (RingMicromega.Formula BinNums.Z) Tauto.isProp := Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinNums.Zpos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt)`{.var}.
+        - We have proved `forall __x10 : BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula (VarMap.find BinNums.Z0 (VarMap.Elt __x10))) (Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinInt.Z.pos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt))`{.claim} (__arith).
+          - Let us choose arbitrarily `__x1 : BinNums.Z`{.var}. Let `__wit : list ZMicromega.ZArithProof := nil`{.var}. Let `__varmap : VarMap.t BinNums.Z := VarMap.Elt __x1`{.var}. Let `__ff : Tauto.BFormula (RingMicromega.Formula BinNums.Z) Tauto.isProp := Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinInt.Z.pos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt)`{.var}.
             - By application, we have `forall env : RingMicromega.PolEnv BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula env) __ff`{.claim}.
               - By application, we have `ZMicromega.ZTautoChecker __ff __wit = true -> forall env : RingMicromega.PolEnv BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula env) __ff`{.claim}.
                 - By application, we have `forall w : list ZMicromega.ZArithProof, ZMicromega.ZTautoChecker __ff w = true -> forall env : RingMicromega.PolEnv BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula env) __ff`{.claim}.
@@ -93,8 +93,8 @@ Let `n : nat`{.var}. We prove `n / 2 <= n`{.claim}.
             - The element `VarMap.find BinNums.Z0 __varmap` belongs to `RingMicromega.PolEnv BinNums.Z`.
 
             By application, we have `Tauto.eval_bf (ZMicromega.Zeval_formula (VarMap.find BinNums.Z0 __varmap)) __ff`{.claim}.
-        - By application, we have `BinInt.Z.le BinNums.Z0 (BinInt.Z.of_nat n0) -> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
-          - By *__arith*{.just} we have `forall __x1 : BinNums.Z, BinInt.Z.le BinNums.Z0 __x1 -> BinInt.Z.le __x1 (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) __x1)`{.claim}.
+        - By application, we have `BinInt.Z.le BinNums.Z0 (BinInt.Z.of_nat n0) -> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
+          - By *__arith*{.just} we have `forall __x1 : BinNums.Z, BinInt.Z.le BinNums.Z0 __x1 -> BinInt.Z.le __x1 (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) __x1)`{.claim}.
           - The element `BinInt.Z.of_nat n0` belongs to `BinNums.Z`.
         - By *cstr*{.just} we have `BinInt.Z.le BinNums.Z0 (BinInt.Z.of_nat n0)`{.claim}.
 

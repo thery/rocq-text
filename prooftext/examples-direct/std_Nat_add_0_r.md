@@ -102,5 +102,5 @@ Let `n : nat`{.var}. We prove `n + 0 = n`{.claim}.
 
     By *tauto*{.just} we deduce `n0 + 0 = n0 <-> S n0 + 0 = S n0`{.claim}.
 - Using *PeanoNat.Nat.bi_induction*{.just} we get `forall A : nat -> Prop, Morphisms.Proper (Morphisms.respectful eq iff) A -> A 0 -> (forall n0 : nat, A n0 <-> A (S n0)) -> forall n0 : nat, A n0`{.claim}.
-- By *tauto*{.just} we deduce `forall n0 : nat, n0 + 0 = n0`{.claim}.
+- By *arith*{.just} we deduce `forall n0 : nat, n0 + 0 = n0`{.claim}.
 - In particular `n + 0 = n`{.claim}.
