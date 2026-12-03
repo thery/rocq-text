@@ -148,6 +148,59 @@ all-nodes Id N [pr Id N | All] :-
   std.map Subs (s\ a\ sigma I M\ s = pr I M, all-nodes I M a) Alls, std.flatten Alls All.
 
 % ------------------------------------------------------------------
+% The names a node sees
+
+% a name given in the text: the name, its kind ("var", "hyp", "node" for
+% a conclusion named in the text, "auto" for one named by auto-name) and
+% the number of the node that gives it
+kind given type.
+type given string -> string -> string -> given.
+
+% a node with its number, the names it sees from the nodes around it and
+% before it, and the names its own text sees: these, its own hypotheses
+% and variables, and the conclusions of its children (those of a
+% remark's children count as its parent's); the latest first
+kind placed type.
+type placed string -> list given -> list given -> textformat.node -> placed.
+
+% [placed-nodes Top Ps]: the top node and all the nodes inside it, remarks
+% too, in the order of the text, placed
+pred placed-nodes i:textformat.node, o:list placed.
+placed-nodes Top Ps :- place-node "0" Top [] Ps _.
+
+% [place-node Id N Outer Ps Gs]: the node N numbered Id, seeing Outer, and
+% the nodes inside it, placed (Ps); Gs: the names it gives to the nodes
+% after it, the name of its conclusion (those of its children for a remark)
+pred place-node i:string, i:textformat.node, i:list given, o:list placed, o:list given.
+place-node Id N Outer [placed Id Outer Seen N | Ps] Gs :-
+  node-parts N Parts, own-names Id Parts Own, std.append Own Outer Inner,
+  numbered-subnodes Id N Subs, place-subnodes Subs Inner Ps Below, std.append Below Inner Seen,
+  (if (is-remark N) (Gs = Below) (conclusion-names Id Parts Gs)).
+
+% [place-subnodes Subs Outer Ps Gs]: the subnodes Subs, each seeing Outer
+% and the conclusions of those before it (Gs at the end, the latest first)
+pred place-subnodes i:list (pair string textformat.node), i:list given, o:list placed, o:list given.
+place-subnodes [] _ [] [].
+place-subnodes [pr I M | Subs] Outer Ps Gs :-
+  place-node I M Outer P1 G1, std.append G1 Outer Outer1,
+  place-subnodes Subs Outer1 P2 G2, std.append P1 P2 Ps, std.append G2 G1 Gs.
+
+% [own-names Id Parts Gs]: the hypotheses and variables given by the node
+% Id, whose own text has the parts Parts
+pred own-names i:string, i:list textformat.text-part, o:list given.
+own-names Id Ps Gs :-
+  hypothesis-names Ps Hs, std.map Hs (h\ g\ g = given h "hyp" Id) HGs,
+  variable-names Ps Vs, std.map Vs (v\ g\ g = given v "var" Id) VGs,
+  std.append HGs VGs Gs.
+
+% [conclusion-names Id Parts Gs]: the name of the conclusion of the node
+% Id, none if it has no single conclusion
+pred conclusion-names i:string, i:list textformat.text-part, o:list given.
+conclusion-names Id Ps [given N "node" Id] :- claim-parts Ps [C], part-name C (some N), !.
+conclusion-names Id Ps [given N "auto" Id] :- claim-parts Ps [_], !, auto-name Id N.
+conclusion-names _ _ [].
+
+% ------------------------------------------------------------------
 % Errors
 
 % an error of a tree: the number of its node, its line, what it is
@@ -182,44 +235,34 @@ fill-template I [A | As] T S :-
 % the errors of the reader (flaws), then those of each node of the proof
 pred tree-errors i:textformat.node, o:list node-error.
 tree-errors Top Errors :-
-  all-nodes "0" Top All,
-  std.map All node-flaws Fss, std.flatten Fss Flaws,
-  std.map All (n\ ns\ sigma I N\ n = pr I N, node-names I N ns) Nss, std.flatten Nss Names,
-  node-errors "0" Top [] Names Es,
-  std.append Flaws Es Errors.
+  placed-nodes Top Ps,
+  std.map Ps node-flaws Fss,
+  std.map Ps (p\ ns\ sigma Id N Parts\ p = placed Id _ _ N, node-parts N Parts,
+    std.append {own-names Id Parts} {conclusion-names Id Parts} ns) Gss,
+  std.map {std.flatten Gss} (g\ n\ g = given n _ _) All,
+  std.map Ps (node-errors All) Ess,
+  std.flatten {std.append Fss Ess} Errors.
 
-% [node-flaws Node Errors]: the errors of the reader in the own text of a
-% numbered node
-pred node-flaws i:pair string textformat.node, o:list node-error.
-node-flaws (pr Id (textformat.node _ _ _ _ Cs)) Es :-
+% [node-flaws P Errors]: the errors of the reader in the own text of the
+% placed node P
+pred node-flaws i:placed, o:list node-error.
+node-flaws (placed Id _ _ (textformat.node _ _ _ _ Cs)) Es :-
   std.map-filter Cs (c\ e\ sigma L E\ c = textformat.flaw L E, e = node-error Id L E) Es.
 
-% [node-names Id N Names]: the names that the node N numbered Id gives:
-% its variables, its hypotheses, its conclusion's
-pred node-names i:string, i:textformat.node, o:list string.
-node-names Id N Names :-
-  node-parts N Ps, variable-names Ps Vs, hypothesis-names Ps Hs,
-  (if (claim-parts Ps [_]) (Own = [{node-name Id Ps}]) (Own = [])),
-  std.flatten [Vs, Hs, Own] Names.
-
-% [node-errors Id N Scope All Es]: the errors of the node N numbered Id
-% and of the nodes inside it.  Scope: the names visible in N (each with
-% its kind, "var", "hyp" or "node"), from the nodes around it and before
-% it; All: the names given anywhere in the text
-pred node-errors i:string, i:textformat.node, i:list (pair string string), i:list string,
-  o:list node-error.
-node-errors Id N Scope All Es :-
+% [node-errors All P Es]: the errors of the own text of the placed node
+% P, none for a remark; All: the names given anywhere in the text
+pred node-errors i:list string, i:placed, o:list node-error.
+node-errors _ (placed _ _ _ N) [] :- is-remark N, !.
+node-errors All (placed Id Outer Seen N) Es :-
   node-line N L, node-parts N Ps,
   class-errors Id L Ps E1,
   conclusion-errors Id L Ps E2,
-  variable-names Ps Vs, hypothesis-names Ps Hs,
-  twice-errors Id L Hs Scope E3,
-  std.map Vs (v\ p\ p = pr v "var") VScope, std.map Hs (h\ p\ p = pr h "hyp") HScope,
-  std.flatten [HScope, VScope, Scope] Inner,
-  node-children Id N Children,
-  children-errors Children All Inner Visible E4,
+  hypothesis-names Ps Hs, twice-errors Id L Hs Outer E3,
+  (if (conclusion-names Id Ps [given Name "node" _], given-name Outer Name)
+      (E4 = [node-error Id L (textformat.text-error "name-twice" [Name])])
+      (E4 = [])),
   justification-names Ps Js,
-  scope-errors Id L Js Visible All E5,
+  scope-errors Id L Js Seen All E5,
   std.flatten [E1, E2, E3, E4, E5] Es.
 
 % [class-errors Id L Parts Es]: the classes that the format does not have,
@@ -252,53 +295,31 @@ part-text (textformat.formula-part _ F _) F :- !.
 part-text (textformat.term-part _ T _) S :- !, coq.term->string T S.
 part-text _ "".
 
-% [twice-errors Id L Hs Scope Es]: the hypotheses Hs of a node named by a
-% hypothesis or a conclusion visible, or by another of Hs
-pred twice-errors i:string, i:int, i:list string, i:list (pair string string),
-  o:list node-error.
+% [twice-errors Id L Hs Outer Es]: the hypotheses Hs of a node named by a
+% hypothesis or a conclusion that it sees, Outer, or by another of Hs
+pred twice-errors i:string, i:int, i:list string, i:list given, o:list node-error.
 twice-errors _ _ [] _ [].
-twice-errors Id L [H | Hs] Scope Es :-
-  (if (given-name Scope H ; std.mem! Hs H)
+twice-errors Id L [H | Hs] Outer Es :-
+  (if (given-name Outer H ; std.mem! Hs H)
       (Es = [node-error Id L (textformat.text-error "name-twice" [H]) | Es1])
       (Es = Es1)),
-  twice-errors Id L Hs Scope Es1.
+  twice-errors Id L Hs Outer Es1.
 
-% [given-name Scope N]: N names a hypothesis or a conclusion in Scope
-pred given-name i:list (pair string string), i:string.
-given-name Scope N :- std.mem Scope (pr N K), not (K = "var"), !.
-
-% [children-errors Children All Scope Visible Es]: the errors of the
-% children of a node, each one seeing Scope (what holds in the node) and
-% the conclusions of the children before it; Visible: Scope with the
-% conclusions of all the children (what the node's own justifications see)
-pred children-errors i:list (pair string textformat.node),
-  i:list string, i:list (pair string string), o:list (pair string string), o:list node-error.
-children-errors [] _ Scope Scope [].
-children-errors [pr Id N | Ns] All Scope Visible Es :-
-  node-errors Id N Scope All E1,
-  node-parts N Ps,
-  (if (claim-parts Ps [C])
-     (node-name Id Ps Name,
-      (if (part-name C (some _), given-name Scope Name)
-          (E2 = [node-error Id {node-line N} (textformat.text-error "name-twice" [Name])])
-          (E2 = [])),
-      Scope1 = [pr Name "node" | Scope])
-     (E2 = [], Scope1 = Scope)),
-  children-errors Ns All Scope1 Visible E3,
-  std.flatten [E1, E2, E3] Es.
+% [given-name Gs N]: N names a hypothesis or a conclusion in Gs
+pred given-name i:list given, i:string.
+given-name Gs N :- std.mem Gs (given N K _), not (K = "var"), !.
 
 % [node-line N L]: the first line of the node N
 pred node-line i:textformat.node, o:int.
 node-line (textformat.node _ (textformat.lines L _) _ _ _) L.
 node-line (textformat.node _ textformat.unplaced _ _ _) -1.
 
-% [scope-errors Id L Js Visible All Es]: the justifications Js that name
-% something of the text that is not visible here (a name that the text
+% [scope-errors Id L Js Seen All Es]: the justifications Js that name
+% something of the text that is not seen here (a name that the text
 % does not give is left to the checker: a lemma, a rule, a tactic)
-pred scope-errors i:string, i:int, i:list string, i:list (pair string string),
-  i:list string, o:list node-error.
-scope-errors Id L Js Visible All Es :-
-  std.map-filter Js (j\ e\ not (std.exists Visible (v\ fst v j)), std.mem! All j,
+pred scope-errors i:string, i:int, i:list string, i:list given, i:list string, o:list node-error.
+scope-errors Id L Js Seen All Es :-
+  std.map-filter Js (j\ e\ not (std.mem! Seen (given j _ _)), std.mem! All j,
     e = node-error Id L (textformat.text-error "out-of-scope" [j])) Es.
 
 }
