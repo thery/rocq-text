@@ -199,7 +199,9 @@ if [ -x "$cyp" ] && [ -f "$repo/cyp/vernac/Cyp.vo" ]; then
   # (marked todo), framed (#goal) in the PDF and the HTML page, and the
   # legend has the open goals
   sed -e "s|^by: |flags: $prooftext_flags\nby: |" "$repo/prooftext/examples/praeclarum_partial1.md" > "$out/round/praeclarum_partial1.md"
-  (cd "$out/round" && CYP_LIB=$repo/cyp/vernac nice "$cyp" praeclarum_partial1.md) || true
+  # (exit code 1: the lemma is not defined, its open goal is left)
+  st=0; (cd "$out/round" && CYP_LIB=$repo/cyp/vernac nice "$cyp" praeclarum_partial1.md) || st=$?
+  [ "$st" = 1 ] || { echo "FAIL partial: cyp exit code $st, expected 1"; exit 1; }
   grep -q '🔶 \*\*\[1.1.1.1\]\*\* Prove `z`{.goal}' "$out/round/praeclarum_partial1.checked.md" \
     || { echo "FAIL partial: the open goal 1.1.1.1 is not left to a Proof block"; exit 1; }
   typst_of "$out/round/praeclarum_partial1.checked.md"
