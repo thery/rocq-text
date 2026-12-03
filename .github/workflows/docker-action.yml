@@ -26,13 +26,14 @@ jobs:
         with:
           opam_file: '.'  # the three packages (edited after generation: the templates know one opam file)
           custom_image: ${{ matrix.image }}
-          # make test-fast after the build (edited after generation: the templates
-          # run no test); the repository is mounted as root, the build runs as
-          # the image's user (uid 1000)
-          before_script: |
+          # the repository is mounted as root, the build runs as the image's
+          # user (uid 1000): chown before opam reads the repository (git ls-files)
+          before_install: |
             startGroup "Workaround permission issue"
               sudo chown -R 1000:1000 .
             endGroup
+          # make test-fast after the build (edited after generation: the
+          # templates run no test)
           after_script: |
             startGroup "make test-fast"
               make test-fast
