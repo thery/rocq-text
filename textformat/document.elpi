@@ -126,4 +126,9 @@ step-lines Indent [closed-step P Text Sub Closing | Steps] Lines :-
 pred trim i:string, o:string.
 trim S T :- rex.replace "^[ \t]+" "" S S1, rex.replace "[ \t]+$" "" S1 T.
 
+% [spaces N S]: N spaces
+pred spaces i:int, o:string.
+spaces N "" :- N =< 0, !.
+spaces N S :- N1 is N - 1, spaces N1 S1, S is " " ^ S1.
+
 }

@@ -172,11 +172,6 @@ pred index-of i:string, i:string, i:int, o:int.
 index-of S T From From :- From + size T =< size S, T1 is substring S From (size T), T1 = T, !.
 index-of S T From I :- From + size T < size S, From1 is From + 1, index-of S T From1 I.
 
-% [spaces N S]: N spaces
-pred spaces i:int, o:string.
-spaces N "" :- N =< 0, !.
-spaces N S :- N1 is N - 1, spaces N1 S1, S is " " ^ S1.
-
 % ------------------------------------------------------------------
 % The first and the last words of a node
 
@@ -400,10 +395,10 @@ block-gap _ _ _ [""].
 pred block-text i:int, i:option sblock, i:sblock, o:list string.
 block-text C _ (spara Mid P) Lines :-
   paragraph-lines C Mid P Ls,
-  spaces C Indent, std.map Ls (l\ r\ r is Indent ^ l) Lines.
+  textformat.spaces C Indent, std.map Ls (l\ r\ r is Indent ^ l) Lines.
 block-text C _ (sitem [spara Mid P | Bs]) Lines :-
   paragraph-lines {calc (C + 2)} Mid P [L | Ls],
-  spaces C Indent, spaces {calc (C + 2)} Indent2,
+  textformat.spaces C Indent, textformat.spaces {calc (C + 2)} Indent2,
   Head is Indent ^ "- " ^ L,
   std.map Ls (l\ r\ r is Indent2 ^ l) More,
   block-lines {calc (C + 2)} tt Bs (some (spara Mid P)) Next,

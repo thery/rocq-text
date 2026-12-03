@@ -70,12 +70,7 @@ node-insertions Rs (pr Id (textformat.node _ _ (textformat.spot L C) (textformat
   (if (S = "todo") (Num is " " ^ {textformat.conditions-mark Id}) (Num = "")),
   Mark = mark-at L C {calc (Mk ^ Num ^ " ")},
   (if (M = "") (Ins = [Mark])
-     (spaces MC Pad, Ins = [Mark, message-after ML {calc (Pad ^ {textformat.message-block M})}])).
-
-% [spaces N S]: N spaces
-pred spaces i:int, o:string.
-spaces N "" :- N =< 0, !.
-spaces N S :- N1 is N - 1, spaces N1 S1, S is " " ^ S1.
+     (textformat.spaces MC Pad, Ins = [Mark, message-after ML {calc (Pad ^ {textformat.message-block M})}])).
 
 % [checked-lines Ins Line Out]: the line with its marks (from the right,
 % so that the columns of the others stay right), then the messages after
