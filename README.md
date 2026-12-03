@@ -28,7 +28,8 @@ Proofs written as text, read and written by Rocq.  Three opam packages:
 - `rocq-prooftext` ([prooftext/](prooftext/README.md), logical name `ProofText`): the
   command `ExtractText foo.`, which writes the proof term of `foo` as a
   proof text, after *Extracting Text from Proofs* (Coscoy, Kahn, Théry,
-  TLCA 1995) and Y. Coscoy's thesis (2000).
+  TLCA 1995) and Y. Coscoy's thesis (2000);
+  tutorial: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md).
 
 cyp and prooftext both use textformat and lexicon, and not each other (a text
 written by prooftext can be checked by cyp: `prooftext/cyprun.sh`).  These parts
@@ -71,7 +72,7 @@ or without installing:
 ```shell
 make          # textformat, prooftext (ExtractText) and cyp (library and program)
 make test     # lexicon, textformat (check.v, check_maths.v, lia_guard_check.v),
-              # prooftext's examples, cyp (the demos of vernac/, examples_check.sh, tutorial/check.sh),
+              # prooftext's examples and tutorial/check.sh, cyp (the demos of vernac/, examples_check.sh, tutorial/check.sh),
               # the converter (textformat/convert_check.sh), Typst (textformat/typst/check.sh)
 ```
 

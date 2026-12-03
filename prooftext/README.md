@@ -7,7 +7,8 @@ after chapter 6 of Y. Coscoy's thesis *Explication textuelle de preuves
 pour le calcul des constructions inductives* (Nice, 2000).  The text is
 coarse but faithful: one list item per step, every formula of the proof in
 Rocq syntax, and the rule or lemma used by each step.  It is meant to be
-rewritten into fluent prose later (by hand or by an LLM).  Written to a
+rewritten into fluent prose later (by hand or by an LLM).  New to prooftext?  Start with the tutorial,
+[TUTORIAL.md](TUTORIAL.md).  Written to a
 file, it is in the Markdown format of [cyp](../cyp/README.md), so that cyp
 can check it again.
 

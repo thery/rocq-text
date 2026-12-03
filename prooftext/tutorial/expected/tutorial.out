@@ -1,0 +1,88 @@
+Let A B : Prop. Assume A \/ B (h). We prove B \/ A.
+
+- We prove B \/ A by case analysis on h (or, match):
+  - Case 1: we prove A -> B \/ A.
+    - Assume A (a). By definition of or (or_intror), from a we deduce B \/ A.
+  - Case 2: we prove B -> B \/ A.
+    - Assume B (b). By definition of or (or_introl), from b we deduce B \/ A.
+
+  We have B \/ A in all cases.
+
+---
+require: From Stdlib Require Import Arith Lia List Bool. Import ListNotations. Require Import tutorial.
+by: tauto | congruence | lia | firstorder | auto
+---
+
+# or_commut
+
+Let `A B : Prop`{.var}. Assume `A \/ B`{.hyp} (h). We prove `B \/ A`{.claim}.
+
+- We prove `B \/ A` by case analysis on *h*{.just} (*or*{.just}, *match*{.just}):
+  - Case 1: we prove `A -> B \/ A`{.claim}.
+    - Assume `A`{.hyp} (a). By definition of or (*or_intror*{.just}), from *a*{.just} we deduce `B \/ A`{.claim}.
+  - Case 2: we prove `B -> B \/ A`{.claim}.
+    - Assume `B`{.hyp} (b). By definition of or (*or_introl*{.just}), from *b*{.just} we deduce `B \/ A`{.claim}.
+
+  We have `B \/ A`{.claim} in all cases.
+
+Let n : nat. We prove n + 0 = n.
+
+- We prove n + 0 = n by induction on n (nat, induction):
+  - Case 1 (base): we prove 0 = 0.
+    - By definition of eq (eq_refl), we have 0 = 0.
+  - Case 2 (inductive): we prove forall m : nat, m + 0 = m -> S m + 0 = S m.
+    - Let us choose arbitrarily m : nat; assume by induction hypothesis m + 0 = m (IH).
+      - By definition of eq (eq_refl), we have S m = S m.
+      - By IH we have m + 0 = m.
+
+      Rewriting with m + 0 = m from right to left (eq_ind_r), we get S (m + 0) = S m.
+
+  These cases being exhaustive, we deduce n + 0 = n.
+
+Soient A B : Prop. Supposons A \/ B (h). Montrons B \/ A.
+
+- Montrons B \/ A par analyse de cas sur h (or, match):
+  - Cas 1: montrons A -> B \/ A.
+    - Supposons A (a). Par définition de or (or_intror), à partir de a nous en déduisons B \/ A.
+  - Cas 2: montrons B -> B \/ A.
+    - Supposons B (b). Par définition de or (or_introl), à partir de b nous en déduisons B \/ A.
+
+  Nous avons B \/ A dans tous les cas.
+
+Sei n : nat. Wir zeigen n + 0 = n.
+
+- Wir zeigen n + 0 = n durch Induktion über n (nat, induction):
+  - Fall 1 (Anfang): wir zeigen 0 = 0.
+    - Nach Definition von eq (eq_refl), es gilt 0 = 0.
+  - Fall 2 (Schritt): wir zeigen forall m : nat, m + 0 = m -> S m + 0 = S m.
+    - Seien beliebig m : nat; angenommen nach Induktionsvoraussetzung m + 0 = m (IH).
+      - Nach Definition von eq (eq_refl), es gilt S m = S m.
+      - Nach IH es gilt m + 0 = m.
+
+      Durch Umschreiben mit m + 0 = m von rechts nach links (eq_ind_r), wir erhalten S (m + 0) = S m.
+
+  Da diese Fälle vollständig sind, daraus folgt n + 0 = n.
+
+Let A B : Prop. Assume A /\ B (H). We prove B /\ A.
+
+- Going back to the definition of and (match) in H, we prove B /\ A:
+  - Assume A (a) and B (b).
+    - Prove B.
+    - Prove A.
+
+    So by definition of and (conj), we have B /\ A.
+
+Let A B C : Prop. Assume A -> B (f), B -> C (g) and A (a). We prove C.
+
+- Applying f to a, we have B.
+- Applying g, we have C.
+
+Let A B C : Prop. Assume A -> B (f), B -> C (g) and A (a). We prove C.
+
+- By g we have B -> C.
+- By application, we have B.
+  - By f we have A -> B.
+  - By a we have A.
+- By application, we have C.
+
+exit 0
