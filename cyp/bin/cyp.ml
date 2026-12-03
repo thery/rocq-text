@@ -106,6 +106,13 @@ let prooftext () =
   | Some d -> d
   | None -> Filename.concat (Filename.dirname (lexicon ())) "prooftext"
 
+(* the load paths of the libraries: those of a build of the repository when
+   CYP_LIB is set, none when it is not (the libraries installed by opam,
+   rocq-cyp and rocq-prooftext, are found by Rocq in user-contrib) *)
+let lib_flags () =
+  if Sys.getenv_opt "CYP_LIB" = None then []
+  else [ "-Q"; cyp_lib (); "CypV"; "-Q"; lexicon (); "Lexicon"; "-Q"; prooftext (); "ProofText" ]
+
 (* --stats: the universe state that cyp prints after each condition (between
    the lines "cyp-univ-begin LABEL" and "cyp-univ-end LABEL", #[stats="univ"],
    vernac/elpi/stats.elpi), reduced to two counts: its sort variables (the
@@ -226,7 +233,7 @@ let main ~json ~conditions ~time ~stats ~target md =
   let out = Filename.concat tmp "cyp_check.out" in
   let cmd =
     String.concat " " (List.map Filename.quote
-      ([ "rocq"; "c"; "-Q"; cyp_lib (); "CypV"; "-Q"; lexicon (); "Lexicon"; "-Q"; prooftext (); "ProofText";
+      ([ "rocq"; "c" ] @ lib_flags () @ [
          "-Q"; tmp; "CypRules" ] @ flags @ [ src ])) in
   (* run in the directory of the proof, where the caches of lia and nia
      (.lia.cache, .nia.cache) are kept from one run to the next *)

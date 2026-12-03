@@ -15,7 +15,7 @@ ex=$1
 dest=$ex/cyp-tutorial
 rm -rf "$dest"; mkdir -p "$dest"
 cp "$here/tutorial.v" "$dest/"
-entry='  {"id": "cyp-tutorial", "title": "cyp tutorial", "description": "The cyp tutorial in one file to step through: proofs written as text, each formula tagged with its role, checked step by step (github.com/thery/coq_tmp, cyp/TUTORIAL.md).", "files": ["tutorial.v"]},'
+entry='  {"id": "cyp-tutorial", "title": "cyp tutorial", "description": "The cyp tutorial in one file to step through: proofs written as text, each formula tagged with its role, checked step by step (github.com/thery/rocq-text, cyp/TUTORIAL.md).", "files": ["tutorial.v"]},'
 if grep -q '"id": "cyp-tutorial"' "$ex/index.json"; then
   echo "rocq-web.sh: index.json has an entry cyp-tutorial already: not changed"
 else

@@ -141,11 +141,15 @@ html "$out/half_le.checked.typ" "formula claim" "formula hyp" "formula var" \
   "mark ok" "mark ko" "message ko" "number"
 html "$out/check_maths.typ"
 
+# the proposal's examples are in coq_tmp (proposal/examples): $PROPOSAL_DIR,
+# default ../coq_tmp/proposal next to this repository; left out when absent
+pdir=${PROPOSAL_DIR:-$repo/../coq_tmp/proposal}
+if [ -d "$pdir/examples" ]; then
 echo "7. the two syntaxes (the proposal's examples, structured and free)"
 mkdir -p "$out/syntaxes"
 for name in praeclarum xtext_praeclarum Trans_Inv; do
   for syntax in structured free; do
-    cp "$repo/proposal/examples/$name.$syntax.md" "$out/syntaxes/"
+    cp "$pdir/examples/$name.$syntax.md" "$out/syntaxes/"
     typst_of "$out/syntaxes/$name.$syntax.md"
     compile "$out/syntaxes/$name.$syntax.typ"
     # each node is an element of class p with its number, and the page
@@ -162,6 +166,7 @@ typ=$out/syntaxes/praeclarum.structured.typ
 [ "$(grep -n 'Altogether' "$typ" | cut -d: -f1)" -gt "$(grep -n 'step("1.2"' "$typ" | cut -d: -f1)" ] \
   || { echo "FAIL praeclarum: the closing paragraph before the sub-items"; exit 1; }
 echo "ok   the closing paragraph after the sub-items"
+else echo "7. SKIPPED: no proposal examples ($pdir; set PROPOSAL_DIR to coq_tmp/proposal)"; fi
 # a free text has no list in the PDF: its nodes are spans (node), its
 # text is in paragraphs
 typ=$out/syntaxes/praeclarum.free.typ

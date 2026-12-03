@@ -35,7 +35,7 @@ dune build
 (cd ../prooftext && rocq c -Q . ProofText Tactics.v)   # the bounded tactics (lia_guard, ...)
 (cd vernac && F="-Q . CypV -Q ../../lexicon Lexicon -Q ../../prooftext ProofText" &&
   rocq c $F Gaps.v && rocq c $F Cyp.v)   # the cyp library, one file at a time
-export CYP_LIB=$PWD/vernac
+export CYP_LIB=$PWD/vernac   # a build of the repository; unset with the libraries installed by opam (rocq-cyp)
 dune exec cyp -- examples/square_pos.md   # writes square_pos.checked.md and square_pos.cyp.json
 dune exec cyp -- --conditions examples/square_pos.md   # prints the conditions, tries nothing
 dune exec cyp -- --time examples/square_pos.md   # the time of each condition, how it was closed, the ten slowest
@@ -465,12 +465,12 @@ meaning and the place of their declaration:
 it on and copies the JSON with each text) makes each such word a link to
 its declaration in the PDF and the web page: `URL` followed by the file's
 path under `ROOT` and `#L` with its line (GitHub's line anchors), `ROOT`
-a directory (`/…/coq_tmp`) or a logical prefix (`CypV`: `CypV.Cyp` is
+a directory (`/…/rocq-text`) or a logical prefix (`CypV`: `CypV.Cyp` is
 `Cyp.v`):
 
 ```sh
-../prooftext/pdf.sh --html --source-root "$(cd .. && pwd)=https://github.com/thery/coq_tmp/blob/main/" \
-  --source-root CypV=https://github.com/thery/coq_tmp/blob/main/cyp/vernac/ examples/named_demo.checked.md
+../prooftext/pdf.sh --html --source-root "$(cd .. && pwd)=https://github.com/thery/rocq-text/blob/main/" \
+  --source-root CypV=https://github.com/thery/rocq-text/blob/main/cyp/vernac/ examples/named_demo.checked.md
 ```
 
 ## The PDF

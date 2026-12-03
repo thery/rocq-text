@@ -3,7 +3,7 @@
 (* ================================================================== *)
 
 (* This file follows the tutorial cyp/TUTORIAL.md and cyp/TUTORIAL-2.md
-   (https://github.com/thery/coq_tmp), section by section.  Step through
+   (https://github.com/thery/rocq-text), section by section.  Step through
    it (Alt+↓ in rocq-web, or your editor's "next command") and read what
    Rocq prints after each command.
 

@@ -14,7 +14,10 @@
 #     statuses, formulas and messages, and the justification words, the
 #     line numbers left out: the fields first and last, and "line N" in
 #     the messages) is that of C1 and of C2.
-# Then the twins written by hand in the other style (../proposal/examples,
+# Then the twins written by hand in the other style (the examples of the
+# proposal, in coq_tmp: proposal/examples, found in $PROPOSAL_DIR, default
+# coq_tmp next to this repository, ../coq_tmp/proposal; left out, and said so,
+# when absent;
 # ../cyp/tutorial/ch08_*): the converted text compared with its twin.
 # Prints the counts; the details in the log (the last line says where).
 # Needs: the cyp library compiled and the driver built (../cyp/README.md),
@@ -28,13 +31,18 @@ exe=${CYP_EXE:-$root/cyp/_build/default/bin/cyp.exe}
 [ -x "$exe" ] || { echo "convert_check: no driver $exe (cd ../cyp && dune build ./bin/cyp.exe)"; exit 2; }
 ulimit -v 8000000
 tmp=$(mktemp -d) || exit 2
+# the texts are read from src: links to cyp, xtext and the proposal
+pdir=${PROPOSAL_DIR:-$root/../coq_tmp/proposal}
+mkdir -p "$tmp/src"; ln -s "$root/cyp" "$tmp/src/cyp"; ln -s "$root/xtext" "$tmp/src/xtext"
+if [ -d "$pdir/examples" ]; then ln -s "$(cd "$pdir" && pwd)" "$tmp/src/proposal"
+else echo "convert_check: no proposal examples ($pdir): the texts and twins of the proposal are left out (set PROPOSAL_DIR)"; fi
 log=$tmp/convert_check.log
 Q="-Q $root/lexicon Lexicon -Q $here ProofText"
 (cd "$here" && rocq c $Q Convert.v) || exit 1
 
 # the texts: their paths from the root
-(cd "$root" && ls cyp/examples/*.md cyp/tutorial/ch*.md cyp/vernac/*.md xtext/examples/*.md \
-   xtext/examples/*/*.md proposal/examples/*.free.md proposal/examples/*.structured.md) |
+(cd "$tmp/src" && ls cyp/examples/*.md cyp/tutorial/ch*.md cyp/vernac/*.md xtext/examples/*.md \
+   xtext/examples/*/*.md proposal/examples/*.free.md proposal/examples/*.structured.md 2>/dev/null) |
   grep -v -e '\.checked\.md$' -e '/README\.md$' -e '^xtext/examples/exp_' > "$tmp/texts"
 n=$(wc -l < "$tmp/texts")
 
@@ -42,7 +50,7 @@ n=$(wc -l < "$tmp/texts")
 # so that the files a header names (rules:) are there; xtext's texts get a
 # flags line for its libraries (as ../xtext/cyprun.sh)
 for v in orig c1 c2 c3; do
-  for d in $(xargs -n1 dirname < "$tmp/texts" | sort -u); do mkdir -p "$tmp/$v/$d"; cp -r "$root/$d"/. "$tmp/$v/$d"/; done
+  for d in $(xargs -n1 dirname < "$tmp/texts" | sort -u); do mkdir -p "$tmp/$v/$d"; cp -rL "$tmp/src/$d"/. "$tmp/$v/$d"/; done
   find "$tmp/$v" -name '*.checked.md' -o -name '*.cyp.json' | xargs rm -f
 done
 while read -r t; do
@@ -113,6 +121,7 @@ echo "  trees: $trees the same, $badtree different, $notree with no tree (cyp wr
 
 # the twins written by hand
 twins="proposal/examples/praeclarum proposal/examples/square_pos proposal/examples/Trans_Inv proposal/examples/xtext_praeclarum proposal/examples/exp_pos"
+[ -d "$tmp/src/proposal" ] || twins=
 for b in $twins; do
   for p in "free structured" "structured free"; do
     set -- $p

@@ -55,7 +55,7 @@ those of the converter between the two styles, `bash convert_check.sh`
 
 A proof text is the tree of the 2003 paper (§2.2, its tags `p`, `c`, `h`,
 `v`, `n`, `f`, `j`), written in Markdown.  Its proposal, with the paper's
-examples in both syntaxes, is [../proposal/PROPOSAL.md](../proposal/PROPOSAL.md).
+examples in both syntaxes, is [PROPOSAL.md](https://github.com/thery/coq_tmp/blob/main/proposal/PROPOSAL.md) (in coq_tmp).
 
 ```markdown
 ---
@@ -497,7 +497,7 @@ prooftext/pdf.sh --links '[["index", "../index.html"]]' proof.typ   # links abov
 prooftext/pdf.sh --roles claim,just proof.md # colour only the claims and justifications (all by default)
 sh prooftext/gallery.sh ~/gallery                      # every text of the repository, with an index
 prooftext/pdf.sh --doc-root MyLib=../doc/ --name-links names.txt proof.md   # links to local rocq doc pages, rules, tactics
-prooftext/pdf.sh --source-root CypV=https://github.com/thery/coq_tmp/blob/main/cyp/vernac/ proof.checked.md   # cyp's declared words link to their declarations
+prooftext/pdf.sh --source-root CypV=https://github.com/thery/rocq-text/blob/main/cyp/vernac/ proof.checked.md   # cyp's declared words link to their declarations
 ```
 
 `pdf.sh` writes the Typst source of each text next to it (`proof.md` gives

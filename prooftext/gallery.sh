@@ -188,7 +188,7 @@ a.side { color: var(--muted); font-size: .85em; margin-left: .4rem; }
 <h1>Proof texts</h1>
 <p class="intro">Proofs written as text: by <b>xtext</b> from Rocq proof terms (after Y. Coscoy's
 thesis), and checked step by step by <b>cyp</b>.  Each text is a web page (its formulas as
-mathematics) and a PDF.  Sources: <a href="https://github.com/thery/coq_tmp">thery/coq_tmp</a>.</p>
+mathematics) and a PDF.  Sources: <a href="https://github.com/thery/rocq-text">thery/rocq-text</a>.</p>
 EOF
   printf '%s' "$sections" | while IFS=: read -r name title; do
     [ -n "$name" ] || continue

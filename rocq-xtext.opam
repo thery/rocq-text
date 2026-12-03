@@ -1,0 +1,56 @@
+# This file was generated from `meta/rocq-xtext.yml`, please do not edit manually.
+# Follow the instructions on https://github.com/coq-community/templates to regenerate (mustache meta/rocq-xtext.yml coq.opam.mustache).
+
+opam-version: "2.0"
+maintainer: "thery@sophia.inria.fr"
+version: "dev"
+
+homepage: "https://github.com/thery/rocq-text"
+dev-repo: "git+https://github.com/thery/rocq-text.git"
+bug-reports: "https://github.com/thery/rocq-text/issues"
+
+
+synopsis: "Generating text for Rocq: xtext, a proof term written as text"
+description: """
+Proofs written as text, read and written by Rocq.  Three opam packages:
+
+- `rocq-prooftext` ([lexicon/](lexicon/README.md) and
+  [prooftext/](prooftext/README.md), logical names `Lexicon` and
+  `ProofText`): the words of proof texts in ten languages, and the format
+  of proof texts (a proof as a Markdown file, its formulas in Rocq
+  syntax), its reader and writer, the tactics a text may name, the PDF
+  and web page (Typst), the converter between the two styles;
+- `rocq-cyp` ([cyp/](cyp/README.md), logical name `CypV`, and the
+  program `cyp`): reads a proof text and checks it step by step in Rocq,
+  writing it back with ✅ / ❌ on each step, after *Colouring proofs: a
+  lightweight approach to adding formal structure to proofs* (UITP 2003);
+  tutorial: [cyp/TUTORIAL.md](cyp/TUTORIAL.md);
+- `rocq-xtext` ([xtext/](xtext/README.md), logical name `XText`): the
+  command `ExtractText foo.`, which writes the proof term of `foo` as a
+  proof text, after *Extracting Text from Proofs* (Coscoy, Kahn, Théry,
+  TLCA 1995) and Y. Coscoy's thesis (2000).
+
+cyp and xtext both use prooftext and lexicon, and not each other (a text
+written by xtext can be checked by cyp: `xtext/cyprun.sh`).  These parts
+were developed in [coq_tmp](https://github.com/thery/coq_tmp) and moved
+here with their history."""
+
+build: [make "-j%{jobs}%" "xtext"]
+install: [make "install" "PART=xtext"]
+depends: [
+  "coq" {(>= "9.1")}
+  "rocq-prooftext" {= version}
+  "rocq-elpi" {(>= "3.5.1")}
+  "coq-itauto" {(>= "9.1.0")}
+  "rocq-stdlib" 
+]
+
+tags: [
+  "keyword:proof text"
+  "keyword:natural language"
+  "keyword:Rocq-Elpi"
+  "logpath:XText"
+]
+authors: [
+  "Laurent Théry"
+]

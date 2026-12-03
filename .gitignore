@@ -1,0 +1,11 @@
+# outputs of cyp runs on xtext's texts
+xtext/cyp-check/**/*.out
+
+# native compilation products
+.coq-native/
+
+# the outputs of the tests of the Typst back end
+prooftext/typst/tests/out/
+prooftext/check_maths.typ
+.lia.cache
+.nia.cache
