@@ -66,6 +66,7 @@ let words s = List.filter (( <> ) "") (String.split_on_char ' ' s)
 (* ${NAME} in a header field: the environment variable NAME, so that a
    proof does not name the directories of one machine *)
 let expand s =
+  (* lint: allow R7 -- the name of an environment variable: POSIX names are ASCII letters, digits and _ *)
   Str.global_substitute (Str.regexp "\\${\\([A-Za-z_][A-Za-z0-9_]*\\)}")
     (fun s ->
       let v = Str.matched_group 1 s in
@@ -120,6 +121,7 @@ let lib_flags () =
    levels (the names Lib.Name.N before that part, each counted once) *)
 let univ_counts lines =
   let sort_re = Str.regexp ".*α[0-9]+ \\(>=\\|:=\\)" in
+  (* lint: known K3 R7 *)
   let level_re = Str.regexp "[A-Za-z_][A-Za-z0-9_']*\\(\\.[A-Za-z_][A-Za-z0-9_']*\\)*\\.[0-9]+" in
   let levels = Hashtbl.create 1024 in
   let sorts = ref 0 and in_sorts = ref false and over = ref false in
@@ -136,6 +138,9 @@ let univ_counts lines =
         scan 0
       end) lines;
   (!sorts, Hashtbl.length levels)
+
+(* the start of a line of statistics in Rocq's output *)
+let stats_prefix = "cyp: stats "
 
 (* --stats: Rocq's output, each line "cyp: stats ..." followed by the counts
    of the universe state after it, and what each condition added to it;
@@ -156,8 +161,9 @@ let print_stats out =
          prev := (s, v);
          (match !pending with
           | Some p ->
-              let id = match String.index_from_opt p 11 ' ' with
-                | Some i -> String.sub p 11 (i - 11) | None -> "" in
+              let n = String.length stats_prefix in
+              let id = match String.index_from_opt p n ' ' with
+                | Some i -> String.sub p n (i - n) | None -> "" in
               Printf.printf "%s | sorts=%d (+%d) levels=%d (+%d)\n" p s (s - s0) v (v - v0);
               added := (id, s - s0, v - v0) :: !added
           | None -> ());
@@ -167,7 +173,7 @@ let print_stats out =
        else if Str.string_match (Str.regexp ".*\\(cyp:\\|Error\\)") l 0 then begin
          (* a line of a condition, or of the whole proof, waits for its counts *)
          Option.iter print_endline !pending; pending := None;
-         if Str.string_match (Str.regexp "cyp: stats ") l 0
+         if Str.string_match (Str.regexp_string stats_prefix) l 0
             && not (Str.string_match (Str.regexp "cyp: stats of the ") l 0)
          then pending := Some l else print_endline l end
      done
