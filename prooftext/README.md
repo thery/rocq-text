@@ -143,7 +143,10 @@ Examples and checks:
   `examples-direct/` (with `PROOFTEXT_TRANSLATION=direct`): the texts with
   other switches, written by `sh make_variant.sh NAME VAR=VALUE...` (e.g.
   `sh make_variant.sh direct PROOFTEXT_TRANSLATION=direct`);
-- `measure.sh`, `measure_all.sh`: times and sizes of the texts;
+- `measure.sh`, `measure_all.sh`: times and sizes of the texts (`measure.sh`
+  writes the texts in place, `measure_all.sh` in a temporary copy; both
+  stop when a file does not compile, e.g. on an unknown `PROOFTEXT_OFF`
+  name);
 - optional checks with cyp: `cyprun.sh`, `cyp-check/` (cyp's results,
   see ["Checking the texts with cyp"](doc/checking-with-cyp.md)).
 
