@@ -1,5 +1,6 @@
 # This file was generated from `meta/rocq-cyp.yml`, please do not edit manually.
-# Follow the instructions on https://github.com/coq-community/templates to regenerate (mustache meta/rocq-cyp.yml coq.opam.mustache).
+# Regenerate with: mustache meta/rocq-cyp.yml meta/opam.mustache > rocq-cyp.opam
+# (meta/opam.mustache: coq.opam.mustache of https://github.com/coq-community/templates, with rocq-core for coq).
 
 opam-version: "2.0"
 maintainer: "thery@sophia.inria.fr"
@@ -40,7 +41,7 @@ here with their history."""
 build: [make "-j%{jobs}%" "cyp"]
 install: [make "install" "PART=cyp"]
 depends: [
-  "coq" {(>= "9.2")}
+  "rocq-core" {(>= "9.2")}
   "dune" {>= "3.0"}
   "rocq-textformat" {= version}
   "rocq-elpi" {(>= "3.7.0")}

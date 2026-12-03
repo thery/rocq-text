@@ -1,5 +1,6 @@
 # This file was generated from `meta/rocq-textformat.yml`, please do not edit manually.
-# Follow the instructions on https://github.com/coq-community/templates to regenerate (mustache meta/rocq-textformat.yml coq.opam.mustache).
+# Regenerate with: mustache meta/rocq-textformat.yml meta/opam.mustache > rocq-textformat.opam
+# (meta/opam.mustache: coq.opam.mustache of https://github.com/coq-community/templates, with rocq-core for coq).
 
 opam-version: "2.0"
 maintainer: "thery@sophia.inria.fr"
@@ -40,7 +41,7 @@ here with their history."""
 build: [make "-j%{jobs}%" "textformat"]
 install: [make "install" "PART=textformat"]
 depends: [
-  "coq" {(>= "9.2")}
+  "rocq-core" {(>= "9.2")}
   "rocq-elpi" {(>= "3.7.0")}
   "rocq-itauto" {(>= "9.2")}
   "rocq-stdlib" 
