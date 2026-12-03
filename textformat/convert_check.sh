@@ -56,8 +56,6 @@ for v in orig c1 c2 c3; do
 done
 while read -r t; do
   case $t in prooftext/*|proposal/*) sed -i "s|^by: |flags: -R $root/prooftext ProofText\nby: |" "$tmp/orig/$t" ;; esac
-  # the proposal (in coq_tmp) names prooftext by its former logical name, XText
-  case $t in proposal/*) sed -i "s/XText/ProofText/g" "$tmp/orig/$t" ;; esac
 done < "$tmp/texts"
 
 style() { if grep -q '^ *[-*] ' "$1"; then echo structured; else echo free; fi; }

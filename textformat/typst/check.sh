@@ -150,8 +150,7 @@ echo "7. the two syntaxes (the proposal's examples, structured and free)"
 mkdir -p "$out/syntaxes"
 for name in praeclarum xtext_praeclarum Trans_Inv; do
   for syntax in structured free; do
-    # the proposal (in coq_tmp) names prooftext by its former logical name, XText
-    sed "s/XText/ProofText/g" "$pdir/examples/$name.$syntax.md" > "$out/syntaxes/$name.$syntax.md"
+    cp "$pdir/examples/$name.$syntax.md" "$out/syntaxes/$name.$syntax.md"
     typst_of "$out/syntaxes/$name.$syntax.md"
     compile "$out/syntaxes/$name.$syntax.typ"
     # each node is an element of class p with its number, and the page
