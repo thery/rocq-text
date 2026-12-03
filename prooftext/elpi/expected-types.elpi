@@ -13,24 +13,27 @@ that-is T Exp (prf L (some C)) (prf L (some C1)) :-
 that-is _ _ P P.
 
 % [restated-line C F C1]: the line C, its conclusion restated as the
-% formula F, `F`{.claim}: "A, that is B".  B is the conclusion, the form
-% the steps after it use (decision 3 of the proposal); A, the form the
-% step's justification is about, is shown untagged (Rocq checked the
-% conversion); the name of the conclusion, if any, goes after B
-pred restated-line i:line, i:string, o:line.
-restated-line (it S Ch) F (it S1 Ch) :- restated S F S1.
-restated-line (with-closing O Ch S) F (with-closing O Ch S1) :- restated S F S1.
+% formula F, `F`{.claim}, in its last sentence (merged-text): "A, that is
+% B".  B is the conclusion, the form the steps after it use (decision 3
+% of the proposal); A, the form the step's justification is about, is
+% shown untagged (Rocq checked the conversion); the name of the
+% conclusion, if any, goes after B
+pred restated-line i:line, i:part, o:line.
+restated-line (it S Ch) F (it S1 Ch) :- on-last (restated F) S S1.
+restated-line (with-closing O Ch S) F (with-closing O Ch S1) :- on-last (restated F) S S1.
 
-% [restated S F S1]: the sentence S, its conclusion untagged, then ", that
+% [restated F Ps Ps1]: the sentence Ps, its conclusion untagged, then ", that
 % is" and the formula F, followed by the name of the conclusion if it had one
-pred restated i:string, i:string, o:string.
-restated S F S1 :-
-  (if (rex.match ".*`{[.]claim} ([A-Za-z0-9_']+)" S)
-      (rex.replace "^.*`{[.]claim} (\\([A-Za-z0-9_']+\\)).*$" "\\1" S N,
-       rex.replace "`{[.]claim} ([A-Za-z0-9_']+)" "`" S S0,
-       Name = [tx "(", tx N, tx ")"])
-      (rex.replace "`{[.]claim}" "`" S S0, Name = [])),
-  sentence [tx S0, tx ",", wd "that-is", tx F | Name] S1.
+pred restated i:part, i:list part, o:list part.
+restated F Ps Ps1 :- unclaimed Ps Ps0 Name, std.append Ps0 [tx ",", wd "that-is", F | Name] Ps1.
+
+% [unclaimed Ps Ps1 Name]: the sentence Ps, its claim untagged and its name
+% (if any) taken out into Name
+pred unclaimed i:list part, o:list part, o:list part.
+unclaimed [fml rclaim C, tx "(", nm N, tx ")" | Ps] [untagged C | Ps] [tx "(", nm N, tx ")"] :- !.
+unclaimed [fml rclaim C | Ps] [untagged C | Ps] [] :- !.
+unclaimed [P | Ps] [P | Ps1] Name :- unclaimed Ps Ps1 Name.
+unclaimed [] [] [].
 
 % [at-expected T E P0 P]: the text P0 of the subproof T, at a place where
 % the type E is expected: "that is" E, if E is known (not a hole)

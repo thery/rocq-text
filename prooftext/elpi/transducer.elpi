@@ -16,11 +16,11 @@ pred dashed i:pf, o:line.
 dashed (prfp P _) D :- !, dashed P D.
 dashed (prf L (some (it C Ch))) (it C L1) :- std.append L Ch L1.
 dashed (prf L (some (with-closing O Ch C))) (with-closing O L1 C) :- std.append L Ch L1.
-dashed (prf L none) (it S L) :- sentence [wd "have"] S.
+dashed (prf L none) (it [[wd "have"]] L).
 
 % a proof whose text is a single conclusion
-pred conclusion-only i:string, o:pf.
-conclusion-only S (prf [] (some (it S []))).
+pred conclusion-only i:list part, o:pf.
+conclusion-only Ps (prf [] (some (it [Ps] []))).
 
 % [dewey Path S]: the number Path in Dewey notation, "2.1"
 pred dewey i:list int, o:string.
@@ -79,8 +79,8 @@ tr-root T _ _ P :- open-goal T P, !.
 tr-root T Ctx Path P :- staged-mode, not (is-direct-only T), !, staged-text T Ctx Path P.
 tr-root T Ctx Path P :- tr.aux T Ctx Path P, !.
 tr-root T _ _ P :- unchanged T P, !.
-tr-root T _ _ P :- pp T S0, textformat.untagged-formula S0 F,
-  sentence [wd "the-term", tx F, tx "(", wd "not-translated", tx ")"] S, conclusion-only S P.
+tr-root T _ _ P :- pp T S,
+  conclusion-only [wd "the-term", untagged S, tx "(", wd "not-translated", tx ")"] P.
 
 % an open goal of a proof in progress (a hole of the partial proof term)
 % is written "Prove G" at its place (L. Théry's thesis, 3.3.3: "Prouvez"),
@@ -88,7 +88,7 @@ tr-root T _ _ P :- pp T S0, textformat.untagged-formula S0 F,
 % that the author leaves to prove (cyp does not try it, and leaves it as a
 % goal of the Proof block)
 pred open-goal i:term, o:pf.
-open-goal T P :- var T, type-formula rgoal T F, sentence [wd "prove", tx F] S, conclusion-only S P.
+open-goal T P :- var T, type-formula rgoal T F, conclusion-only [wd "prove", F] P.
 
 % Tactic-built subproofs (thesis 5.4, the "pragmatic method"): a proper
 % subproof whose proof term has at least prooftext-threshold nodes is first
@@ -100,7 +100,7 @@ tactic-step T P :- not (off "tactics"),
   prooftext-threshold N, size-ge T N,
   typ T Ty, binder-kind Ty K, K = bk-assume,
   subproof-tactic Ty L Txt, try-tactic L Ty, !,
-  formula rclaim Ty F, sentence [wd "by", jst Txt, wd "have", tx F] S, conclusion-only S P.
+  formula rclaim Ty F, conclusion-only [wd "by", jst Txt, wd "have", F] P.
 
 % [arith-conclusion T]: T is arithmetic, by its shape only: under its
 % foralls and implications, an equality on nat, Z, N or R, an order (<=,
@@ -182,6 +182,5 @@ tr-other T _ _ P :- unchanged T P.
 
 % expressions that match no rule are left unchanged
 pred unchanged i:term, o:pf.
-unchanged T (prf [] (some (it S []))) :-
-  type-formula rclaim T F,
-  sentence [wd "using", untagged T, wd "get", tx F] S.
+unchanged T (prf [] (some (it [[wd "using", U, wd "get", F]] []))) :-
+  untagged-formula T U, type-formula rclaim T F.

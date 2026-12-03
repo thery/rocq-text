@@ -344,10 +344,9 @@ write (anested D I Scope M) Ctx Path P :-
 write (aid M A) _ _ P :-
   justification-of M J,
   conclusion-parts A Concl,
-  sentence [wd "by", J, wd "have" | Concl] S,
-  conclusion-only S P.
+  conclusion-only [wd "by", J, wd "have" | Concl] P.
 
-write (aapp F Args A) _ Path (prf Lines (some (it Sentence []))) :-
+write (aapp F Args A) _ Path (prf Lines (some (it [Sentence] []))) :-
   head-element F Path Head,
   std.map Args (argument-element Path) Elements,
   conclusion-parts A Concl,
@@ -363,9 +362,9 @@ write (alam N T Joined Body A) Ctx Path P :-
 % required one is then the conclusion, the form the steps after it use,
 % and the constrained one is shown untagged (decision 3 of the proposal).
 pred conclusion-parts i:annot, o:list part.
-conclusion-parts (single T) [fml rclaim T].
-conclusion-parts (double Tc Tr) [untagged Tc, tx ",", wd "that-is", fml rclaim Tr1] :-
-  beta-ty Tr Tr1.
+conclusion-parts (single T) [F] :- formula rclaim T F.
+conclusion-parts (double Tc Tr) [U, tx ",", wd "that-is", F] :-
+  untagged-formula Tc U, beta-ty Tr Tr1, formula rclaim Tr1 F.
 conclusion-parts merged [].
 % (naming of intermediate results) the conclusion of a named result ends
 % with its name: `T`{.claim} (P1)
@@ -419,9 +418,8 @@ argument-element Path (aproof A) (app-element Name Line) :-
 argument-element _ (aelem M (single _)) (unwritten Name) :- name M, !,
   term-name M Name.
 % a remark, untagged: a term is no formula that cyp could use
-argument-element _ (aelem M (single T)) (app-element Name (it S [])) :-
-  term-name M Name,
-  sentence [wd "the-element", untagged M, wd "belongs-to", untagged T] S.
+argument-element _ (aelem M (single T)) (app-element Name (it [[wd "the-element", UM, wd "belongs-to", UT]] [])) :-
+  term-name M Name, untagged-formula M UM, untagged-formula T UT.
 
 % [result-justification N J]: the intermediate result named N (thesis
 % 4.3.3), as a justification; a result inside another one, P1.1, has no
@@ -451,7 +449,7 @@ contracted-text :- switch "contraction" S, not (S = "none").
 % The four rules of Fig. 2.10, the first one that applies (2.3.3: "nous
 % choisissons d'utiliser la première de la liste qui s'applique").
 pred application-text i:app-element, i:list app-element, i:list part,
-  o:list line, o:string.
+  o:list line, o:list part.
 
 % With the selection (Fig. 4.10), an argument may have no text of its own
 % (named-only): rules (2) and (4), where the arguments have their own
@@ -463,7 +461,7 @@ pred application-text i:app-element, i:list app-element, i:list part,
 application-text Head Args Concl [] S :-
   element-name Head F,
   all-names Args Names, !,
-  sentence {std.append [wd "applying", F, wd "to", enum Names, tx ",", wd "have"] Concl} S.
+  std.append [wd "applying", F, wd "to", enum Names, tx ",", wd "have"] Concl S.
 
 % (2) the function is an identifier: the texts of the arguments, then
 %     "Applying M0, we have T"
@@ -471,20 +469,20 @@ application-text Head Args Concl Lines S :-
   element-name Head F, !,
   texts-and-names Args Lines Names,
   named-after [wd "to"] Names To,
-  sentence {std.append [wd "applying", F | To] [tx ",", wd "have" | Concl]} S.
+  std.append [wd "applying", F | To] [tx ",", wd "have" | Concl] S.
 
 % (3) the arguments are identifiers: the text of the function, then
 %     "By application, with M1, .. and Mn, we have T"
 application-text (app-element none FLine) Args Concl [FLine] S :-
   all-names Args Names, !,
-  sentence {std.append [wd "by-application", tx ",", wd "with", enum Names, tx ",", wd "have"] Concl} S.
+  std.append [wd "by-application", tx ",", wd "with", enum Names, tx ",", wd "have"] Concl S.
 
 % (4) otherwise: the texts of the function and of the arguments, then
 %     "By application, we have T"
 application-text (app-element none FLine) Args Concl [FLine | Lines] S :-
   texts-and-names Args Lines Names,
   named-after [tx ",", wd "with"] Names With,
-  sentence {std.append [wd "by-application" | With] [tx ",", wd "have" | Concl]} S.
+  std.append [wd "by-application" | With] [tx ",", wd "have" | Concl] S.
 
 % the name of an element that is an identifier
 pred element-name i:app-element, o:part.
@@ -533,12 +531,11 @@ abstraction-series Acc (alam N T Joined Body _) A Ty Flags Ctx Path P :-
   pi x\ sigma Ty1\ body-type Ty x Ty1,
     ((decl x N1 T, ctx-name Id) =>
       abstraction-series [B | Acc] (Body x) A Ty1 Flags1 Ctx Path P).
-abstraction-series Acc Body A _ _ Ctx Path (prf [it Head BodyLines] Concl) :-
+abstraction-series Acc Body A _ _ Ctx Path (prf [it [Phrases] BodyLines] Concl) :-
   std.rev Acc Binders,
   ((cur-ih [] :- !) => write Body Ctx Path BodyText),
   flatten BodyText BodyLines,
   binder-phrases Binders Phrases,
-  sentence Phrases Head,
   conclusion-parts A Parts,
   concl Ctx [wd "proved" | Parts] Concl.
 
@@ -615,8 +612,8 @@ group-phrase Bs [wd "let" | Ps] :-
 
 % a hypothesis: `A`{.hyp} (h), or an induction hypothesis
 pred hypothesis-parts i:binder, o:list part.
-hypothesis-parts (b _ Id FT) Ps :- textformat.formula rhyp FT F, with-name F Id Ps.
-hypothesis-parts (bih Id FT) [wd "ih" | Ps] :- textformat.formula rhyp FT F, with-name F Id Ps.
+hypothesis-parts (b _ Id FT) Ps :- with-name (fml rhyp FT) Id Ps.
+hypothesis-parts (bih Id FT) [wd "ih" | Ps] :- with-name (fml rhyp FT) Id Ps.
 
 % Variables, those of the same type together (strong contraction of the
 % abstraction, Fig. 3.11: λx1:T1, x2:T1.M → λx1, x2 : T1.M):
@@ -636,7 +633,7 @@ type-runs [b _ Id FT | Bs] [pr [Id | Ids] FT | Runs] :-
 
 % [run-formula Run Ps]: the declaration `x y : T`{.var} of a run of binders
 pred run-formula i:pair (list string) string, o:list part.
-run-formula (pr Ids FT) [tx F] :- declaration-formula Ids FT F.
+run-formula (pr Ids FT) [F] :- declaration-formula Ids FT F.
 
 % ------------------------------------------------------------------
 % The annotated term, printed as the thesis prints it (Figs. 3.10, 4.23,

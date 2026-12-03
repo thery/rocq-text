@@ -30,53 +30,53 @@ with-conclusion (with-closing S Ch C) (with-closing S Ch1 C) :- with-conclusions
 
 % [node-with-conclusion S Ch L]: the line of text S and sub-lines Ch (each
 % with its conclusion), as a node with its conclusion
-pred node-with-conclusion i:string, i:list line, o:line.
+pred node-with-conclusion i:list (list part), i:list line, o:line.
 node-with-conclusion S Ch (it S Ch) :- not (needs-conclusion S), !.
 node-with-conclusion S [it S1 Ch1] (it S2 Ch1) :- line-claim (it S1 Ch1) _, !,
   merged-text S S1 S2.
 node-with-conclusion S [with-closing S1 Ch1 C1] (with-closing S2 Ch1 C1) :- !, merged-text S S1 S2.
 node-with-conclusion S Ch (with-closing S Init C) :-
   Ch = [_ | _], std.last Ch Last, Last = it C [], line-claim Last _, !, std.drop-last 1 Ch Init.
-node-with-conclusion S Ch (with-closing S Ch C) :-
-  last-claim Ch F, !, sentence [wd "have", tx F, tx "."] C.
+node-with-conclusion S Ch (with-closing S Ch [[wd "have", F, tx "."]]) :-
+  last-claim Ch F, !.
 % no sub-line has a conclusion: left as it is (cyp reports the node)
 node-with-conclusion S Ch (it S Ch).
 
-% [merged-text S S1 S2]: the text S, then the text S1, as two sentences
-pred merged-text i:string, i:string, o:string.
-merged-text S S1 S2 :- end-dot S S0, S2 is S0 ^ " " ^ S1.
+% [merged-text S S1 S2]: the sentences S, then the sentences S1.  S has no
+% conclusion, so the conclusion of a text is always in its last sentence
+pred merged-text i:list (list part), i:list (list part), o:list (list part).
+merged-text S S1 S2 :- on-last end-dot S S0, std.append S0 S1 S2.
 
-% [needs-conclusion S]: the text S has tags (formulas with a class,
+% [needs-conclusion S]: the text S has tags (formulas with a role,
 % justifications) but no conclusion
-pred needs-conclusion i:string.
+pred needs-conclusion i:list (list part).
 needs-conclusion S :-
-  textformat.text-parts S Ps, std.exists Ps tagged-part, not (std.exists Ps claim-part).
+  std.flatten S Ps, std.exists Ps tagged-part, not (std.exists Ps claim-part).
 
-% a part with a tag: a formula with a class, a justification
-pred tagged-part i:textformat.text-part.
-tagged-part (textformat.formula-part C _ _) :- not (C = "").
-tagged-part (textformat.tagged-name _ _).
-tagged-part (textformat.by-part _).
+% a part with a tag: a formula with a role, a justification, an
+% enumeration of such parts
+pred tagged-part i:part.
+tagged-part (fml _ _).
+tagged-part (jst _).
+tagged-part (enum Ls) :- std.exists Ls (l\ std.exists l tagged-part).
 
-% [claim-part P]: the part P is a conclusion: a formula of class claim,
-% or of class goal (an open goal of a proof in progress)
-pred claim-part i:textformat.text-part.
-claim-part (textformat.formula-part C _ _) :- textformat.conclusion-class C.
+% [claim-part P]: the part P is a conclusion: a formula with the role
+% claim, or goal (an open goal of a proof in progress)
+pred claim-part i:part.
+claim-part (fml rclaim _).
+claim-part (fml rgoal _).
 
 % [line-claim L F]: the conclusion of the line L (in its text, or in its
-% closing paragraph), as written with its tag, `C`{.claim}
-pred line-claim i:line, o:string.
+% closing paragraph), as a claim
+pred line-claim i:line, o:part.
 line-claim (it S _) F :- text-claim S F.
 line-claim (with-closing _ _ C) F :- text-claim C F.
 
 % [text-claim S F]: the first conclusion of the text S (a claim or an open
-% goal), written as a claim, `C`{.claim}: the conclusion that a closing
-% paragraph says again
-pred text-claim i:string, o:string.
-text-claim S F :-
-  textformat.text-parts S Ps, std.mem Ps P, claim-part P, P = textformat.formula-part _ C _, !,
-  textformat.formula rclaim C F.
+% goal), as a claim: the conclusion that a closing paragraph says again
+pred text-claim i:list (list part), o:part.
+text-claim S (fml rclaim C) :- std.flatten S Ps, std.mem Ps P, claim-part P, P = fml _ C, !.
 
 % [last-claim Ls F]: the conclusion of the last of the lines Ls that has one
-pred last-claim i:list line, o:string.
+pred last-claim i:list line, o:part.
 last-claim Ls F :- std.rev Ls Rs, std.mem Rs L, line-claim L F, !.
