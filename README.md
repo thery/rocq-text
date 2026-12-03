@@ -41,6 +41,7 @@ here with their history.
 
 - Author(s):
   - Laurent Théry
+- License: [GNU Lesser General Public License v2.1](LICENSE)
 - Compatible Rocq/Coq versions: 9.1 or later
 - Additional dependencies:
   - `rocq-textformat` (this repository: lexicon and textformat)

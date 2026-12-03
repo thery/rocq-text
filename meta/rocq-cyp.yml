@@ -123,3 +123,8 @@ build: |-
   by default `../coq_tmp/proposal` next to this repository, and leave them
   out, saying so, when they are absent.
 ---
+
+license:
+  fullname: GNU Lesser General Public License v2.1
+  identifier: LGPL-2.1-only
+  file: LICENSE

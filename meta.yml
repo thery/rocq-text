@@ -133,3 +133,8 @@ build: |-
   (cd ../rocq-text-pages && git add -A && git commit -m "site" && git push origin gh-pages)
   ```
 ---
+
+license:
+  fullname: GNU Lesser General Public License v2.1
+  identifier: LGPL-2.1-only
+  file: LICENSE

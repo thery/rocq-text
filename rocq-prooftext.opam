@@ -8,7 +8,7 @@ version: "dev"
 homepage: "https://github.com/thery/rocq-text"
 dev-repo: "git+https://github.com/thery/rocq-text.git"
 bug-reports: "https://github.com/thery/rocq-text/issues"
-
+license: "LGPL-2.1-only"
 
 synopsis: "Generating text for Rocq: prooftext, a proof term written as text"
 description: """
