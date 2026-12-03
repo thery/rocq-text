@@ -42,13 +42,13 @@ here with their history.
 - Author(s):
   - Laurent Théry
 - License: [GNU Lesser General Public License v2.1](LICENSE)
-- Compatible Rocq/Coq versions: 9.1 or later
+- Compatible Rocq/Coq versions: 9.2 or later
 - Additional dependencies:
   - `rocq-textformat` (this repository: lexicon and textformat)
   - [Rocq-Elpi](https://github.com/LPCIC/coq-elpi) 3.7.0 or later
 (`coq.parse.argument`, `coq.ltac.name-uvar`)
-  - [itauto](https://gitlab.inria.fr/fbesson/itauto) 9.1.0 or later, with
-the two fixes for Rocq 9 given in [cyp/README.md](cyp/README.md)
+  - [itauto](https://gitlab.inria.fr/fbesson/itauto) 9.2 or later (opam
+package rocq-itauto)
   - The Rocq standard library
   - for cyp's program: OCaml and [dune](https://dune.build); for the PDF
 and web pages: [Typst](https://typst.app) 0.15 and qpdf
@@ -58,7 +58,7 @@ and web pages: [Typst](https://typst.app) 0.15 and qpdf
 ## Building and tests
 
 The three packages from the sources (opam switch with the dependencies
-above: Rocq 9.1, rocq-elpi 3.7.0 or later):
+above: Rocq 9.2, rocq-elpi 3.7.0 or later):
 
 ```shell
 git clone https://github.com/thery/rocq-text.git
@@ -77,7 +77,7 @@ make test     # lexicon, textformat (check.v, check_maths.v, lia_guard_check.v),
 
 The test scripts run in the current opam switch; set `OPAM_SWITCH`
 (and `OPAMROOT` if needed) to run them in another one, for instance
-`OPAM_SWITCH=elpi7 make test`.
+`OPAM_SWITCH=rocq92 make test`.
 
 `make install PART=textformat` (or `prooftext`, `cyp`) installs one part
 (`make install`: all three).  Without installing, cyp is run with

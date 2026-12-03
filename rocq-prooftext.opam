@@ -40,10 +40,10 @@ here with their history."""
 build: [make "-j%{jobs}%" "prooftext"]
 install: [make "install" "PART=prooftext"]
 depends: [
-  "coq" {(>= "9.1")}
+  "coq" {(>= "9.2")}
   "rocq-textformat" {= version}
   "rocq-elpi" {(>= "3.7.0")}
-  "coq-itauto" {(>= "9.1.0")}
+  "rocq-itauto" {(>= "9.2")}
   "rocq-stdlib" 
 ]
 

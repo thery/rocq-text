@@ -44,7 +44,7 @@ bounds"](../../cyp/README.md#deterministic-bounds)), with the same bound:
 
 | name in the text | what prooftext runs (`word_N`, `textformat/Tactics.v`) | bound |
 |---|---|---|
-| `tauto` | `itauto auto` (coq-itauto, with `Itauto Classic`) | itauto's SAT solver runs on a fuel computed from the size of the formula; its leaf tactic `auto` is of depth 5 |
+| `tauto` | `itauto auto` (rocq-itauto, with `Itauto Classic`) | itauto's SAT solver runs on a fuel computed from the size of the formula; its leaf tactic `auto` is of depth 5 |
 | `auto` | `auto` | depth 5 |
 | `firstorder` | `bounded_firstorder` ([../../textformat/Tactics.v](../../textformat/Tactics.v)) | at most 200 steps taking the goal and its hypotheses apart, then `eauto 4` or `congruence` |
 | `congruence` | `congruence` | ends (a closure over the terms of the goal) |

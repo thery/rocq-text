@@ -40,11 +40,11 @@ here with their history."""
 build: [make "-j%{jobs}%" "cyp"]
 install: [make "install" "PART=cyp"]
 depends: [
-  "coq" {(>= "9.1")}
+  "coq" {(>= "9.2")}
   "dune" {>= "3.0"}
   "rocq-textformat" {= version}
   "rocq-elpi" {(>= "3.7.0")}
-  "coq-itauto" {(>= "9.1.0")}
+  "rocq-itauto" {(>= "9.2")}
   "rocq-stdlib" 
 ]
 

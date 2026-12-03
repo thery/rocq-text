@@ -217,7 +217,7 @@ Tactic Notation "lia_expect" int(s) int(c) int(h) :=
 Ltac guarded_lia := lia_guard; lia.
 Ltac guarded_nia := lia_guard; nia.
 
-(* itauto (coq-itauto): a reflexive SAT solver for propositional logic, run
+(* itauto (rocq-itauto): a reflexive SAT solver for propositional logic, run
    for the word tauto: tauto may run for minutes on goals that itauto
    closes at once.  With the flag Itauto Classic, itauto reasons
    classically when the classical axiom is loaded, as tauto does *)

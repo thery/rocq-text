@@ -46,8 +46,8 @@ maintainers:
 opam-file-maintainer: thery@sophia.inria.fr
 
 supported_coq_versions:
-  text: '9.1 or later'
-  opam: '{(>= "9.1")}'
+  text: '9.2 or later'
+  opam: '{(>= "9.2")}'
 
 dependencies:
 - opam:
@@ -57,11 +57,11 @@ dependencies:
     [Rocq-Elpi](https://github.com/LPCIC/coq-elpi) 3.7.0 or later
     (`coq.parse.argument`, `coq.ltac.name-uvar`)
 - opam:
-    name: coq-itauto
-    version: '{(>= "9.1.0")}'
+    name: rocq-itauto
+    version: '{(>= "9.2")}'
   description: |-
-    [itauto](https://gitlab.inria.fr/fbesson/itauto) 9.1.0 or later, with
-    the two fixes for Rocq 9 given in [cyp/README.md](cyp/README.md)
+    [itauto](https://gitlab.inria.fr/fbesson/itauto) 9.2 or later (opam
+    package rocq-itauto)
 - opam:
     name: rocq-stdlib
   description: |-
@@ -71,7 +71,7 @@ dependencies:
     and web pages: [Typst](https://typst.app) 0.15 and qpdf
 
 tested_rocq_opam_versions:
-- version: '9.1'
+- version: '9.2'
 
 namespace: TextFormat
 
@@ -87,7 +87,7 @@ build: |-
   ## Building and tests
 
   The three packages from the sources (opam switch with the dependencies
-  above: Rocq 9.1, rocq-elpi 3.7.0 or later):
+  above: Rocq 9.2, rocq-elpi 3.7.0 or later):
 
   ```shell
   git clone https://github.com/thery/rocq-text.git
@@ -106,7 +106,7 @@ build: |-
 
   The test scripts run in the current opam switch; set `OPAM_SWITCH`
   (and `OPAMROOT` if needed) to run them in another one, for instance
-  `OPAM_SWITCH=elpi7 make test`.
+  `OPAM_SWITCH=rocq92 make test`.
 
   `make install PART=textformat` (or `prooftext`, `cyp`) installs one part
   (`make install`: all three).  Without installing, cyp is run with

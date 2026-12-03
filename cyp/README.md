@@ -18,17 +18,11 @@ result.  The program `cyp` ([bin/cyp.ml](bin/cyp.ml)) is only a driver:
 it writes the small Rocq file that loads the proof's libraries and rules
 and runs this command.
 
-It needs an opam switch with Rocq 9.1 and rocq-elpi 3.7.0 or later
+It needs an opam switch with Rocq 9.2 and rocq-elpi 3.7.0 or later
 (`coq.parse.argument`, coq-elpi pull request #1133, and
 `coq.ltac.name-uvar`, which names the goals of a Proof block), and
-coq-itauto, which cyp runs for the name `tauto` (`tauto` may run for
-minutes on small goals that itauto closes at once).  The released
-coq-itauto 9.1.0 needs two fixes for Rocq 9, in the copy pinned in
-the switch: its opam file depends on `rocq-core` and
-`rocq-stdlib` instead of the `coq` meta-package (which would bring the
-standard library down to 9.0.0), and its classical mode (`Itauto
-Classic`, which cyp sets) looks for `Stdlib.Logic.Classical_Prop`, the
-name of the classical library since Rocq 9:
+rocq-itauto 9.2 or later (opam), which cyp runs for the name `tauto`
+(`tauto` may run for minutes on small goals that itauto closes at once):
 
 ```sh
 dune build
