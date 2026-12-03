@@ -8,6 +8,7 @@
 #   make test-fast       the tests that need no Typst nor coq_tmp (run by the CI)
 #   make test            the tests of all parts (current opam switch or OPAM_SWITCH, see README.md)
 #   make install PART=textformat|prooftext|cyp   (default: all three; BINDIR for cyp)
+#   make lint            ad hoc code signatures (tools/lint), not in make test yet
 #   make clean
 ROCQ = rocq c
 LQ = -Q ../lexicon Lexicon
@@ -81,3 +82,10 @@ clean:
 # the web site in _site/ (site.sh)
 site:
 	sh site.sh
+
+# signatures of ad hoc code (tools/lint/README.md); not yet part of make test
+lint:
+	cd tools/lint && dune build ./lint.exe
+	tools/lint/_build/default/lint.exe .
+
+.PHONY: lint
