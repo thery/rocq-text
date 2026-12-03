@@ -1,0 +1,3 @@
+-R . ProofText
+-Q ../lexicon Lexicon
+-Q ../textformat TextFormat

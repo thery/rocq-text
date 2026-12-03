@@ -1,7 +1,7 @@
 % A proof: the tree of its nodes, turned into a Rocq proof.
 %
 % A proof is a verification condition generator.  Each node of the tree
-% (prooftext/nodes.elpi) with variables V, hypotheses H, conclusion C and
+% (textformat/nodes.elpi) with variables V, hypotheses H, conclusion C and
 % subnodes P1 ... Pk gives one condition, numbered like the node (Dewey
 % notation: 2.1 is the first subnode of node 2, 0 the top node, the
 % statement): C, in the context made of the variables and hypotheses of
@@ -26,12 +26,12 @@ kind cnode type.
 type cnode string -> list element -> string -> bool -> list cnode -> cnode.
 
 % [proof-node Errors Numbered N]: the node of the proof of the numbered
-% node of prooftext's tree; Errors, the errors of the tree
-pred proof-node i:list prooftext.node-error, i:pair string prooftext.node, o:cnode.
+% node of textformat's tree; Errors, the errors of the tree
+pred proof-node i:list textformat.node-error, i:pair string textformat.node, o:cnode.
 proof-node Errors (pr Id N) (cnode Id Es Name Flawed Children) :-
-  prooftext.node-parts N Ps, part-elements Ps Es, prooftext.node-name Id Ps Name,
-  (if (std.exists Errors (e\ sigma L E\ e = prooftext.node-error Id L E)) (Flawed = tt) (Flawed = ff)),
-  prooftext.node-children Id N Cs, std.map Cs (proof-node Errors) Children.
+  textformat.node-parts N Ps, part-elements Ps Es, textformat.node-name Id Ps Name,
+  (if (std.exists Errors (e\ sigma L E\ e = textformat.node-error Id L E)) (Flawed = tt) (Flawed = ff)),
+  textformat.node-children Id N Cs, std.map Cs (proof-node Errors) Children.
 
 % ------------------------------------------------------------------ %
 % Declarations: each variable, hypothesis, conclusion or definition of the
@@ -105,19 +105,19 @@ pred bare-mode.
 
 % [error-reports Errors Rs]: the reports of the errors of the tree, one per
 % node (its messages joined)
-pred error-reports i:list prooftext.node-error, o:list report.
+pred error-reports i:list textformat.node-error, o:list report.
 error-reports [] [].
-error-reports ([prooftext.node-error Id _ _ | _] as Es) [rep Id (bad M) | Rs] :-
-  std.filter Es (e\ sigma L E\ e = prooftext.node-error Id L E) Mine,
-  std.filter Es (e\ not (sigma L E\ e = prooftext.node-error Id L E)) Others,
+error-reports ([textformat.node-error Id _ _ | _] as Es) [rep Id (bad M) | Rs] :-
+  std.filter Es (e\ sigma L E\ e = textformat.node-error Id L E) Mine,
+  std.filter Es (e\ not (sigma L E\ e = textformat.node-error Id L E)) Others,
   std.map Mine error-text Ms, std.string.concat "; " Ms M,
   error-reports Others Rs.
 
 % [error-text E S]: the message of the error E, in the language of the
 % text, with its line (numbered from 1; none for a text with no lines,
 % Cyp Lemma)
-pred error-text i:prooftext.node-error, o:string.
-error-text (prooftext.node-error _ L (prooftext.text-error K As)) S :-
+pred error-text i:textformat.node-error, o:string.
+error-text (textformat.node-error _ L (textformat.text-error K As)) S :-
   msg K As M,
   if (L < 0) (S = M) (msg "at-line" [{std.any->string {calc (L + 1)}}, M] S).
 
@@ -274,10 +274,10 @@ condition-hole I T H :-
 % the identifier of condition Id: c followed by its number, dots as _
 % (2.1 gives c2_1; a Rocq name cannot begin with a digit nor hold a
 % dot); the name of its goal in the Proof block, and of its conclusion in
-% the goals after it when the text gives it no name (prooftext's
+% the goals after it when the text gives it no name (textformat's
 % auto-name)
 pred condition-ident i:string, o:id.
-condition-ident Id N :- prooftext.auto-name Id N.
+condition-ident Id N :- textformat.auto-name Id N.
 
 % [condition Id Es C P Rs]: the condition of node Id, of elements Es and
 % conclusion C: its facts must be hypotheses or conclusions in scope, and
@@ -302,14 +302,14 @@ type wrong string -> method-found.      % the message
 
 % [node-method Ms Gs Hs F]: the method of a node of rule and tactic names
 % Ms, names given Gs and facts Hs (the hypotheses they are).  With a
-% fixed method (match, induction: prooftext's method), its objects are
+% fixed method (match, induction: textformat's method), its objects are
 % the hypotheses and variables named (else the facts), each of the type
 % named, if one is (*nat*{.just}); with a type named and no object, the
 % one hypothesis or variable in scope of that type.  A type named with no
 % fixed method is an error: it names nothing a step can use
 pred node-method i:list string, i:list given, i:list string, o:method-found.
-node-method Ms Gs Hs F :- std.filter Ms prooftext.method [E | _], !,
-  std.filter Ms (m\ not (prooftext.method m)) Ms1,
+node-method Ms Gs Hs F :- std.filter Ms textformat.method [E | _], !,
+  std.filter Ms (m\ not (textformat.method m)) Ms1,
   std.map-filter Gs (g\ i\ g = given-lemma (indt i)) Types,
   std.map-filter Gs (g\ x\ g = given-local x) Named0,
   std.filter Gs (g\ not (g = given-lemma (indt _)), not (g = given-local _)) Gs1,
@@ -445,7 +445,7 @@ binders-proof Id [hyp-binder E Nm0 | Bs] N Ty Pf Concluded Rs :-
 % hypothesis (Rocq would rename a second H behind the text's back)
 pred hyp-name i:option string, o:name.
 hyp-name (some S) N :- !, coq.id->name S N.
-hyp-name none N :- names-in-scope Used, prooftext.numbered-name Used "H" 1 S, coq.id->name S N.
+hyp-name none N :- names-in-scope Used, textformat.numbered-name Used "H" 1 S, coq.id->name S N.
 
 % [names-in-scope Used]: the names of the variables, hypotheses,
 % conclusions and definitions declared so far

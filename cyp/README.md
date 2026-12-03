@@ -32,8 +32,8 @@ name of the classical library since Rocq 9:
 
 ```sh
 dune build
-(cd ../prooftext && rocq c -Q . ProofText Tactics.v)   # the bounded tactics (lia_guard, ...)
-(cd vernac && F="-Q . CypV -Q ../../lexicon Lexicon -Q ../../prooftext ProofText" &&
+(cd ../textformat && rocq c -Q . TextFormat Tactics.v)   # the bounded tactics (lia_guard, ...)
+(cd vernac && F="-Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat" &&
   rocq c $F Gaps.v && rocq c $F Cyp.v)   # the cyp library, one file at a time
 export CYP_LIB=$PWD/vernac   # a build of the repository; unset with the libraries installed by opam (rocq-cyp)
 dune exec cyp -- examples/square_pos.md   # writes square_pos.checked.md and square_pos.cyp.json
@@ -50,8 +50,8 @@ that make its proof big or slow: [Debugging a text](#debugging-a-text).
 
 ## The format
 
-The format of proof texts is prooftext's
-([../prooftext/README.md](../prooftext/README.md#the-format)): the tree of
+The format of proof texts is textformat's
+([../textformat/README.md](../textformat/README.md#the-format)): the tree of
 the 2003 paper, in Markdown.
 
 ```markdown
@@ -71,7 +71,7 @@ Let `a b : Z`{.var}. If `0 < a < b`{.hyp} then `a * a < b * b`{.claim}.
 ```
 
 - **The header** (between the two `---`; the keys are those of
-  [prooftext's table](../prooftext/README.md#the-files)): `require`, the Rocq preamble;
+  [textformat's table](../textformat/README.md#the-files)): `require`, the Rocq preamble;
   `scope`, a scope to open; `by`, the tactics tried on a node with no
   declared word (declared words: `lia | nia`); `rules`, files of rules (below), separated by
   spaces, copied in order after the preamble; `flags`, options given to
@@ -96,11 +96,11 @@ Let `a b : Z`{.var}. If `0 < a < b`{.hyp} then `a * a < b * b`{.claim}.
   below), `` `F`{.fact} `` (a fact the
   node uses), and `*X*{.just}` is a justification.  A formula with no
   class and every word are plain text: no word gives a role (the lexicon
-  of xtext's writing is not read).  A tag is Pandoc's attribute syntax; it
+  of prooftext's writing is not read).  A tag is Pandoc's attribute syntax; it
   does not appear in the PDF or the web page.
 - **A node** is a list item (its sub-items and its closing paragraph are
   its own), a span `[ ... ]{.p}` or a div `::: p` ... `:::`, mixed at any
-  depth (prooftext's two syntaxes).  It has one conclusion.  An item with
+  depth (textformat's two syntaxes).  It has one conclusion.  An item with
   no tag at all is a remark: shown (▫️), not checked; its sub-items belong
   to the node around it.
 - **What a node proves** (its *condition*): its conclusion C, from the
@@ -135,13 +135,13 @@ Let `a b : Z`{.var}. If `0 < a < b`{.hyp} then `a * a < b * b`{.claim}.
   - a declared word chooses the method; several are tried in turn.  The
     tactics that every proof text may name (`lia`, `lra`, `nia`, `nra`,
     `ring`, `field`, `tauto`, `auto`, `easy`, `reflexivity`, `assumption`,
-    `congruence`, `firstorder`, `arith`: [../prooftext/tactics.elpi](../prooftext/tactics.elpi),
-    the only ones xtext writes) are declared at the end of
+    `congruence`, `firstorder`, `arith`: [../textformat/tactics.elpi](../textformat/tactics.elpi),
+    the only ones prooftext writes) are declared at the end of
     [vernac/Cyp.v](vernac/Cyp.v), each the Ltac `word_N` of
-    [../prooftext/Tactics.v](../prooftext/Tactics.v) (the same for xtext), with
+    [../textformat/Tactics.v](../textformat/Tactics.v) (the same for prooftext), with
     the same command; what each runs and its bound:
     [Deterministic bounds](#deterministic-bounds) below (`firstorder` is
-    run bounded, `lia` and `nia` behind a guard; `arith` is the word xtext
+    run bounded, `lia` and `nia` behind a guard; `arith` is the word prooftext
     gives to a step whose conclusion is arithmetic);
   - a name of a hypothesis, of a node or of a variable, or of a lemma is
     handed to the method: put first in the context, a lemma added to it
@@ -182,7 +182,7 @@ Let `a b : Z`{.var}. If `0 < a < b`{.hyp} then `a * a < b * b`{.claim}.
     cannot yet keep a tactic given as code; name an Ltac definition and
     declare a word for it (`CypJustification "bounds" := my_interval.`).
 - **Open goals.**  A node whose conclusion is `` `C`{.goal} `` (a proof
-  in progress: xtext's `ExtractText_partial` writes "Prove
+  in progress: prooftext's `ExtractText_partial` writes "Prove
   `C`{.goal}.") is not tried, even when it is easy: the author left it
   open.  It is marked ◆ (🔶 in the checked Markdown, the status of a
   condition left to a Proof block, with its own message, "open goal of
@@ -191,13 +191,13 @@ Let `a b : Z`{.var}. If `0 < a < b`{.hyp} then `a * a < b * b`{.claim}.
   conclusion.  Without a Proof block (`CypFile`, the program `cyp`) the
   lemma is not defined (exit code 1), as with a step not proved.
 - **Old texts.**  The texts written before the tree name a justification
-  `*by X*`: it is still read as `*X*{.just}` (xtext and cyp's examples
+  `*by X*`: it is still read as `*X*{.just}` (prooftext and cyp's examples
   are written in the new format).
 - **Errors** of the tree, reported at their node and line (in the checked
   Markdown and the JSON), and the node is not proved: a node with tags but
   no conclusion, two conclusions, a name out of scope or given twice in
   one scope, an unknown class, an unclosed div, a `]{.p}` with no `[`
-  before it (prooftext's table; a `[` that nothing closes is text, so its
+  before it (textformat's table; a `[` that nothing closes is text, so its
   formulas belong to the node around it, which may then have two
   conclusions); a fact that is no visible hypothesis or conclusion; a
   justification that names nothing known; a formula that does not parse
@@ -213,10 +213,10 @@ Let `a b : Z`{.var}. If `0 < a < b`{.hyp} then `a * a < b * b`{.claim}.
   ([vernac/Gaps.v](vernac/Gaps.v)), a few bounded searches (which ones and their bounds:
   [Deterministic bounds](#deterministic-bounds)), with no time limit: a condition it cannot close costs
   a bounded search (at most 0.06 s measured).  On the conditions cyp left
-  open in xtext's texts (closing steps of case analyses and inductions,
+  open in prooftext's texts (closing steps of case analyses and inductions,
   steps that follow from earlier claims by a few applications) it closed
   99% (measured on the texts written before the tree,
-  [../xtext/gaps/](../xtext/gaps/README.md)).  It is not tried on a
+  [../prooftext/gaps/](../prooftext/gaps/README.md)).  It is not tried on a
   node justified by a word declared as rules (*monotonicity*{.just}: those rules only).
   The header line `gaps: off` turns it off (the tutorial's
   [ch10_defaults.md](tutorial/ch10_defaults.md) is proved with it, and its
@@ -322,20 +322,20 @@ machine and on its load.  Instead, every search that cyp runs has a fixed
 bound, the same on every machine, or is a decision procedure that ends;
 two have no bound at all in Rocq 9.1, and say so below: `lia` (and `nia`)
 and Rocq's reduction.
-The tactics that a text may name (`prooftext/tactics.elpi`), the default
+The tactics that a text may name (`textformat/tactics.elpi`), the default
 tactics, the gap tactic and cyp's own search:
 
-| tactic | what cyp runs (`word_N` of [../prooftext/Tactics.v](../prooftext/Tactics.v) for a word N; xtext runs the same) | bound |
+| tactic | what cyp runs (`word_N` of [../textformat/Tactics.v](../textformat/Tactics.v) for a word N; prooftext runs the same) | bound |
 |---|---|---|
 | `tauto` (default) | `itauto auto` | itauto's SAT solver runs on a fuel computed from the size of the formula; its leaf tactic `auto` is of depth 5 |
 | `auto` | `auto` | depth 5 |
 | `easy` | `easy` | a fixed set of steps |
-| `firstorder` | `bounded_firstorder` ([../prooftext/Tactics.v](../prooftext/Tactics.v)) | `firstorder` itself has no bound (on a step of xtext's `half_le` it ran over 30 s and took up to 7 GB); `bounded_firstorder`: the goal and its hypotheses taken apart, at most 200 steps (`decompose_steps`; without it, `split` on `Inductive U : nat -> Prop := cu : forall n, U (S n) -> U n` goes on for ever), then `eauto 4` (depth 4) or `congruence` |
+| `firstorder` | `bounded_firstorder` ([../textformat/Tactics.v](../textformat/Tactics.v)) | `firstorder` itself has no bound (on a step of prooftext's `half_le` it ran over 30 s and took up to 7 GB); `bounded_firstorder`: the goal and its hypotheses taken apart, at most 200 steps (`decompose_steps`; without it, `split` on `Inductive U : nat -> Prop := cu : forall n, U (S n) -> U n` goes on for ever), then `eauto 4` (depth 4) or `congruence` |
 | the gap tactic | `cyp_gap` ([vernac/Gaps.v](vernac/Gaps.v)) | `bounded_firstorder`; a case analysis on each boolean of the context, once; an induction on one binder of the goal, each tried once; a case analysis on one variable, each tried once; one constructor; each case closed by `eauto 4` or `congruence` |
 | `congruence` | `congruence` | ends (a closure over the terms of the goal) |
 | `ring`, `field` | `ring`, `field` | end (normal forms of polynomials) |
 | `lra` (default), `nra` | Micromega: the simplex on the rationals; `nra` first adds the products of pairs of hypotheses (degree 2) | end; the size of the problem is not bounded |
-| `lia` (default), `nia` (default) | `guarded_lia`, `guarded_nia` ([../prooftext/Tactics.v](../prooftext/Tactics.v)): `lia_guard`, then Micromega: the simplex, then cuts and case splits on integer variables; `nia` first adds products (degree 2) | **no bound** for the search: Rocq 9.1 has the options `Lia Depth` and `Lra Depth`, but the search does not read them (`plugins/micromega/certificate.ml`: the depth only sets `max_nb_cstr`, which nothing uses), and there is no other one.  `lia_guard` counts what `lia` would be given, the way `lia` makes it (no search): `zify`'s `intros` first; the hypotheses `lia` reads (those with a comparison of integers; a `forall`, a fact on `R`, a predicate are not read: `examples/forall_premise.md`, a premise `forall k : Z, ...` after many facts on reals); and the cases `lia` refutes, the clauses of the formula hypotheses → goal (a disjunction or implication of hypotheses, a conjunction of the goal multiplies them, an equality of the goal is two, each distinct `abs`, `max`, `min`, truncated `-` of `nat`, `div`, `mod` doubles them).  It refuses, with a message, more than 2^18 cases (18 case splits) or more than 16 hypotheses: it bounds what lia is given, not its search; the bounds are 1.5 and 2 times the largest call that succeeded in the measurement (`../xtext/gaps/README.md`, "lia_guard"), and change no result of cyp's examples or of xtext's texts |
+| `lia` (default), `nia` (default) | `guarded_lia`, `guarded_nia` ([../textformat/Tactics.v](../textformat/Tactics.v)): `lia_guard`, then Micromega: the simplex, then cuts and case splits on integer variables; `nia` first adds products (degree 2) | **no bound** for the search: Rocq 9.1 has the options `Lia Depth` and `Lra Depth`, but the search does not read them (`plugins/micromega/certificate.ml`: the depth only sets `max_nb_cstr`, which nothing uses), and there is no other one.  `lia_guard` counts what `lia` would be given, the way `lia` makes it (no search): `zify`'s `intros` first; the hypotheses `lia` reads (those with a comparison of integers; a `forall`, a fact on `R`, a predicate are not read: `examples/forall_premise.md`, a premise `forall k : Z, ...` after many facts on reals); and the cases `lia` refutes, the clauses of the formula hypotheses → goal (a disjunction or implication of hypotheses, a conjunction of the goal multiplies them, an equality of the goal is two, each distinct `abs`, `max`, `min`, truncated `-` of `nat`, `div`, `mod` doubles them).  It refuses, with a message, more than 2^18 cases (18 case splits) or more than 16 hypotheses: it bounds what lia is given, not its search; the bounds are 1.5 and 2 times the largest call that succeeded in the measurement (`../prooftext/gaps/README.md`, "lia_guard"), and change no result of cyp's examples or of prooftext's texts |
 | `arith` | `first [ guarded_lia \| itauto auto ]` | those of `lia` and `tauto` |
 | `reflexivity`, `assumption`, and every unification | Rocq's conversion | ends (a well-typed term has a normal form), but there is no bound on the number of reduction steps: a step that asks Rocq to compute a large value takes as long as the computation |
 | cyp's search (rules) | `close`, `premises` ([vernac/elpi/check.elpi](vernac/elpi/check.elpi)) | a lemma applied to close a premise of a lemma: at most `premise-depth-max` lemmas deep (4); the goal with its head unfolded: once; a conjunction or a disjunction: split along the formula |
@@ -438,11 +438,11 @@ CypJustification "monotonicity" := rules.        (* *monotonicity*{.just}: these
   (`CypV.Cyp`).  A declaration in a rule file `.v` of a Markdown proof has
   its place in that file (the program `cyp` copies the file into the one it
   runs, and tells cyp where its lines come from).
-- The tactics every proof text may name (`lia`, `tauto`, ...: prooftext's
-  [tactics.elpi](../prooftext/tactics.elpi)) are declared at the end of
+- The tactics every proof text may name (`lia`, `tauto`, ...: textformat's
+  [tactics.elpi](../textformat/tactics.elpi)) are declared at the end of
   [vernac/Cyp.v](vernac/Cyp.v) with the same command,
   `CypJustification "lia" := word_lia.`, so that every word has a visible
-  declaration; `Cyp.v` checks that none of prooftext's is missing.  They
+  declaration; `Cyp.v` checks that none of textformat's is missing.  They
   are also the names a header's `by:` gives (each a declared word).
 - A word that is declared nowhere, and is no name of the text or lemma,
   is an error of its node, which says how to declare it.
@@ -461,7 +461,7 @@ meaning and the place of their declaration:
 {"word":"lia","meaning":"tactic word_lia","library":"CypV.Cyp","file":"./Cyp.v","line":426}
 ```
 
-`prooftext/pdf.sh --source-root ROOT=URL` (and `gallery.sh`, which passes
+`textformat/pdf.sh --source-root ROOT=URL` (and `gallery.sh`, which passes
 it on and copies the JSON with each text) makes each such word a link to
 its declaration in the PDF and the web page: `URL` followed by the file's
 path under `ROOT` and `#L` with its line (GitHub's line anchors), `ROOT`
@@ -469,19 +469,19 @@ a directory (`/…/rocq-text`) or a logical prefix (`CypV`: `CypV.Cyp` is
 `Cyp.v`):
 
 ```sh
-../prooftext/pdf.sh --html --source-root "$(cd .. && pwd)=https://github.com/thery/rocq-text/blob/main/" \
+../textformat/pdf.sh --html --source-root "$(cd .. && pwd)=https://github.com/thery/rocq-text/blob/main/" \
   --source-root CypV=https://github.com/thery/rocq-text/blob/main/cyp/vernac/ examples/named_demo.checked.md
 ```
 
 ## The PDF
 
 ```sh
-../prooftext/pdf.sh examples/square_pos.checked.md   # square_pos.checked.typ, then square_pos.checked.pdf
+../textformat/pdf.sh examples/square_pos.checked.md   # square_pos.checked.typ, then square_pos.checked.pdf
 ```
 
 makes the PDF of a checked text with Typst, in the template that
-prooftext shares with xtext
-([../prooftext](../prooftext/README.md#the-pdf-of-a-proof-text-typst)):
+textformat shares with prooftext
+([../textformat](../textformat/README.md#the-pdf-of-a-proof-text-typst)):
 each step has its status as a coloured mark (✔ proved, ✘ not proved, ◆
 left to a Proof block, or an open goal, ▫ nothing to check: a remark),
 an open goal's formula framed, cyp's message in a box under
@@ -490,8 +490,8 @@ legend at the end recalls the marks and the looks of the roles, and the
 names (h) and the lemmas are links (to their steps, to their
 documentation).  The
 formulas have the style of their role when the text gives their class
-(`{.claim}`, as xtext's texts do); a formula without a class is shown
-without a role, as cyp reads it: plain text.  The marks of a checked text are prooftext's (`checked.elpi`), so
+(`{.claim}`, as prooftext's texts do); a formula without a class is shown
+without a role, as cyp reads it: plain text.  The marks of a checked text are textformat's (`checked.elpi`), so
 that the Typst writer reads back exactly what cyp writes.  The formulas are
 mathematics (√x², fractions, |x|, ≤), printed from the terms they elaborate
 to, as cyp reads them (`--code` keeps the Rocq code, `--html` makes an HTML

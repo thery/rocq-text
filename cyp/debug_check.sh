@@ -23,7 +23,7 @@ ulimit -v 8000000
 tmp=$(mktemp -d) || exit 2
 trap 'rm -rf "$tmp"' EXIT
 cp -r "$here/examples" "$tmp/examples"
-flags="-Q $CYP_LIB CypV -Q $here/../lexicon Lexicon -Q $here/../prooftext ProofText"
+flags="-Q $CYP_LIB CypV -Q $here/../lexicon Lexicon -Q $here/../textformat TextFormat"
 status=0; nx=0; nd=0; nh=0
 if [ $# -gt 0 ]; then names="$*"; else
   names=$(cd "$tmp/examples" && ls *.md | grep -v '\.checked\.md$\|^README\.md$' | sed 's/\.md$//'); fi

@@ -80,7 +80,7 @@ step-stats I Ms P How (condition-size I Ms S NH How) :-
 
 % [say-heaviest Ss All]: the ten conditions of Ss with the most matches,
 % then the ten with the biggest proofs (nodes)
-pred say-heaviest i:list condition-size, i:list (pair string prooftext.node).
+pred say-heaviest i:list condition-size, i:list (pair string textformat.node).
 say-heaviest [] _ :- !.
 say-heaviest Ss All :-
   std.fold Ss 0 (s\ a\ b\ sigma M\ s = condition-size _ _ (term-size _ M _ _ _ _ _) _ _, b is a + M) TM,
@@ -91,7 +91,7 @@ say-heaviest Ss All :-
   heaviest 10 (s\ k\ sigma N\ s = condition-size _ _ (term-size N _ _ _ _ _ _) _ _, k = N) Ss All.
 
 % [heaviest K Key Ss All]: the K conditions of Ss of the biggest Key, biggest first
-pred heaviest i:int, i:(condition-size -> int -> prop), i:list condition-size, i:list (pair string prooftext.node).
+pred heaviest i:int, i:(condition-size -> int -> prop), i:list condition-size, i:list (pair string textformat.node).
 heaviest 0 _ _ _ :- !.
 heaviest _ _ [] _ :- !.
 heaviest K Key Ss All :-
@@ -130,7 +130,7 @@ scripts-on :- extract-on.
 
 % [extract-source F H]: the text being checked, the file F with the header H
 % (set by check-file)
-pred extract-source o:string, o:list prooftext.field.
+pred extract-source o:string, o:list textformat.field.
 
 % [script-term T S]: the term T, as an argument of a tactic (all its
 % details printed), when scripts-on; else ""
@@ -158,15 +158,15 @@ script-then Head S Sc :- Sc is Head ^ "; " ^ S.
 pred extract-write i:string, i:term, i:term, i:string, i:string.
 extract-write I T P How Sc :-
   extract-source F H,
-  prooftext.auto-name I Id,
+  textformat.auto-name I Id,
   rex.replace "[.]md$" "" F Base, rex.replace "^.*/" "" Base Name0,
   rex.replace "[^A-Za-z0-9_]" "_" Name0 Name,
   Out is Base ^ "_" ^ Id ^ ".v", Lemma is Name ^ "_" ^ Id,
   rex.replace "/[^/]*$" "" F Dir,
-  prooftext.field-value H "require" Req, prooftext.field-value H "scope" Sc0,
-  prooftext.field-value H "flags" Flags, prooftext.field-value H "rules" Rules,
+  textformat.field-value H "require" Req, textformat.field-value H "scope" Sc0,
+  textformat.field-value H "flags" Flags, textformat.field-value H "rules" Rules,
   rex.split " +" Rules Rs0, std.filter Rs0 (r\ rex.match ".*[.]v$" r) RVs,
-  std.map RVs (r\ t\ sigma Ls\ prooftext.read-lines {calc (Dir ^ "/" ^ r)} Ls,
+  std.map RVs (r\ t\ sigma Ls\ textformat.read-lines {calc (Dir ^ "/" ^ r)} Ls,
     std.string.concat "\n" Ls t) RTexts,
   (if (Sc0 = "") (Open = []) (Open = [{calc ("Open Scope " ^ Sc0 ^ ".")}])),
   (if (var P) (PS = "none") (term-size P S, size-text S PS)),

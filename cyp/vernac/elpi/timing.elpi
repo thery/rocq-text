@@ -97,7 +97,7 @@ type condition-time string -> int -> string -> condition-time.
 
 % [say-slowest Ts All]: the ten slowest conditions of Ts printed, slowest
 % first, each with the first line of its node (All: the numbered nodes)
-pred say-slowest i:list condition-time, i:list (pair string prooftext.node).
+pred say-slowest i:list condition-time, i:list (pair string textformat.node).
 say-slowest [] _ :- !.
 say-slowest Ts All :-
   std.length Ts N, std.fold Ts 0 (t\ a\ b\ sigma M\ t = condition-time _ M _, b is a + M) Total,
@@ -105,7 +105,7 @@ say-slowest Ts All :-
   slowest 10 Ts All.
 
 % [slowest K Ts All]: the K slowest conditions of Ts printed, slowest first
-pred slowest i:int, i:list condition-time, i:list (pair string prooftext.node).
+pred slowest i:int, i:list condition-time, i:list (pair string textformat.node).
 slowest 0 _ _ :- !.
 slowest _ [] _ :- !.
 slowest K Ts All :-
@@ -118,8 +118,8 @@ slowest K Ts All :-
 
 % [first-line N L]: the first line of the own text of the node N (at most
 % 80 characters)
-pred first-line i:prooftext.node, o:string.
-first-line (prooftext.node _ _ _ _ Cs) L :-
-  std.mem Cs (prooftext.run S _), rex.split "\n" S Ls,
-  std.mem Ls L1, prooftext.trim L1 L0, not (L0 = ""), !,
+pred first-line i:textformat.node, o:string.
+first-line (textformat.node _ _ _ _ Cs) L :-
+  std.mem Cs (textformat.run S _), rex.split "\n" S Ls,
+  std.mem Ls L1, textformat.trim L1 L0, not (L0 = ""), !,
   if (size L0 > 80) (L is substring L0 0 80 ^ "...") (L = L0).

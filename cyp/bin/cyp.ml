@@ -92,26 +92,26 @@ let cyp_lib () =
   | Some d -> (try Unix.realpath d with Unix.Unix_error _ -> d)
   | None -> prerr_endline "cyp: set CYP_LIB to the directory of the cyp library (vernac/)"; exit 2
 
-(* the language data (lexicon/, shared with xtext): CYP_LEXICON, or the
+(* the language data (lexicon/, shared with prooftext): CYP_LEXICON, or the
    directory lexicon/ of the repository that holds CYP_LIB (cyp/vernac) *)
 let lexicon () =
   match Sys.getenv_opt "CYP_LEXICON" with
   | Some d -> d
   | None -> Filename.concat (Filename.dirname (Filename.dirname (cyp_lib ()))) "lexicon"
 
-(* the format of proof texts (prooftext/, shared with xtext): CYP_PROOFTEXT,
-   or the directory prooftext/ next to lexicon/ *)
-let prooftext () =
-  match Sys.getenv_opt "CYP_PROOFTEXT" with
+(* the format of proof texts (textformat/, shared with prooftext): CYP_TEXTFORMAT,
+   or the directory textformat/ next to lexicon/ *)
+let textformat () =
+  match Sys.getenv_opt "CYP_TEXTFORMAT" with
   | Some d -> d
-  | None -> Filename.concat (Filename.dirname (lexicon ())) "prooftext"
+  | None -> Filename.concat (Filename.dirname (lexicon ())) "textformat"
 
 (* the load paths of the libraries: those of a build of the repository when
    CYP_LIB is set, none when it is not (the libraries installed by opam,
-   rocq-cyp and rocq-prooftext, are found by Rocq in user-contrib) *)
+   rocq-cyp and rocq-textformat, are found by Rocq in user-contrib) *)
 let lib_flags () =
   if Sys.getenv_opt "CYP_LIB" = None then []
-  else [ "-Q"; cyp_lib (); "CypV"; "-Q"; lexicon (); "Lexicon"; "-Q"; prooftext (); "ProofText" ]
+  else [ "-Q"; cyp_lib (); "CypV"; "-Q"; lexicon (); "Lexicon"; "-Q"; textformat (); "TextFormat" ]
 
 (* --stats: the universe state that cyp prints after each condition (between
    the lines "cyp-univ-begin LABEL" and "cyp-univ-end LABEL", #[stats="univ"],

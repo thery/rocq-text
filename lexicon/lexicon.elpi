@@ -1,6 +1,6 @@
 % lexicon: the words of proofs written in natural language, per language.
 %
-% Pure data, loaded by a reader (cyp) and by a writer (xtext), with the few
+% Pure data, loaded by a reader (cyp) and by a writer (prooftext), with the few
 % generic predicates over it (case folding, plural forms).  No reading or
 % writing logic.  Load this file first, then the tables lang_<xx>.elpi.
 
@@ -20,7 +20,7 @@ type rvar, rhyp, rclaim, rgoal, rfact, rback role.
 
 % [phrase Lang Phrase Role]: a phrase that gives its role to a formula
 % (in lower case).  No reader takes a role from a phrase now (cyp reads
-% the class of a formula, `F`{.claim}); the links of prooftext read the
+% the class of a formula, `F`{.claim}); the links of textformat read the
 % phrases only as words of the lexicon, never names (links.elpi)
 pred phrase o:string, o:string, o:role.
 

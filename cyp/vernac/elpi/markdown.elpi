@@ -11,8 +11,8 @@
 %
 % The other fields of the header (require:, rules:, flags:) are for the
 % driver: the libraries and the rules are loaded by the .v file.  The keys
-% are those of prooftext/header.elpi.  The text is read by prooftext's
-% reader (prooftext/tree.elpi, read-tree), into its tree of nodes, with
+% are those of textformat/header.elpi.  The text is read by textformat's
+% reader (textformat/tree.elpi, read-tree), into its tree of nodes, with
 % their lines.
 
 % ------------------------------------------------------------------ %
@@ -52,11 +52,11 @@ type message-after int -> string -> insertion.    % a line after a line
 
 % [write-md Out Lines Top Rs]: the checked text of the lines of a file,
 % whose top node is Top, written to the file Out
-pred write-md i:string, i:list string, i:prooftext.node, i:list report.
+pred write-md i:string, i:list string, i:textformat.node, i:list report.
 write-md Out Lines Top Rs :-
-  prooftext.all-nodes "0" Top All,
+  textformat.all-nodes "0" Top All,
   std.map All (node-insertions Rs) Inss, std.flatten Inss Ins,
-  prooftext.number-lines 0 Lines Numbered,
+  textformat.number-lines 0 Lines Numbered,
   std.map Numbered (checked-lines Ins) Outs, std.flatten Outs OutLines,
   open_out Out O,
   std.forall OutLines (l\ output O {calc (l ^ "\n")}),
@@ -64,13 +64,13 @@ write-md Out Lines Top Rs :-
 
 % [node-insertions Rs Node Ins]: the mark and the message of a numbered
 % node
-pred node-insertions i:list report, i:pair string prooftext.node, o:list insertion.
-node-insertions Rs (pr Id (prooftext.node _ _ (prooftext.spot L C) (prooftext.spot ML MC) _)) Ins :-
-  status-of Rs Id S M, prooftext.status-mark S Mk,
-  (if (S = "todo") (Num is " " ^ {prooftext.conditions-mark Id}) (Num = "")),
+pred node-insertions i:list report, i:pair string textformat.node, o:list insertion.
+node-insertions Rs (pr Id (textformat.node _ _ (textformat.spot L C) (textformat.spot ML MC) _)) Ins :-
+  status-of Rs Id S M, textformat.status-mark S Mk,
+  (if (S = "todo") (Num is " " ^ {textformat.conditions-mark Id}) (Num = "")),
   Mark = mark-at L C {calc (Mk ^ Num ^ " ")},
   (if (M = "") (Ins = [Mark])
-     (spaces MC Pad, Ins = [Mark, message-after ML {calc (Pad ^ {prooftext.message-block M})}])).
+     (spaces MC Pad, Ins = [Mark, message-after ML {calc (Pad ^ {textformat.message-block M})}])).
 
 % [spaces N S]: N spaces
 pred spaces i:int, o:string.
@@ -80,8 +80,8 @@ spaces N S :- N1 is N - 1, spaces N1 S1, S is " " ^ S1.
 % [checked-lines Ins Line Out]: the line with its marks (from the right,
 % so that the columns of the others stay right), then the messages after
 % it, each between empty lines
-pred checked-lines i:list insertion, i:prooftext.numbered-line, o:list string.
-checked-lines Ins (prooftext.nl N S) [S1 | After] :-
+pred checked-lines i:list insertion, i:textformat.numbered-line, o:list string.
+checked-lines Ins (textformat.nl N S) [S1 | After] :-
   std.map-filter Ins (i\ m\ sigma C T\ i = mark-at N C T, m = pr C T) Marks,
   by-column-down Marks Sorted,
   std.fold Sorted S insert-mark S1,
@@ -119,10 +119,10 @@ json-string S J :-
 % the tree of Top, in the order of the text; then the declared words that
 % its justifications use, one per line, each with its meaning and the
 % place of its declaration (for the links of the PDF and the HTML page:
-% prooftext/pdf.sh reads them)
-pred write-json i:string, i:prooftext.node, i:list report.
+% textformat/pdf.sh reads them)
+pred write-json i:string, i:textformat.node, i:list report.
 write-json Out Top Rs :-
-  prooftext.all-nodes "0" Top All,
+  textformat.all-nodes "0" Top All,
   std.map All (json-node Rs) Js, std.string.concat "," Js J,
   json-justifications All JW,
   open_out Out O, output O {calc ("{\"steps\":[" ^ J ^ "]," ^ JW ^ "}\n")}, close_out O.
@@ -130,9 +130,9 @@ write-json Out Top Rs :-
 % [json-justifications Nodes J]: "justifications":[...], the declared
 % words of the justifications of the nodes (justification-word, Cyp.v),
 % each once
-pred json-justifications i:list (pair string prooftext.node), o:string.
+pred json-justifications i:list (pair string textformat.node), o:string.
 json-justifications All J :-
-  std.map All (p\ ws\ sigma N Ps\ p = pr _ N, prooftext.node-parts N Ps,
+  std.map All (p\ ws\ sigma N Ps\ p = pr _ N, textformat.node-parts N Ps,
                  std.map-filter Ps justification-of-part ws) Wss,
   std.flatten Wss Ws0, undup Ws0 Ws,
   std.map-filter Ws json-word Es,
@@ -140,9 +140,9 @@ json-justifications All J :-
      (std.string.concat ",\n" Es EJ, J is "\"justifications\":[\n" ^ EJ ^ "]").
 
 % [justification-of-part P W]: the word W of a justification part
-pred justification-of-part i:prooftext.text-part, o:string.
-justification-of-part (prooftext.tagged-name C W) W :- prooftext.justification-class C.
-justification-of-part (prooftext.by-part W) W.
+pred justification-of-part i:textformat.text-part, o:string.
+justification-of-part (textformat.tagged-name C W) W :- textformat.justification-class C.
+justification-of-part (textformat.by-part W) W.
 
 % [json-word W J]: the declared word W as a JSON object (fails when W is
 % not declared)
@@ -155,21 +155,21 @@ json-word W J :-
        ",\"line\":" ^ {std.any->string L} ^ "}".
 
 % [json-node Rs Node J]: the JSON object of a numbered node
-pred json-node i:list report, i:pair string prooftext.node, o:string.
-json-node Rs (pr Id (prooftext.node _ Place _ _ _ as N)) J :-
+pred json-node i:list report, i:pair string textformat.node, o:string.
+json-node Rs (pr Id (textformat.node _ Place _ _ _ as N)) J :-
   place-lines Place F La,
   status-of Rs Id S M,
-  prooftext.node-parts N Ps, std.map-filter Ps json-formula Fs, std.string.concat "," Fs FJ,
+  textformat.node-parts N Ps, std.map-filter Ps json-formula Fs, std.string.concat "," Fs FJ,
   J is "{\"id\":\"" ^ Id ^ "\",\"first\":" ^ {std.any->string F} ^ ",\"last\":" ^
      {std.any->string La} ^ ",\"status\":\"" ^ S ^ "\",\"formulas\":[" ^ FJ ^
      "],\"message\":" ^ {json-string M} ^ "}".
 
 % [place-lines P First Last]: the lines of a place
-pred place-lines i:prooftext.place, o:int, o:int.
-place-lines (prooftext.lines F L) F L.
-place-lines prooftext.unplaced 0 0.
+pred place-lines i:textformat.place, o:int, o:int.
+place-lines (textformat.lines F L) F L.
+place-lines textformat.unplaced 0 0.
 
 % [json-formula P J]: a formula of a role, as a JSON object
-pred json-formula i:prooftext.text-part, o:string.
-json-formula (prooftext.formula-part C X _) J :-
-  prooftext.role-tag _ C, !, J is "{\"role\":\"" ^ C ^ "\",\"text\":" ^ {json-string X} ^ "}".
+pred json-formula i:textformat.text-part, o:string.
+json-formula (textformat.formula-part C X _) J :-
+  textformat.role-tag _ C, !, J is "{\"role\":\"" ^ C ^ "\",\"text\":" ^ {json-string X} ^ "}".

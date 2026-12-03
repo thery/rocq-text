@@ -102,14 +102,14 @@ capital "en" "Z" "z".
 % Plural (CLDR): one for 1, other otherwise.
 plural-category "en" 1 "one" :- !.
 plural-category "en" _ "other".
-% the words of the staged writer (xtext/elpi/staged.elpi)
+% the words of the staged writer (prooftext/elpi/staged.elpi)
 write-word "en" "applying" "applying".
 write-word "en" "to" "to".
 write-word "en" "by-application" "by application".
 write-word "en" "with" "with".
 write-word "en" "the-element" "the element".
 write-word "en" "belongs-to" "belongs to".
-% the legend of a PDF or HTML page of a proof text (prooftext/typst.elpi):
+% the legend of a PDF or HTML page of a proof text (textformat/typst.elpi):
 % the names of the roles and of cyp's statuses
 write-word "en" "legend-var" "variable".
 write-word "en" "legend-hyp" "hypothesis".

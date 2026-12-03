@@ -491,20 +491,20 @@ Check goals.
      Proof. [c2]: apply Nat.sqrt_le_lin. [c1]: apply Nat.sqrt_le_lin. CypQed.
 
    and cyp writes goals.checked.md, the text with a mark per step (✅ ❌ 🔶
-   ▫️); prooftext/pdf.sh makes its PDF.  These need a Markdown file: see
+   ▫️); textformat/pdf.sh makes its PDF.  These need a Markdown file: see
    TUTORIAL.md, section 2, and TUTORIAL-2.md, section 8.
 
    With the environment variable CYP_TIME set, cyp prints the time spent
    on each condition. *)
 
 (* ------------------------------------------------------------------ *)
-(* 9. Writing a text from a Rocq proof: xtext                          *)
+(* 9. Writing a text from a Rocq proof: prooftext                          *)
 (* ------------------------------------------------------------------ *)
 
 (* The other way round: ExtractText foo. prints the proof of the lemma
    foo as text, and ExtractText foo to "foo.md". writes it as a cyp text,
    formulas and justifications tagged; cyp can check it again.  See the
-   example xtext of rocq-web, and TUTORIAL-2.md, section 9. *)
+   example prooftext of rocq-web, and TUTORIAL-2.md, section 9. *)
 
 (* ------------------------------------------------------------------ *)
 (* 10. Reference card                                                  *)

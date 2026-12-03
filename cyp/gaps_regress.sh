@@ -21,6 +21,6 @@ done
 cd "$here/vernac" || exit 1
 for v in vc_demo vc_file bare_demo square_pos named_v wrong errors_v errors_file goal_file match_v; do
   s=$(date +%s%N)
-  nice -n 19 rocq c -Q . CypV -Q ../../lexicon Lexicon -Q ../../prooftext ProofText $v.v > "$out/$v.v.out" 2>&1
+  nice -n 19 rocq c -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat $v.v > "$out/$v.v.out" 2>&1
   echo "exit $? total $(( ($(date +%s%N) - s) / 1000000 )) ms" >> "$out/$v.v.out"
 done

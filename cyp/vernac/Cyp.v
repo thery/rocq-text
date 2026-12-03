@@ -1,6 +1,6 @@
 (* cyp: a proof written as text, checked node by node, inside Rocq.
 
-   A text is the tree of the 2003 paper (prooftext/README.md, "The
+   A text is the tree of the 2003 paper (textformat/README.md, "The
    format"), and a verification condition generator: each node gives one
    condition, its conclusion, numbered like the node (2.1 the first
    subnode of node 2, 0 the top node, the statement).  cyp discharges
@@ -25,8 +25,8 @@
        "{.claim}"), and its subnodes (a list of steps).
 
    What a proof means is in the Elpi files of elpi/ (what each one does:
-   README.md, "How it works").  The tree is read by prooftext's reader
-   (prooftext/tree.elpi, nodes.elpi).  The rules of a field are added to
+   README.md, "How it works").  The tree is read by textformat's reader
+   (textformat/tree.elpi, nodes.elpi).  The rules of a field are added to
    the database cyp.db (justify, justify_first, named).
 
      CypJustification "word" := tac.
@@ -36,7 +36,7 @@
        "word" (named "word" Pattern Tac in cyp.db, accumulated before).
        The binding is kept in cyp.db (justification-word), with the file
        and the line of the declaration, for the links of the PDF and the
-       HTML page; the words of prooftext/tactics.elpi are declared at the
+       HTML page; the words of textformat/tactics.elpi are declared at the
        end of this file. *)
 
 From Stdlib Require Import PrimString List Lia Lra Ring Field.
@@ -47,9 +47,9 @@ From CypV Require Export Gaps.
 (* a claim C of the text, proved by p, is a hypothesis of the rest k *)
 Definition cyp_have (C G : Prop) (p : C) (k : C -> G) : G := k p.
 
-(* The tactics that the words of prooftext/tactics.elpi (lia, tauto, ...)
+(* The tactics that the words of textformat/tactics.elpi (lia, tauto, ...)
    mean, in a justification *X*{.just} or in a header's by:: the word N
-   means word_N of prooftext/Tactics.v, shared with xtext, declared at the
+   means word_N of textformat/Tactics.v, shared with prooftext, declared at the
    end of this file (CypJustification).  A proof declares its own words
    the same way:
      Ltac my_tac := ...
@@ -71,7 +71,7 @@ Ltac cyp_exact t := exact t.
    first, so that the motive is that abstraction (as elim does) *)
 Ltac cyp_elim_on t x := pattern x; eapply t.
 (* the fixed methods of a text, *match*{.just} and *induction*{.just}
-   (prooftext/tactics.elpi), on a hypothesis or a variable h: a case
+   (textformat/tactics.elpi), on a hypothesis or a variable h: a case
    analysis (no induction hypotheses), an induction *)
 Ltac cyp_match h := first [ destruct h | case h ].
 Ltac cyp_induction h := induction h.
@@ -138,20 +138,20 @@ Elpi Db cyp.db lp:{{
   default-ltac "word_lra".
 }}.
 
-(* the roles of the formulas, shared with xtext: lexicon/ (cyp reads no
+(* the roles of the formulas, shared with prooftext: lexicon/ (cyp reads no
    phrase of it: a formula has the role of its class) *)
 From Lexicon Extra Dependency "lexicon.elpi" as lexicon.
-(* the format of proof texts, shared with xtext: prooftext/ (the header and
+(* the format of proof texts, shared with prooftext: textformat/ (the header and
    the document are loaded for checked.elpi, the marks of a checked text;
    names.elpi gives the names H1, H2, ... of unnamed hypotheses) *)
-From ProofText Extra Dependency "header.elpi" as pt_header.
-From ProofText Extra Dependency "document.elpi" as pt_document.
-From ProofText Extra Dependency "formulas.elpi" as pt_formulas.
-From ProofText Extra Dependency "tree.elpi" as pt_tree.
-From ProofText Extra Dependency "nodes.elpi" as pt_nodes.
-From ProofText Extra Dependency "names.elpi" as pt_names.
-From ProofText Extra Dependency "checked.elpi" as pt_checked.
-From ProofText Extra Dependency "tactics.elpi" as pt_tactics.
+From TextFormat Extra Dependency "header.elpi" as pt_header.
+From TextFormat Extra Dependency "document.elpi" as pt_document.
+From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
+From TextFormat Extra Dependency "tree.elpi" as pt_tree.
+From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
+From TextFormat Extra Dependency "names.elpi" as pt_names.
+From TextFormat Extra Dependency "checked.elpi" as pt_checked.
+From TextFormat Extra Dependency "tactics.elpi" as pt_tactics.
 From CypV Extra Dependency "elpi/text.elpi" as cyp_text.
 From CypV Extra Dependency "elpi/check.elpi" as cyp_check.
 From CypV Extra Dependency "elpi/gaps.elpi" as cyp_gaps.
@@ -212,11 +212,11 @@ Elpi Accumulate lp:{{
   main _ :-
     coq.error "usage: CypJustification \"word\" := ltac_name.  or  CypJustification \"word\" := rules.".
 
-  % [word-of W0 W]: the word W0 as it is declared, W (prooftext.normal-word:
+  % [word-of W0 W]: the word W0 as it is declared, W (textformat.normal-word:
   % its blanks collapsed); an error when it is no justification word, a
-  % name or several words (prooftext.is-word)
+  % name or several words (textformat.is-word)
   pred word-of i:string, o:string.
-  word-of W0 W :- prooftext.normal-word W0 W, prooftext.is-word W, !.
+  word-of W0 W :- textformat.normal-word W0 W, textformat.is-word W, !.
   word-of W0 _ :-
     coq.error {calc ("CypJustification: \"" ^ W0 ^ "\" is no justification word: a name, or words of letters, digits, _, ' and - separated by spaces (\"mean value inequality\")")}.
 
@@ -237,7 +237,7 @@ Elpi Accumulate lp:{{
   % declared word wins over it in a justification, elpi/check.elpi); a word
   % of several words names no lemma
   pred lemma-hidden i:string.
-  lemma-hidden W :- prooftext.is-name W, coq.locate-all W L, std.mem L (loc-gref _), !,
+  lemma-hidden W :- textformat.is-name W, coq.locate-all W L, std.mem L (loc-gref _), !,
     coq.warning "cyp" "cyp.justification"
       {calc ("the justification word \"" ^ W ^ "\" hides the lemma " ^ W ^ " in the justifications")}.
   lemma-hidden _.
@@ -324,17 +324,17 @@ Elpi Accumulate File cyp_text cyp_messages cyp_messages_en
 Elpi Accumulate lp:{{
   % A step written in Rocq is a node of the tree, as a list item of a
   % Markdown text: its words are strings, read as the text of a node
-  % (prooftext's text-parts: *X*{.just} is a justification); its formulas
+  % (textformat's text-parts: *X*{.just} is a justification); its formulas
   % are terms, and the string right after a term may give its class and
-  % its name, "{.claim} (n)", as in a Markdown text (prooftext's
+  % its name, "{.claim} (n)", as in a Markdown text (textformat's
   % after-formula); a list among its arguments is the list of its
   % subnodes:
   %   "We have" (0 < b + a) "{.claim}, since" [ "From" (0 < a) "{.fact}" ... ]
 
   % [raw-node T N]: the node of the step T
-  pred raw-node i:term, o:prooftext.node.
-  raw-node T (prooftext.node prooftext.list-item prooftext.unplaced
-      (prooftext.spot 0 0) (prooftext.spot 0 0) Cs) :-
+  pred raw-node i:term, o:textformat.node.
+  raw-node T (textformat.node textformat.list-item textformat.unplaced
+      (textformat.spot 0 0) (textformat.spot 0 0) Cs) :-
     step-arguments T Args, raw-contents Args Cs.
 
   % [step-arguments T Args]: the words, formulas and lists of a step
@@ -343,18 +343,18 @@ Elpi Accumulate lp:{{
   step-arguments T [T].
 
   % [raw-contents Args Cs]: the contents of a node of these arguments
-  pred raw-contents i:list term, o:list prooftext.content.
+  pred raw-contents i:list term, o:list textformat.content.
   raw-contents [] [].
-  raw-contents [primitive (pstring P) | R] [prooftext.run S Ps | Cs] :- !,
-    coq.pstring->string P S, prooftext.text-parts S Ps, raw-contents R Cs.
+  raw-contents [primitive (pstring P) | R] [textformat.run S Ps | Cs] :- !,
+    coq.pstring->string P S, textformat.text-parts S Ps, raw-contents R Cs.
   raw-contents [L | R] Cs :- is-list L, !,
-    list-of L Ts, std.map Ts raw-node Ns, std.map Ns (n\ c\ c = prooftext.sub n) Subs,
+    list-of L Ts, std.map Ts raw-node Ns, std.map Ns (n\ c\ c = textformat.sub n) Subs,
     raw-contents R Cs1, std.append Subs Cs1 Cs.
-  raw-contents [T, primitive (pstring P) | R] [prooftext.run S Ps | Cs] :- !,
-    coq.pstring->string P S, prooftext.after-formula S C N S1,
-    prooftext.text-parts S1 Ps1, raw-contents R Cs,
-    Ps = [prooftext.term-part C T N | Ps1].
-  raw-contents [T | R] [prooftext.run "" [prooftext.term-part "" T none] | Cs] :-
+  raw-contents [T, primitive (pstring P) | R] [textformat.run S Ps | Cs] :- !,
+    coq.pstring->string P S, textformat.after-formula S C N S1,
+    textformat.text-parts S1 Ps1, raw-contents R Cs,
+    Ps = [textformat.term-part C T N | Ps1].
+  raw-contents [T | R] [textformat.run "" [textformat.term-part "" T none] | Cs] :-
     raw-contents R Cs.
 
   % [is-list T]: T is a Rocq list, written [ ... ; ... ]
@@ -377,9 +377,9 @@ Elpi Accumulate lp:{{
   lemma (prod N T A) (fun _ _ B) (fun N T S) Rs Stated :- !,
     under-decl N T (x\ lemma (A x) (B x) (S x) Rs Stated).
   lemma G Body P Rs Stated :-
-    list-of Body Ts, std.map Ts raw-node Ns, std.map Ns (n\ c\ c = prooftext.sub n) Subs,
-    Top = prooftext.node prooftext.whole-text prooftext.unplaced (prooftext.spot 0 0) (prooftext.spot 0 0)
-      [prooftext.run "" [prooftext.term-part "claim" G none] | Subs],
+    list-of Body Ts, std.map Ts raw-node Ns, std.map Ns (n\ c\ c = textformat.sub n) Subs,
+    Top = textformat.node textformat.whole-text textformat.unplaced (textformat.spot 0 0) (textformat.spot 0 0)
+      [textformat.run "" [textformat.term-part "claim" G none] | Subs],
     check-tree Top _ P Rs Stated.
 
   % [open Name Ty Proof Rs Stated GL]: the proof is opened with the
@@ -403,10 +403,10 @@ Elpi Accumulate lp:{{
         say "left" [Name, {std.any->string NS}, {std.any->string NT}, TS],
         say-todo Rs).
 
-  % the language of Cyp Lemma: #[lang="fr"], else prooftext's default (English)
+  % the language of Cyp Lemma: #[lang="fr"], else textformat's default (English)
   pred lemma-lang o:string.
   lemma-lang L :- attributes A, std.mem A (attribute "lang" (leaf-str L)), !.
-  lemma-lang L :- prooftext.default-lang L.
+  lemma-lang L :- textformat.default-lang L.
 
   % the data for CypQed: the name, the language and the statement
   main-interp-proof [const-decl Name (some Body) Arity] _ Proof GL (qed-data Name Lang Ty) :-
@@ -439,9 +439,9 @@ Elpi Accumulate lp:{{
 #[proof="end"] Elpi Export CypQed.
 
 (* ------------------------------------------------------------------ *)
-(* The words of prooftext/tactics.elpi, the tactics every proof text may
-   name (xtext writes only these): each means the Ltac word_N of
-   prooftext/Tactics.v *)
+(* The words of textformat/tactics.elpi, the tactics every proof text may
+   name (prooftext writes only these): each means the Ltac word_N of
+   textformat/Tactics.v *)
 CypJustification "lia" := word_lia.
 CypJustification "nia" := word_nia.
 CypJustification "lra" := word_lra.
@@ -457,16 +457,16 @@ CypJustification "congruence" := word_congruence.
 CypJustification "firstorder" := word_firstorder.
 CypJustification "arith" := word_arith.
 
-(* every word of prooftext/tactics.elpi is declared above *)
+(* every word of textformat/tactics.elpi is declared above *)
 Elpi Command cyp_words_declared.
 Elpi Accumulate Db cyp.db.
 Elpi Accumulate File pt_tactics.
 Elpi Accumulate lp:{{
   main [] :-
-    std.findall (prooftext.tactic _) Ts,
-    std.map-filter Ts (t\ n\ t = prooftext.tactic n, not (justification-word n _ _)) Missing,
+    std.findall (textformat.tactic _) Ts,
+    std.map-filter Ts (t\ n\ t = textformat.tactic n, not (justification-word n _ _)) Missing,
     if (Missing = []) true
-       (coq.error "Cyp.v: words of prooftext/tactics.elpi not declared:" Missing).
+       (coq.error "Cyp.v: words of textformat/tactics.elpi not declared:" Missing).
 }}.
 Elpi cyp_words_declared.
 

@@ -1,4 +1,4 @@
 -Q lexicon Lexicon
--Q prooftext ProofText
--R xtext XText
+-Q textformat TextFormat
+-R prooftext ProofText
 -Q cyp/vernac CypV

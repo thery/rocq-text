@@ -12,7 +12,7 @@ by-clauses S Cl :- rex.split " *| *" S Ns, std.map Ns by-clause Cl.
 % [by-clause Name Clause]: a tactic name of the by: field as a clause of
 % proof-default
 pred by-clause i:string, o:prop.
-by-clause N (proof-default T) :- prooftext.trim N T.
+by-clause N (proof-default T) :- textformat.trim N T.
 
 % [with-attributes P]: P, in bare mode if the command has #[bare]
 pred with-attributes i:prop.
@@ -28,13 +28,13 @@ pred check-file i:string, o:string, o:string, o:term, o:term, o:list report, o:b
 check-file F Lang Name Ty Proof Rs Stated :-
   rex.replace "[.]md$" ".checked.md" F OutMd,
   rex.replace "[.]md$" ".cyp.json" F OutJs,
-  prooftext.read-lines F Lines,
-  prooftext.lines-tree Lines (prooftext.proof-text H Name Top),
-  prooftext.field-value H "scope" Sc, prooftext.field-value H "by" By,
-  prooftext.field-value H "gaps" Gaps, prooftext.header-lang H Lang,
+  textformat.read-lines F Lines,
+  textformat.lines-tree Lines (textformat.proof-text H Name Top),
+  textformat.field-value H "scope" Sc, textformat.field-value H "by" By,
+  textformat.field-value H "gaps" Gaps, textformat.header-lang H Lang,
   by-clauses By Cl0, gaps-clauses Gaps Off, std.append Off Cl0 Cl,
   coq.say "cyp:" Name,
-  prooftext.unknown-header-keys Lines Unknown,
+  textformat.unknown-header-keys Lines Unknown,
   (current-lang Lang :- !) => (current-scope Sc :- !) => (extract-source F H :- !) => Cl => (
     std.forall Unknown (k\ say "header-key-ignored" [k]),
     check-tree Top Ty Proof Rs Stated,
@@ -47,9 +47,9 @@ check-file F Lang Name Ty Proof Rs Stated :-
 % top node Top and its proof, with the reports of its nodes (the errors of
 % the tree, then the conditions), in the order of the text; Stated = ff
 % when the statement cannot be read whole (statement-read)
-pred check-tree i:prooftext.node, o:term, o:term, o:list report, o:bool.
+pred check-tree i:textformat.node, o:term, o:term, o:list report, o:bool.
 check-tree Top Ty Proof Rs Stated :-
-  prooftext.tree-errors Top Errors,
+  textformat.tree-errors Top Errors,
   proof-node Errors (pr "0" Top) Node,
   say-univ "start",
   timed "conditions" (node-proof Node Ty Proof Concluded Rs00),
@@ -57,7 +57,7 @@ check-tree Top Ty Proof Rs Stated :-
   std.map-filter Rs00 (r\ t\ r = time-rep t) Times,
   std.map-filter Rs00 (r\ s\ r = size-rep s) Sizes,
   std.filter Rs00 (r\ not (r = time-rep _), not (r = size-rep _)) Rs0,
-  prooftext.all-nodes "0" Top All,
+  textformat.all-nodes "0" Top All,
   say-slowest Times All,
   % the sizes of the proofs (stats-on, stats.elpi): the heaviest printed
   say-heaviest Sizes All,

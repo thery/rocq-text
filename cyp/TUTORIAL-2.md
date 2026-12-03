@@ -1,7 +1,7 @@
 # Writing a proof in cyp: a tutorial, part 2
 
 This is the second part of the tutorial: what happens when something is
-wrong, the Rocq commands, xtext, a reference card, and how the tutorial
+wrong, the Rocq commands, prooftext, a reference card, and how the tutorial
 is checked.  The first part, [TUTORIAL.md](TUTORIAL.md), goes from the
 idea to the justifications.
 
@@ -304,19 +304,19 @@ In the browser: step to section 8 of [tutorial.v](tutorial/tutorial.v).
 **Timing.**  With the environment variable `CYP_TIME` set, cyp prints the
 time spent on each condition (`cyp: time 2.1 1234 ms`).
 
-## 9. Writing a text from a Rocq proof: xtext
+## 9. Writing a text from a Rocq proof: prooftext
 
-The other way round, [xtext](../xtext/README.md) turns a Rocq proof into
+The other way round, [prooftext](../prooftext/README.md) turns a Rocq proof into
 text: `ExtractText foo.` prints the proof of the lemma `foo` in English
 (or in nine other languages), and `ExtractText foo to "foo.md".` writes it
 as a cyp text, every formula tagged with its role and every justification
 tagged `{.just}`.  `ExtractText_partial` does the same for a proof stopped
 midway, its open goals tagged `{.goal}`.  cyp can check such a text again
-(the texts of [../xtext/cyp-check/](../xtext/cyp-check)), and the text can
+(the texts of [../prooftext/cyp-check/](../prooftext/cyp-check)), and the text can
 then be edited by hand like any other.  For example, the proof of
 `and_swap` becomes:
 
-<!-- tutorial: ../../xtext/cyp-check/and_swap.md -->
+<!-- tutorial: ../../prooftext/cyp-check/and_swap.md -->
 ```markdown
 # and_swap
 
@@ -379,7 +379,7 @@ lia nia lra`, then the gap tactic.
 | `Cyp Lemma n binders : T := [ steps ]. Proof. ... CypQed.` | the proof as a Rocq command |
 | `#[gaps="off"]` | no gap tactic, on `Cyp File` and `Cyp Lemma` |
 | `CypJustification "w" := tac.` / `:= rules.` | declares a justification word |
-| `../prooftext/pdf.sh [--html] proof.checked.md` | the PDF (or web page) |
+| `../textformat/pdf.sh [--html] proof.checked.md` | the PDF (or web page) |
 
 **Marks**: checked Markdown ✅ ❌ 🔶 ▫️; PDF ✔ ✘ ◆ ▫.
 

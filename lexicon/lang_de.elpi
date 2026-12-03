@@ -64,14 +64,14 @@ capital "de" "Ä" "ä".  capital "de" "Ö" "ö".  capital "de" "Ü" "ü".
 % Plural (CLDR): one for 1, other otherwise.
 plural-category "de" 1 "one" :- !.
 plural-category "de" _ "other".
-% the words of the staged writer (xtext/elpi/staged.elpi); to be reviewed by a native speaker
+% the words of the staged writer (prooftext/elpi/staged.elpi); to be reviewed by a native speaker
 write-word "de" "applying" "durch Anwendung von".
 write-word "de" "to" "auf".
 write-word "de" "by-application" "durch Anwendung".
 write-word "de" "with" "mit".
 write-word "de" "the-element" "das Element".
 write-word "de" "belongs-to" "gehört zu".
-% the legend of a PDF or HTML page of a proof text (prooftext/typst.elpi):
+% the legend of a PDF or HTML page of a proof text (textformat/typst.elpi):
 % the names of the roles and of cyp's statuses
 write-word "de" "legend-var" "Variable".
 write-word "de" "legend-hyp" "Annahme".

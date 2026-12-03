@@ -1,44 +1,44 @@
 # rocq-text: three opam packages (see README.md and meta.yml)
-#   rocq-prooftext  lexicon/ (Lexicon) and prooftext/ (ProofText)
-#   rocq-xtext      xtext/ (XText)            needs rocq-prooftext
-#   rocq-cyp        cyp/vernac/ (CypV), cyp   needs rocq-prooftext
+#   rocq-textformat  lexicon/ (Lexicon) and textformat/ (TextFormat)
+#   rocq-prooftext      prooftext/ (ProofText)            needs rocq-textformat
+#   rocq-cyp        cyp/vernac/ (CypV), cyp   needs rocq-textformat
 #
 #   make                 the three parts (from the sources, one repository)
-#   make prooftext | xtext | cyp
+#   make textformat | prooftext | cyp
 #   make test            the tests of all parts (switch elpi5, see README.md)
-#   make install PART=prooftext|xtext|cyp   (default: all three; BINDIR for cyp)
+#   make install PART=textformat|prooftext|cyp   (default: all three; BINDIR for cyp)
 #   make clean
 ROCQ = rocq c
 LQ = -Q ../lexicon Lexicon
 USERCONTRIB = $(shell rocq -where)/user-contrib
 BINDIR ?= $(dir $(shell which rocq))
 
-all: prooftext xtext cyp
+all: textformat prooftext cyp
 
-prooftext:
-	cd prooftext && $(ROCQ) -Q . ProofText Tactics.v
-	cd prooftext && $(ROCQ) $(LQ) -Q . ProofText Convert.v
-	cd prooftext && $(ROCQ) $(LQ) -Q . ProofText Typst.v
+textformat:
+	cd textformat && $(ROCQ) -Q . TextFormat Tactics.v
+	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat Convert.v
+	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat Typst.v
 
-# xtext/Makefile builds ExtractText.vo, then its examples (which are its tests)
-xtext: prooftext
-	$(MAKE) -C xtext ExtractText.vo
+# prooftext/Makefile builds ExtractText.vo, then its examples (which are its tests)
+prooftext: textformat
+	$(MAKE) -C prooftext ExtractText.vo
 
-cyp: prooftext
+cyp: textformat
 	cd cyp && dune build ./bin/cyp.exe
-	cd cyp/vernac && $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../prooftext ProofText Gaps.v
-	cd cyp/vernac && $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../prooftext ProofText Cyp.v
+	cd cyp/vernac && $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat Gaps.v
+	cd cyp/vernac && $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat Cyp.v
 
 test: all
 	cd lexicon && $(ROCQ) -Q . Lexicon check.v
-	cd prooftext && $(ROCQ) $(LQ) -Q . ProofText check.v
-	cd prooftext && $(ROCQ) $(LQ) -Q . ProofText check_maths.v
-	cd prooftext && $(ROCQ) $(LQ) -Q . ProofText lia_guard_check.v
-	$(MAKE) -C xtext all
+	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat check.v
+	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat check_maths.v
+	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat lia_guard_check.v
+	$(MAKE) -C prooftext all
 	bash cyp/examples_check.sh
 	sh cyp/tutorial/check.sh
-	cd prooftext && bash convert_check.sh
-	sh prooftext/typst/check.sh
+	cd textformat && bash convert_check.sh
+	sh textformat/typst/check.sh
 
 # [install DIR FILES]: the files, with their paths below the part's directory
 define install_files
@@ -46,22 +46,26 @@ define install_files
 endef
 
 PART ?= all
-install: $(if $(filter all,$(PART)),install-prooftext install-xtext install-cyp,install-$(PART))
+install: $(if $(filter all,$(PART)),install-textformat install-prooftext install-cyp,install-$(PART))
+
+install-textformat:
+	cd lexicon && $(call install_files,$(USERCONTRIB)/Lexicon,*.elpi)
+	cd textformat && $(call install_files,$(USERCONTRIB)/TextFormat,*.elpi Tactics.v Tactics.vo Tactics.glob Convert.v Convert.vo Typst.v Typst.vo)
 
 install-prooftext:
-	cd lexicon && $(call install_files,$(USERCONTRIB)/Lexicon,*.elpi)
-	cd prooftext && $(call install_files,$(USERCONTRIB)/ProofText,*.elpi Tactics.v Tactics.vo Tactics.glob Convert.v Convert.vo Typst.v Typst.vo)
-
-install-xtext:
-	cd xtext && $(call install_files,$(USERCONTRIB)/XText,ExtractText.v ExtractText.vo ExtractText.glob elpi/*.elpi)
+	cd prooftext && $(call install_files,$(USERCONTRIB)/ProofText,ExtractText.v ExtractText.vo ExtractText.glob elpi/*.elpi)
 
 install-cyp:
 	cd cyp/vernac && $(call install_files,$(USERCONTRIB)/CypV,Gaps.v Gaps.vo Cyp.v Cyp.vo elpi/*.elpi)
 	mkdir -p $(BINDIR) && cp cyp/_build/default/bin/cyp.exe $(BINDIR)/cyp
 
 clean:
-	$(MAKE) -C xtext clean
+	$(MAKE) -C prooftext clean
 	cd cyp && dune clean
-	find lexicon prooftext cyp/vernac -name '*.vo*' -o -name '*.glob' | xargs rm -f
+	find lexicon textformat cyp/vernac -name '*.vo*' -o -name '*.glob' | xargs rm -f
 
-.PHONY: all prooftext xtext cyp test install install-prooftext install-xtext install-cyp clean
+.PHONY: site all textformat prooftext cyp test install install-textformat install-prooftext install-cyp clean
+
+# the web site in _site/ (site.sh)
+site:
+	sh site.sh

@@ -27,7 +27,7 @@ Contents:
 6. [Justifications in depth](#6-justifications-in-depth)
 7. [When something is wrong](TUTORIAL-2.md#7-when-something-is-wrong) (part 2)
 8. [The Rocq side: Cyp File and Cyp Lemma](TUTORIAL-2.md#8-the-rocq-side-cyp-file-and-cyp-lemma)
-9. [Writing a text from a Rocq proof: xtext](TUTORIAL-2.md#9-writing-a-text-from-a-rocq-proof-xtext)
+9. [Writing a text from a Rocq proof: prooftext](TUTORIAL-2.md#9-writing-a-text-from-a-rocq-proof-prooftext)
 10. [Reference card](TUTORIAL-2.md#10-reference-card)
 11. [Keeping the tutorial true](TUTORIAL-2.md#11-keeping-the-tutorial-true)
 
@@ -291,11 +291,11 @@ yours, in a Proof block.
 
 ### The PDF and the web page
 
-[../prooftext/pdf.sh](../prooftext/pdf.sh) makes a PDF of a checked text
+[../textformat/pdf.sh](../textformat/pdf.sh) makes a PDF of a checked text
 with Typst (`--html` for a web page):
 
 ```sh
-../prooftext/pdf.sh ch01_first.checked.md     # writes ch01_first.checked.pdf
+../textformat/pdf.sh ch01_first.checked.md     # writes ch01_first.checked.pdf
 ```
 
 The tags are not shown; each role has its colour, the formulas are
@@ -889,4 +889,4 @@ A justification (*match*{.just} on *o*{.just}) says how the step holds.
 In the browser: step to section 6 of [tutorial.v](tutorial/tutorial.v).
 
 The tutorial goes on in [part 2](TUTORIAL-2.md): when something is wrong,
-the Rocq commands, xtext, and a reference card.
+the Rocq commands, prooftext, and a reference card.

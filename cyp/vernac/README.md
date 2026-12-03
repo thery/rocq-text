@@ -4,8 +4,8 @@ The library [Cyp.v](Cyp.v) (Rocq-Elpi, opam switch `elpi5`) is cyp
 itself: what a proof means, how its nodes are checked, and how the
 Markdown is read and written back.  It gives two commands.
 
-Build: see [../README.md](../README.md) (it needs prooftext's Tactics.vo
-and Gaps.vo first, and the load paths of lexicon and prooftext).
+Build: see [../README.md](../README.md) (it needs textformat's Tactics.vo
+and Gaps.vo first, and the load paths of lexicon and textformat).
 
 ## Cyp File: a proof in Markdown
 
@@ -16,7 +16,7 @@ Open Scope Z_scope.
 CypFile "square_pos.md".
 ```
 
-reads the proof into its tree of nodes (prooftext's reader), parses
+reads the proof into its tree of nodes (textformat's reader), parses
 each formula between backticks in the context of its node (`coq.parse.argument`, in the scope of the header's `scope:`),
 checks every node, writes `square_pos.checked.md` and `square_pos.cyp.json`
 next to it, and defines the lemma when every node is proved.  The program
@@ -116,7 +116,7 @@ node with an error as a node not proved: the checked Markdown and the
 JSON are written, and the lemma is not defined.
 
 **Open goals.**  A node whose conclusion is an open goal of the text,
-`` `C`{.goal} `` (a proof in progress, as xtext's `ExtractText_partial`
+`` `C`{.goal} `` (a proof in progress, as prooftext's `ExtractText_partial`
 writes it), is not tried: its conclusion is the goal of the Proof block
 named after the node, reported `🔶 open goal 1.1.1 of the text: B`, and
 the nodes after it use it.  [goal_file.md](goal_file.md) with
@@ -195,7 +195,7 @@ means the rules `named "monotonicity" ...` accumulated before in
 `cyp.db`, and only them.  A word is declared once; the binding
 (`justification-word` in `cyp.db`) keeps the file, the line and the
 library of the declaration, which the JSON of a checked text gives for
-the links of its PDF and web page.  The words of prooftext's
+the links of its PDF and web page.  The words of textformat's
 `tactics.elpi` (`lia`, `tauto`, ...) are declared at the end of
 [Cyp.v](Cyp.v) in the same way.  [named_v.v](named_v.v) tests the two
 forms and the errors (a word declared twice, a name that is no tactic,
@@ -236,8 +236,8 @@ that the Proof block cannot prove ([wrong.v](wrong.v)).
 
 ## How it works
 
-The Elpi files of [elpi/](elpi), with prooftext's reader
-([../../prooftext](../../prooftext/README.md): `tree.elpi`, the tree of
+The Elpi files of [elpi/](elpi), with textformat's reader
+([../../textformat](../../textformat/README.md): `tree.elpi`, the tree of
 nodes of a text, `nodes.elpi`, what each node says and the errors of the
 tree, `formulas.elpi`, the parts of a text, `tactics.elpi`, the tactics a
 text may name):
@@ -273,7 +273,7 @@ text may name):
   same in plain Rocq (built only for #[extract]).
 
 The words of the default tactics (`lia`, `lra`, ...) are declared to mean
-Ltac definitions of [../../prooftext/Tactics.v](../../prooftext/Tactics.v) (`word_lra := lra`, `word_lia := guarded_lia`): Rocq-Elpi runs an
+Ltac definitions of [../../textformat/Tactics.v](../../textformat/Tactics.v) (`word_lra := lra`, `word_lia := guarded_lia`): Rocq-Elpi runs an
 Ltac definition by its name, not a builtin tactic nor tactic code given as
 a string.
 

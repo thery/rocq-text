@@ -1,8 +1,8 @@
 % The elements of a node: what cyp takes from its text.
 %
 % cyp uses only what is tagged: the parts of the text of a node, read by
-% prooftext's reader (prooftext/formulas.elpi, text-parts; the tags and
-% the names: prooftext/README.md, "The format").  A formula's role is its
+% textformat's reader (textformat/formulas.elpi, text-parts; the tags and
+% the names: textformat/README.md, "The format").  A formula's role is its
 % class; a formula with no class is plain text, and so are all the words:
 % no word gives a role.  A conclusion {.goal} is an open goal that the
 % author leaves to prove (proof.elpi: it is not tried, it is left to the
@@ -27,17 +27,17 @@ type just string -> element.            % a justification: the name it gives
 
 % [part-elements Parts Es]: the elements of the parts of a text, in order;
 % the untagged parts give none
-pred part-elements i:list prooftext.text-part, o:list element.
+pred part-elements i:list textformat.text-part, o:list element.
 part-elements Ps Es :- std.map Ps part-element Ess, std.flatten Ess Es.
 
 % [part-element P Es]: the elements of the part P: a tagged formula and,
 % after a hypothesis, its name; the name of a justification
-pred part-element i:prooftext.text-part, o:list element.
-part-element (prooftext.formula-part C F N) [elt R F | Name] :-
-  prooftext.role-tag R C, !, hyp-name-element R N Name.
-part-element (prooftext.term-part C T N) [eltt R T | Name] :-
-  prooftext.role-tag R C, !, hyp-name-element R N Name.
-part-element P [just X] :- prooftext.justification-of P X, !.
+pred part-element i:textformat.text-part, o:list element.
+part-element (textformat.formula-part C F N) [elt R F | Name] :-
+  textformat.role-tag R C, !, hyp-name-element R N Name.
+part-element (textformat.term-part C T N) [eltt R T | Name] :-
+  textformat.role-tag R C, !, hyp-name-element R N Name.
+part-element P [just X] :- textformat.justification-of P X, !.
 part-element _ [].
 
 % [hyp-name-element Role Name Es]: the name of a hypothesis (Role = rhyp,
@@ -57,7 +57,7 @@ type given-lemma gref -> given.         % a lemma
 % how a condition is closed: the names of rules and tactics, the names
 % given, and the names of the hypotheses that the facts are; or, for a
 % node justified by one of the fixed methods *match* or *induction*
-% (prooftext's method), the method, the names of the hypotheses or
+% (textformat's method), the method, the names of the hypotheses or
 % variables it eliminates, and how the cases are then closed
 kind method type.
 type method list string -> list given -> list string -> method.

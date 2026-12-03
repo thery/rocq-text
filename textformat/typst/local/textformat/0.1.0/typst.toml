@@ -1,0 +1,5 @@
+[package]
+name = "textformat"
+version = "0.1.0"
+entrypoint = "textformat.typ"
+description = "The look of a proof text (prooftext, cyp): the roles of the formulas, the steps, the statuses of a checked text."

@@ -11,7 +11,7 @@
 # machine.  A change to cyp that moves the declarations in vernac/Cyp.v
 # changes their "line" fields: check the difference, then --update.
 # Needs: the cyp library compiled in vernac (rocq c -Q . CypV -Q
-# ../../lexicon Lexicon -Q ../../prooftext ProofText Cyp.v) and the
+# ../../lexicon Lexicon -Q ../../textformat TextFormat Cyp.v) and the
 # driver built (dune build ./bin/cyp.exe).
 here=$(cd "$(dirname "$0")" && pwd)
 update=no; [ "${1:-}" = --update ] && update=yes

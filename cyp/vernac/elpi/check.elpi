@@ -8,8 +8,8 @@
 % The words of the justifications are declared (CypJustification, Cyp.v):
 % [justification-word Word Meaning Origin] in cyp.db, Meaning an Ltac
 % tactic (meaning-tactic) or the rules named Word (meaning-rules).  The
-% tactics every proof text may name (prooftext/tactics.elpi) are declared
-% at the end of Cyp.v, each the Ltac word_Name of prooftext/Tactics.v.
+% tactics every proof text may name (textformat/tactics.elpi) are declared
+% at the end of Cyp.v, each the Ltac word_Name of textformat/Tactics.v.
 
 % the default tactics of the proof being checked (its header's by:), then
 % cyp's own ones (default-ltac in cyp.db)
@@ -122,7 +122,7 @@ run-name N (goal _ _ Ty _ _ as G) How Sc :- justification-word N meaning-rules _
 % no declared word, the names given are applied, one after the other, as a
 % single justification *X*{.just} is; with no name at all, the rules and
 % the default tactics run.  The fixed methods *match* and *induction*
-% (prooftext's method) first eliminate the objects named (proof.elpi,
+% (textformat's method) first eliminate the objects named (proof.elpi,
 % node-method), then close each case so.
 
 % [classify Names Methods Given Unknown]: the names of the justifications
@@ -141,11 +141,11 @@ pred classify i:list string, o:list string, o:list given, o:list string.
 classify [] [] [] [].
 % the fixed methods match and induction first: induction may also be a
 % name of Rocq, but as a justification it is the method
-classify [X | Xs] [X | Ms] Gs Us :- prooftext.method X, !, classify Xs Ms Gs Us.
+classify [X | Xs] [X | Ms] Gs Us :- textformat.method X, !, classify Xs Ms Gs Us.
 classify [X | Xs] Ms [given-local X | Gs] Us :- local-in-scope _ X _, !, classify Xs Ms Gs Us.
 classify [X | Xs] [X | Ms] Gs Us :- justification-word X _ _, !, classify Xs Ms Gs Us.
 classify [X | Xs] Ms [given-lemma GR | Gs] Us :-
-  prooftext.is-name X, coq.locate-all X L, std.mem L (loc-gref GR), !, classify Xs Ms Gs Us.
+  textformat.is-name X, coq.locate-all X L, std.mem L (loc-gref GR), !, classify Xs Ms Gs Us.
 classify [X | Xs] Ms Gs [X | Us] :- classify Xs Ms Gs Us.
 
 % [justify-step M G How Sc]: the goal G closed by the method M; How, how

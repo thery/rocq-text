@@ -44,7 +44,7 @@ for v in cyp-tutorial/ch*.v cyp-tutorial/tutorial.v; do
   n=$(basename "$v" .v)
   case $n in *_rules) continue ;; esac
   { nice rocq c -Q "$root/cyp/vernac" CypV -Q "$root/lexicon" Lexicon \
-      -Q "$root/prooftext" ProofText "$v" 2>&1; echo "exit $?"; } |
+      -Q "$root/textformat" TextFormat "$v" 2>&1; echo "exit $?"; } |
     clean > "$tmp/out/rocq/$n.out"
 done
 for c in "$work"/*.checked.md; do [ -f "$c" ] && mv "$c" "$tmp/out/rocq/"; done

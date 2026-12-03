@@ -9,7 +9,7 @@ rules: forall_premise.v
 
 A lemma with a premise on all the integers, `forall k : Z, ...`,
 closed by lia in a context of many facts on reals: lia reads none of
-them (lia_guard counts only the hypotheses lia reads, prooftext/Tactics.v).
+them (lia_guard counts only the hypotheses lia reads, textformat/Tactics.v).
 
 Let `x y : R`{.var} and `j : Z`{.var}. If `x = IZR (j * 2 ^ 4 - -5)`{.hyp},
 `Rabs x <= 12`{.hyp} and `0 < y`{.hyp} then `Rabs x <= 11`{.claim}.

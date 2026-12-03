@@ -1,5 +1,5 @@
 (* The coarse gap tactic of cyp, cyp_gap; it uses the bounded first-order
-   search shared with xtext (prooftext/Tactics.v).
+   search shared with prooftext (textformat/Tactics.v).
 
    cyp_gap is a last try on a condition that its justification, the rules
    and the default tactics leave open (elpi/gaps.elpi says when it is
@@ -9,9 +9,9 @@
    (a proof search of bounded depth, case analyses on the variables there
    are), with no time limit: it fails after a bounded number of steps.  The
    ways and their order come from measurement on the conditions that cyp
-   leaves open in xtext's texts (xtext/gaps/README.md). *)
+   leaves open in prooftext's texts (prooftext/gaps/README.md). *)
 
-From ProofText Require Export Tactics.
+From TextFormat Require Export Tactics.
 
 (* a case analysis on every boolean of the context *)
 Ltac bool_cases :=

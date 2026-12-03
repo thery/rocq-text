@@ -1,20 +1,20 @@
 # lexicon: the words of proofs, per language
 
 The words of proof texts in each language, shared by a reader of proofs
-written in natural language (cyp) and a writer of such proofs (xtext):
+written in natural language (cyp) and a writer of such proofs (prooftext):
 the phrases of the writer, the phrases that announce the role of a
 formula, the capital letters, and the plural rule.  Pure data, with the
 few generic predicates over it; no reading or writing logic.
 
 The phrases no longer give roles to formulas when a text is read: in the
 format of proof texts (the tree of the 2003 paper,
-[prooftext](../prooftext/README.md#the-format)) a formula has a role only
+[textformat](../textformat/README.md#the-format)) a formula has a role only
 by its tag, `{.claim}`, `{.hyp}`, ..., and cyp reads no word.  The
 reading table `phrase` is kept for what still uses it: the links of the
 PDF and the web page (a word of the lexicon is never taken for a name,
-`lexicon-words` in prooftext's `links.elpi`), the order of the Korean
-phrases that stand after their formula (xtext's `words.elpi`), and the
-check of xtext's vocabulary (`vocab_check.v`: every phrase of a role in
+`lexicon-words` in textformat's `links.elpi`), the order of the Korean
+phrases that stand after their formula (prooftext's `words.elpi`), and the
+check of prooftext's vocabulary (`vocab_check.v`: every phrase of a role in
 lower case).
 
 Load with `-Q lexicon Lexicon` and, in Rocq-Elpi,
@@ -43,7 +43,7 @@ Elpi Accumulate File lex_en.        (* then the tables, in any order *)
   listed only in a text that has one), `legend-fact`, `legend-just`
   (the justifications) and `legend-ok`, `legend-ko`, `legend-todo`, `legend-none` are the words of
   the legend of a PDF or a web page of a proof text (the names of the
-  roles and of cyp's statuses, [prooftext](../prooftext/README.md#the-legend));
+  roles and of cyp's statuses, [textformat](../textformat/README.md#the-legend));
 - writing systems: `capital Lang Upper Lower` (case folding: `lower S L`
   uses the capitals of all the languages loaded, `capitalised S C` puts
   the first letter of `S` in capitals), `clitic Lang Prefix`

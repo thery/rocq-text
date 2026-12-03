@@ -3,3 +3,10 @@
 *.vos
 *.glob
 .*.aux
+.*.cache
+Makefile.rocq
+Makefile.rocq.conf
+.Makefile.rocq.d
+rocq_mcp_cache_*.v
+.coq-native/
+*.cyp.v

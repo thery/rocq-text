@@ -62,14 +62,14 @@ punctuation "zh" "；".  punctuation "zh" "、".  punctuation "zh" "（".  punct
 
 % Plural (CLDR): no plural forms, the category is always other.
 plural-category "zh" _ "other".
-% the words of the staged writer (xtext/elpi/staged.elpi); to be reviewed by a native speaker
+% the words of the staged writer (prooftext/elpi/staged.elpi); to be reviewed by a native speaker
 write-word "zh" "applying" "将".
 write-word "zh" "to" "应用于".
 write-word "zh" "by-application" "由应用".
 write-word "zh" "with" "以".
 write-word "zh" "the-element" "元素".
 write-word "zh" "belongs-to" "属于".
-% the legend of a PDF or HTML page of a proof text (prooftext/typst.elpi):
+% the legend of a PDF or HTML page of a proof text (textformat/typst.elpi):
 % the names of the roles and of cyp's statuses
 write-word "zh" "legend-var" "变量".
 write-word "zh" "legend-hyp" "假设".
