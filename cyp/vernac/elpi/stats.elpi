@@ -98,18 +98,6 @@ pred script-term i:term, o:string.
 script-term T S :- scripts-on, !, (extract-print T S0), S is "(" ^ S0 ^ ")".
 script-term _ "".
 
-% [script-call Head Ss S]: the script Head, then each of its goals closed
-% by the scripts Ss in turn (one solved by the others: idtac)
-pred script-call i:string, i:list string, o:string.
-script-call Head [] Head :- !.
-script-call Head Ss S :-
-  std.map Ss (s\ t\ if (var s) (t = "idtac") (t is "(" ^ s ^ ")")) Ts,
-  std.string.concat " | " Ts J, S is Head ^ "; [ " ^ J ^ " ]".
-
-% [script-then Head S Sc]: Head, then S on the one goal it leaves
-pred script-then i:string, i:string, o:string.
-script-then Head S Sc :- Sc is Head ^ "; " ^ S.
-
 % [extract-write I T P How Sc]: the condition I, of type T, in the current
 % context, written as the file <text>_<c I>.v next to the text: the
 % Require lines of its header, its rule files .v, the lemma with the

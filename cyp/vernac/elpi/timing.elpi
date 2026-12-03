@@ -35,14 +35,6 @@ pred condition-start o:float.
 % "match h(...)", "hnf, ..." (the goal unfolded at last), "intros, ...",
 % "gap tactic"
 
-% [how-call Head Hows How]: Head followed by how its subgoals were closed,
-% "Head(how1; how2)"; a subgoal closed by another one's solution is "_"
-pred how-call i:string, i:list string, o:string.
-how-call Head [] Head :- !.
-how-call Head Hs How :-
-  std.map Hs (h\ s\ if (var h) (s = "_") (s = h)) Ss,
-  std.string.concat "; " Ss S, How is Head ^ "(" ^ S ^ ")".
-
 % [head-name T S]: the name of the head constant of the term T
 pred head-name i:term, o:string.
 head-name (global GR) S :- !, coq.gref->id GR S.
