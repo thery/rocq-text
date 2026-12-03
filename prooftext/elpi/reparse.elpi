@@ -140,21 +140,34 @@ ppf T S :- droppable T D N, ints 0 N All,
 pred pp-keep i:term, i:list int, o:string.
 pp-keep T Keep S :- nodes 0 T _ Ns,
   std.map Keep (k\ p\ sigma A\ node-at k Ns A, p = pr k A) KA,
-  pp-ph KA [] T S, !.
+  pp T S0, placeholder-prefix S0 "ph" P,
+  pp-ph P KA [] T S, !.
 pp-keep T _ S :- (@ppall! => pp T S).
 
-% [pp-ph KAs Acc T S]: T printed with each kept application of KAs written
-% in full: a fresh placeholder for each, T printed with them, then each
+% [placeholder-prefix S P0 P]: P0 followed by as few "_" as needed so that
+% it does not occur in S (the printing of the formula): the placeholders
+% P ^ K ^ "q" then clash with no name of the formula
+pred placeholder-prefix i:string, i:string, o:string.
+placeholder-prefix S P P :- not (rex.match {calc (".*" ^ P)} S), !.
+placeholder-prefix S P0 P :- placeholder-prefix S {calc (P0 ^ "_")} P.
+
+% [placeholder P K Nm]: the name of the placeholder of the kept
+% application K, with the prefix P
+pred placeholder i:string, i:int, o:string.
+placeholder P K Nm :- Nm is P ^ {std.any->string K} ^ "q".
+
+% [pp-ph P KAs Acc T S]: T printed with each kept application of KAs written
+% in full: a fresh placeholder for each (prefix P), T printed with them, then each
 % placeholder replaced by its application, @f a1 .. an
-pred pp-ph i:list (pair int term), i:list kept, i:term, o:string.
-pp-ph [pr K A|KAs] Acc T S :-
-  Nm is "xtxtph" ^ {std.any->string K} ^ "q",
+pred pp-ph i:string, i:list (pair int term), i:list kept, i:term, o:string.
+pp-ph P [pr K A|KAs] Acc T S :-
+  placeholder P K Nm,
   coq.id->name Nm N,
-  pi c\ (decl c N (sort prop)) => pp-ph KAs [kp K c A|Acc] T S.
-pp-ph [] Acc T S :-
+  pi c\ (decl c N (sort prop)) => pp-ph P KAs [kp K c A|Acc] T S.
+pp-ph P [] Acc T S :-
   subst-kept Acc 0 ff T _ T1, pp T1 S0,
   std.fold Acc S0 (k\ s0\ s1\ sigma K A Nm E\ k = kp K _ A,
-     Nm is "xtxtph" ^ {std.any->string K} ^ "q", explicit-app A E,
+     placeholder P K Nm, explicit-app A E,
      replace-all Nm E s0 s1) S.
 
 % an application written in full
