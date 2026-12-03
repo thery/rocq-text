@@ -1,0 +1,3 @@
+(executable
+ (name lint)
+ (libraries elpi.parser elpi.util str unix))
