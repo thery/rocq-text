@@ -71,8 +71,9 @@ make          # builds ExtractText.vo, then the example files, which write examp
 
 `ExtractText.v` defines the commands `ExtractText` and `ExtractText_partial`, the
 database `prooftext.db` (the parameters: tactics, thresholds, switches, the
-header's libraries) and loads the lexicon, textformat and the writer.  The
-writer is in `elpi/`, one file per subject, loaded in this order:
+header's libraries) and loads the lexicon, textformat and the writer, all
+listed in `elpi/files.elpi` (each by its logical path), which both commands
+accumulate.  The writer is in `elpi/`, one file per subject, loaded in this order:
 
 | file | what it does |
 |---|---|

@@ -1,0 +1,45 @@
+% files.elpi: the files of the commands ExtractText and ExtractText_partial
+% (ExtractText.v), in the order they are loaded; both accumulate this file.
+% Lexicon/ and TextFormat/ are logical paths.
+accumulate "Lexicon/lexicon".
+accumulate "Lexicon/lang_en".
+accumulate "Lexicon/lang_fr".
+accumulate "Lexicon/lang_it".
+accumulate "Lexicon/lang_de".
+accumulate "Lexicon/lang_nl".
+accumulate "Lexicon/lang_ru".
+accumulate "Lexicon/lang_zh".
+accumulate "Lexicon/lang_ar".
+accumulate "Lexicon/lang_ko".
+accumulate "Lexicon/lang_la".
+accumulate "TextFormat/header".
+accumulate "TextFormat/document".
+accumulate "TextFormat/formulas".
+accumulate "TextFormat/tree".
+accumulate "TextFormat/nodes".
+accumulate "TextFormat/names".
+accumulate "TextFormat/tactics".
+accumulate "TextFormat/checked".
+accumulate "TextFormat/maths-table".
+accumulate "TextFormat/maths".
+accumulate "TextFormat/maths-typst".
+accumulate "TextFormat/links".
+accumulate "TextFormat/typst".
+accumulate "text-tree".
+accumulate "printing".
+accumulate "switches".
+accumulate "words".
+accumulate "reparse".
+accumulate "kinds".
+accumulate "inductive".
+accumulate "declarations".
+accumulate "transducer".
+accumulate "expected-types".
+accumulate "abstractions".
+accumulate "applications".
+accumulate "inductive-text".
+accumulate "conclusions".
+accumulate "document".
+accumulate "type-expressions".
+accumulate "staged".
+accumulate "subproofs".

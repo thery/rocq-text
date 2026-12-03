@@ -1,0 +1,24 @@
+% files.elpi: the files of cyp's commands (CypFile, Cyp, CypQed,
+% CypTermStats, Cyp.v), in the order they are loaded; each command
+% accumulates this file.  Lexicon/ and TextFormat/ are logical paths.
+accumulate "Lexicon/lexicon".
+accumulate "TextFormat/header".
+accumulate "TextFormat/document".
+accumulate "TextFormat/formulas".
+accumulate "TextFormat/tree".
+accumulate "TextFormat/nodes".
+accumulate "TextFormat/names".
+accumulate "TextFormat/checked".
+accumulate "TextFormat/tactics".
+accumulate "text".
+accumulate "messages".
+accumulate "messages_en".
+accumulate "messages_fr".
+accumulate "messages_it".
+accumulate "gaps".
+accumulate "timing".
+accumulate "stats".
+accumulate "check".
+accumulate "proof".
+accumulate "markdown".
+accumulate "command".

@@ -147,22 +147,11 @@ From Lexicon Extra Dependency "lexicon.elpi" as lexicon.
 From TextFormat Extra Dependency "header.elpi" as pt_header.
 From TextFormat Extra Dependency "document.elpi" as pt_document.
 From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
-From TextFormat Extra Dependency "tree.elpi" as pt_tree.
-From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
-From TextFormat Extra Dependency "names.elpi" as pt_names.
-From TextFormat Extra Dependency "checked.elpi" as pt_checked.
 From TextFormat Extra Dependency "tactics.elpi" as pt_tactics.
-From CypV Extra Dependency "elpi/text.elpi" as cyp_text.
-From CypV Extra Dependency "elpi/check.elpi" as cyp_check.
-From CypV Extra Dependency "elpi/gaps.elpi" as cyp_gaps.
-From CypV Extra Dependency "elpi/proof.elpi" as cyp_proof.
-From CypV Extra Dependency "elpi/markdown.elpi" as cyp_markdown.
-From CypV Extra Dependency "elpi/command.elpi" as cyp_command.
-From CypV Extra Dependency "elpi/messages.elpi" as cyp_messages.
-From CypV Extra Dependency "elpi/timing.elpi" as cyp_timing. From CypV Extra Dependency "elpi/stats.elpi" as cyp_stats.
-From CypV Extra Dependency "elpi/messages_en.elpi" as cyp_messages_en.
-From CypV Extra Dependency "elpi/messages_fr.elpi" as cyp_messages_fr.
-From CypV Extra Dependency "elpi/messages_it.elpi" as cyp_messages_it.
+(* the files of the commands CypFile, Cyp, CypQed, CypTermStats, in their
+   order: lexicon, textformat (tree, nodes, names, checked, tactics, ...) and
+   cyp (elpi/*.elpi), each accumulated by its logical path *)
+From CypV Extra Dependency "elpi/files.elpi" as cyp_files.
 
 (* ------------------------------------------------------------------ *)
 (* Declaring a justification word: what *word*{.just} means is written in
@@ -282,11 +271,7 @@ Elpi Export CypJustification.
 
 Elpi Command CypFile.
 Elpi Accumulate Db cyp.db.
-Elpi Accumulate File lexicon.
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_checked pt_tactics.
-Elpi Accumulate File cyp_text cyp_messages cyp_messages_en
-  cyp_messages_fr cyp_messages_it cyp_gaps cyp_timing cyp_stats cyp_check cyp_proof cyp_markdown
-  cyp_command.
+Elpi Accumulate File cyp_files.
 Elpi Accumulate lp:{{
   main [str F] :- target-node _, !, main-target F. % #[only], #[extract] (elpi/stats.elpi); #[bare]: the conditions printed, nothing tried or defined
   main [str F] :- attributes A, std.mem A (attribute "bare" _), !,
@@ -316,11 +301,7 @@ Elpi Export CypFile.
 
 #[arguments(raw)] Elpi Command Cyp.
 Elpi Accumulate Db cyp.db.
-Elpi Accumulate File lexicon.
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_checked pt_tactics.
-Elpi Accumulate File cyp_text cyp_messages cyp_messages_en
-  cyp_messages_fr cyp_messages_it cyp_gaps cyp_timing cyp_stats cyp_check cyp_proof cyp_markdown
-  cyp_command.
+Elpi Accumulate File cyp_files.
 Elpi Accumulate lp:{{
   % A step written in Rocq is a node of the tree, as a list item of a
   % Markdown text: its words are strings, read as the text of a node
@@ -425,11 +406,7 @@ Elpi Accumulate lp:{{
 
 (* the end of the Proof block of Cyp File or Cyp Lemma *)
 Elpi Command CypQed.
-Elpi Accumulate File lexicon.
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_checked pt_tactics.
-Elpi Accumulate File cyp_text cyp_messages cyp_messages_en
-  cyp_messages_fr cyp_messages_it cyp_gaps cyp_timing cyp_stats cyp_check cyp_proof cyp_markdown
-  cyp_command.
+Elpi Accumulate File cyp_files.
 Elpi Accumulate lp:{{
   main-interp-qed _ _ Proof _ (qed-data Name Lang Ty) :-
     (current-lang Lang :- !) => (
@@ -475,11 +452,7 @@ Elpi cyp_words_declared.
    under its n first binders (nodes, match, fun, let, fix, constants, holes), as #[stats] counts the
    proof of a condition: the end of a file written by #[extract] *)
 Elpi Command CypTermStats.
-Elpi Accumulate File lexicon.
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_checked pt_tactics.
-Elpi Accumulate File cyp_text cyp_messages cyp_messages_en
-  cyp_messages_fr cyp_messages_it cyp_gaps cyp_timing cyp_stats cyp_check cyp_proof cyp_markdown
-  cyp_command.
+Elpi Accumulate File cyp_files.
 Elpi Accumulate lp:{{
   main [str N] :- !, main [str N, int 0].
   main [str N, int K] :- coq.locate N (const C), coq.env.const-body C (some B), !,

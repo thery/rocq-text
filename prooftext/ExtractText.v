@@ -17,54 +17,15 @@ From elpi Require Import elpi.
 From TextFormat Require Export Tactics.
 (* the lexicon (../lexicon): the roles and the phrases of each language,
    shared with the reader cyp *)
-From Lexicon Extra Dependency "lexicon.elpi" as lex_core.
-From Lexicon Extra Dependency "lang_en.elpi" as lex_en.
-From Lexicon Extra Dependency "lang_fr.elpi" as lex_fr.
-From Lexicon Extra Dependency "lang_it.elpi" as lex_it.
-From Lexicon Extra Dependency "lang_de.elpi" as lex_de.
-From Lexicon Extra Dependency "lang_nl.elpi" as lex_nl.
-From Lexicon Extra Dependency "lang_ru.elpi" as lex_ru.
-From Lexicon Extra Dependency "lang_zh.elpi" as lex_zh.
-From Lexicon Extra Dependency "lang_ar.elpi" as lex_ar.
-From Lexicon Extra Dependency "lang_ko.elpi" as lex_ko.
-From Lexicon Extra Dependency "lang_la.elpi" as lex_la.
 (* the format of proof texts (../textformat), shared with cyp: the document,
    its header, formulas and justifications, fresh names, tactic names, and
    the Typst writer (its formulas in mathematics: maths.elpi and its table)
    with the marks of a checked text that it reads *)
-From TextFormat Extra Dependency "header.elpi" as pt_header.
-From TextFormat Extra Dependency "document.elpi" as pt_document.
-From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
-From TextFormat Extra Dependency "tree.elpi" as pt_tree.
-From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
-From TextFormat Extra Dependency "names.elpi" as pt_names.
-From TextFormat Extra Dependency "tactics.elpi" as pt_tactics.
-From TextFormat Extra Dependency "checked.elpi" as pt_checked.
-From TextFormat Extra Dependency "maths-table.elpi" as pt_maths_table.
-From TextFormat Extra Dependency "maths.elpi" as pt_maths.
-From TextFormat Extra Dependency "maths-typst.elpi" as pt_maths_typst.
-From TextFormat Extra Dependency "links.elpi" as pt_links.
-From TextFormat Extra Dependency "typst.elpi" as pt_typst.
 (* prooftext's writer, in elpi/, one file per subject, in the order they are
    loaded (README.md, "Files") *)
-From ProofText Extra Dependency "elpi/text-tree.elpi" as xt_text_tree.
-From ProofText Extra Dependency "elpi/printing.elpi" as xt_printing.
-From ProofText Extra Dependency "elpi/switches.elpi" as xt_switches.
-From ProofText Extra Dependency "elpi/words.elpi" as xt_words.
-From ProofText Extra Dependency "elpi/reparse.elpi" as xt_reparse.
-From ProofText Extra Dependency "elpi/kinds.elpi" as xt_kinds.
-From ProofText Extra Dependency "elpi/inductive.elpi" as xt_inductive.
-From ProofText Extra Dependency "elpi/declarations.elpi" as xt_declarations.
-From ProofText Extra Dependency "elpi/transducer.elpi" as xt_transducer.
-From ProofText Extra Dependency "elpi/expected-types.elpi" as xt_expected_types.
-From ProofText Extra Dependency "elpi/abstractions.elpi" as xt_abstractions.
-From ProofText Extra Dependency "elpi/applications.elpi" as xt_applications.
-From ProofText Extra Dependency "elpi/inductive-text.elpi" as xt_inductive_text.
-From ProofText Extra Dependency "elpi/conclusions.elpi" as xt_conclusions.
-From ProofText Extra Dependency "elpi/document.elpi" as xt_document.
-From ProofText Extra Dependency "elpi/type-expressions.elpi" as xt_type_expressions.
-From ProofText Extra Dependency "elpi/staged.elpi" as xt_staged.
-From ProofText Extra Dependency "elpi/subproofs.elpi" as xt_subproofs.
+(* elpi/files.elpi accumulates them all, after the lexicon and textformat,
+   each by its logical path *)
+From ProofText Extra Dependency "elpi/files.elpi" as xt_files.
 
 (* The tactics tried on long subproofs (see prooftext-tactic below) and those
    that check a guarded contraction (prooftext-guard-tactic).  Each is an Ltac
@@ -143,14 +104,7 @@ Elpi Db prooftext.db lp:{{
 
 Elpi Command ExtractText.
 Elpi Accumulate Db prooftext.db.
-Elpi Accumulate File lex_core lex_en lex_fr lex_it lex_de
-  lex_nl lex_ru lex_zh lex_ar lex_ko lex_la.
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_tactics
-  pt_checked pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
-Elpi Accumulate File xt_text_tree xt_printing xt_switches xt_words xt_reparse
-  xt_kinds xt_inductive xt_declarations xt_transducer xt_expected_types
-  xt_abstractions xt_applications xt_inductive_text xt_conclusions xt_document
-  xt_type_expressions xt_staged xt_subproofs.
+Elpi Accumulate File xt_files.
 Elpi Accumulate lp:{{
   main [str N] :- !, with-switches (extract-text N D), say-document D.
   main [str N, str "in", str L] :- !, in-language L (extract-text N D), say-document D.
@@ -175,14 +129,7 @@ Elpi Export ExtractText.
    closes the proof. *)
 Elpi Command ExtractText_partial.
 Elpi Accumulate Db prooftext.db.
-Elpi Accumulate File lex_core lex_en lex_fr lex_it lex_de
-  lex_nl lex_ru lex_zh lex_ar lex_ko lex_la.
-Elpi Accumulate File pt_header pt_document pt_formulas pt_tree pt_nodes pt_names pt_tactics
-  pt_checked pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
-Elpi Accumulate File xt_text_tree xt_printing xt_switches xt_words xt_reparse
-  xt_kinds xt_inductive xt_declarations xt_transducer xt_expected_types
-  xt_abstractions xt_applications xt_inductive_text xt_conclusions xt_document
-  xt_type_expressions xt_staged xt_subproofs.
+Elpi Accumulate File xt_files.
 Elpi Accumulate lp:{{
   main-interp-qed [str "to", str F] _ P _ Name :- !,
     (if (var Name) (N = "proof") (N = Name)),
