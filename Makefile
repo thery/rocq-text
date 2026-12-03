@@ -35,6 +35,9 @@ test: all
 	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat check_maths.v
 	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat lia_guard_check.v
 	$(MAKE) -C prooftext all
+	# the demos of cyp/vernac (Cyp Lemma, Cyp File, Proof blocks): each compiles
+	cd cyp/vernac && for v in vc_demo vc_file bare_demo square_pos named_v wrong errors_v errors_file goal_file match_v; do \
+	  $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat $$v.v > /dev/null || exit 1; done
 	bash cyp/examples_check.sh
 	sh cyp/tutorial/check.sh
 	cd textformat && bash convert_check.sh

@@ -71,7 +71,7 @@ or without installing:
 ```shell
 make          # textformat, prooftext (ExtractText) and cyp (library and program)
 make test     # lexicon, textformat (check.v, check_maths.v, lia_guard_check.v),
-              # prooftext's examples, cyp (examples_check.sh, tutorial/check.sh),
+              # prooftext's examples, cyp (the demos of vernac/, examples_check.sh, tutorial/check.sh),
               # the converter (textformat/convert_check.sh), Typst (textformat/typst/check.sh)
 ```
 
