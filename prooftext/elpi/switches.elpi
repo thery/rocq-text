@@ -38,6 +38,7 @@ switch-values "lang" Ls :-
 % or the default
 pred read-switch i:string, o:string.
 read-switch Name V :- prooftext-switch Name Var Default, !,
+  % lint: known K8 R5
   (if (getenv Var (some S)) (known-value Name Var S, V = S)
                             (known-value Name "its default" Default, V = Default)).
 read-switch Name _ :- coq.error "prooftext: there is no switch" Name.
@@ -78,6 +79,7 @@ with-switch Name Origin V G :- known-value Name Origin V,
 % comma-separated list of explicit, args, motive, tactics, thatis (doc/generic-mechanisms.md,
 % "Inferable arguments, tactics, unfolding").  An unknown name is an error.
 pred off i:string.
+% lint: known K8 R5
 off M :- getenv "PROOFTEXT_OFF" (some S), rex.split "," S L,
   std.forall L known-mechanism, std.mem! L M.
 

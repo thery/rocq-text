@@ -47,6 +47,7 @@ is-justification S :- rex.match "^[*]by .*[*]$" S.
 % [is-name S]: S has the form of a name, possibly qualified: h4,
 % Nat.add_comm, Corelib.Init.Logic.conj, x'
 pred is-name i:string.
+% lint: known K9 R7
 is-name S :- rex.match "^[A-Za-z_][A-Za-z0-9_']*\\([.][A-Za-z_][A-Za-z0-9_']*\\)*$" S.
 
 % [is-word S]: S has the form of a justification word: a name (is-name),
@@ -115,8 +116,11 @@ after-formula S Class Name Rest :- formula-class S Class S1, formula-name S1 Nam
 % there is none) and the text after it
 pred formula-class i:string, o:string, o:string.
 formula-class S Class Rest :-
+  % lint: allow R2 -- the reader of the text format: the class {.tag} after a formula
   rex.match "^{[.][A-Za-z]+}" S, !,
+  % lint: allow R2 -- the reader of the text format: the class {.tag} after a formula
   rex.replace "^{[.]\\([A-Za-z]+\\)}.*" "\\1" S Class,
+  % lint: allow R2 -- the reader of the text format: the class {.tag} after a formula
   rex.replace "^{[.][A-Za-z]+}" "" S Rest.
 formula-class S "" S.
 
@@ -125,8 +129,11 @@ formula-class S "" S.
 % after it
 pred formula-name i:string, o:option string, o:string.
 formula-name S (some N) Rest :-
+  % lint: known K9 R7
   rex.match "^ *([A-Za-z_][A-Za-z0-9_']*)" S, !,
+  % lint: known K9 R7
   rex.replace "^ *(\\([A-Za-z_][A-Za-z0-9_']*\\)).*" "\\1" S N,
+  % lint: known K9 R7
   rex.replace "^ *([A-Za-z_][A-Za-z0-9_']*)" "" S Rest.
 formula-name S none S.
 
@@ -136,10 +143,15 @@ formula-name S none S.
 pred plain-parts i:string, o:list text-part.
 plain-parts "" [] :- !.
 plain-parts Text Parts :-
+  % lint: allow R2 -- the reader of the text format: a tagged name *X*{.tag}
   rex.match "^.*[*][^*]+[*]{[.][A-Za-z]+}" Text, !,
+  % lint: allow R2 -- the reader of the text format: a tagged name *X*{.tag}
   rex.replace "^\\(.*\\)[*][^*]+[*]{[.][A-Za-z]+}.*" "\\1" Text Before,
+  % lint: allow R2 -- the reader of the text format: a tagged name *X*{.tag}
   rex.replace "^.*[*]\\([^*]+\\)[*]{[.][A-Za-z]+}.*" "\\1" Text X0,
+  % lint: allow R2 -- the reader of the text format: a tagged name *X*{.tag}
   rex.replace "^.*[*][^*]+[*]{[.]\\([A-Za-z]+\\)}.*" "\\1" Text Class,
+  % lint: allow R2 -- the reader of the text format: a tagged name *X*{.tag}
   rex.replace "^.*[*][^*]+[*]{[.][A-Za-z]+}" "" Text After,
   (if (justification-class Class) (normal-word X0 X) (X = X0)),
   plain-parts Before BeforeParts,

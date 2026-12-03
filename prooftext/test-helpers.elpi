@@ -14,6 +14,7 @@ expect What Name Expected S :-
 pred expect-text i:string, i:list string.
 expect-text Name Lines :-
   extract-text Name D, textformat.write-document D T,
+  % lint: allow R1 -- a test helper: it compares the text written with the expected lines
   rex.split "\n" T All, after-title All After,
   std.filter After (l\ not (l = "")) Text,
   std.string.concat "\n" Text S, std.string.concat "\n" Lines Expected,
@@ -21,5 +22,6 @@ expect-text Name Lines :-
 
 % [after-title Lines After]: the lines after the title, # name
 pred after-title i:list string, o:list string.
+% lint: allow R1 -- a test helper: the lines of the written text after its title
 after-title [L | Ls] Ls :- rex.match "^# " L, !.
 after-title [_ | Ls] After :- after-title Ls After.

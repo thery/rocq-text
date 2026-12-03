@@ -31,6 +31,7 @@ ind-name I S :- coq.gref->id (indt I) S.
 pred standard-scheme i:gref, i:inductive.
 standard-scheme GR I :-
   coq.gref->id GR Id, coq.gref->id (indt I) T,
+  % lint: known K4 R3
   std.exists ["_ind", "_rec", "_rect", "_sind"] (s\ Id is T ^ s),
   coq.gref->path GR P, coq.gref->path (indt I) P, !.
 

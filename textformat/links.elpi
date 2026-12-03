@@ -64,6 +64,7 @@ pred name-url o:string, o:string.
 % Rocq locates identifiers only).
 pred documentation-url i:string, o:string.
 documentation-url Name Url :-
+  % lint: known K9 R7
   rex.match "^[A-Za-z_][A-Za-z0-9_']*\\([.][A-Za-z_][A-Za-z0-9_']*\\)*$" Name,
   std.mem {coq.locate-all Name} (loc-gref GR), !,
   coq.gref->path GR Path,
@@ -100,6 +101,7 @@ text-pieces Text [other S | Ps] :-
 text-pieces Text Pieces :-
   leading "[^" Text Run,
   rex.replace "[.]*$" "" Run W,
+  % lint: known K9 R7
   rex.match "^[A-Za-z_][A-Za-z0-9_']*\\([.][A-Za-z_][A-Za-z0-9_']*\\)*$" W, !,
   after W Run Dots,
   (if (Dots = "") (Pieces = [word W | Ps]) (Pieces = [word W, other Dots | Ps])),

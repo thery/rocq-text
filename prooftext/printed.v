@@ -51,7 +51,9 @@ Elpi Query ExtractText lp:{{
     with-switches (with-switch "lang" "the test" l (extract-text "Trans_Inv" D)),
     textformat.write-document-as textformat.untagged D Plain,
     textformat.write-document-as textformat.tagged D Tagged,
+    % lint: allow R1 -- a test: it reads the text written, for markup
     rex.split "\n" Plain PLines, rex.split "\n" Tagged TLines,
+    % lint: allow R1,R2 -- a test: it checks that the plain text has no markup
     (if (std.exists PLines (x\ rex.match "^\\(.*[`*]\\|.*{[.]\\|---\\|# \\)" x))
         (coq.error "plain text in" l "has markup:" Plain) true),
     std.length PLines NP, std.length TLines NT,

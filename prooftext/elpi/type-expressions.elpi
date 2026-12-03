@@ -22,6 +22,7 @@ pred same-ty i:term, i:term.
 same-ty A B :- norm-ty A A1, norm-ty B B1, A1 = B1, !.
 % (terms that differ only in what the printer does not show, e.g. universe
 % instances, print the same: the reader sees one formula)
+% lint: allow R6 -- equality as the reader sees it: two type expressions printed the same are one formula of the text (thesis Fig. 3.11 compares the written types)
 same-ty A B :- beta-ty A A1, beta-ty B B1, ppf A1 S, ppf B1 S.
 
 % [norm-ty A B]: the type A beta-normalised, its nested applications

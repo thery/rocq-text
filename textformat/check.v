@@ -21,6 +21,7 @@ Elpi Accumulate lp:{{
   main [] :-
     textformat.formula rhyp "A /\\ B" F, expect "formula" F "`A /\\ B`{.hyp}",
     textformat.role-tag R "claim", !, expect "tag claim" {std.any->string R} "rclaim",
+    % lint: allow R3 -- test data: a name in a justification
     textformat.justification-name "Nat.add_comm" JN, expect "justification name" JN "*Nat.add_comm*{.just}",
     (textformat.is-justification "*by lia*", ! ; coq.error "is-justification" "*by lia*"),
     textformat.step-number "" 2 SN1, expect "step number 2" SN1 "2",
@@ -159,6 +160,7 @@ Elpi Accumulate lp:{{
     expect-term "structured, closing paragraph" S1
       ["0: P /\\ P", "1: P /\\ Q x", "1.1: P", "1.2: Q x", "2: P /\\ P"],
     textformat.node-children "0" T1 [pr _ N1 | _], textformat.node-parts N1 Ps1,
+    % lint: allow R3 -- test data: a name in a justification
     textformat.justification-names Ps1 J1, expect-term "justifications" J1 ["q", "Nat.add_comm"],
     textformat.hypothesis-names Ps1 H1, expect-term "hypotheses" H1 ["h1"],
     textformat.variable-names Ps1 V1, expect-term "variables" V1 ["x"],
@@ -248,10 +250,12 @@ Elpi Accumulate lp:{{
   % of rex: its dots match any character)
   pred expect-in i:string, i:string, i:string.
   expect-in What Text Part :-
+    % lint: allow R1 -- a test: the written text contains the expected part
     if (rex.split Part Text [_, _ | _]) (coq.say What ": ok")
       (coq.error What ": no" Part "in" Text).
   pred expect-not-in i:string, i:string, i:string.
   expect-not-in What Text Part :-
+    % lint: allow R1 -- a test: the written text does not contain the part
     if (rex.split Part Text [_, _ | _]) (coq.error What ":" Part "in" Text)
       (coq.say What ": ok").
   main [] :-
@@ -294,16 +298,23 @@ Elpi Accumulate File lex_core lex_en pt_header pt_document pt_formulas pt_tree p
 Elpi Accumulate lp:{{
   pred expect-in i:string, i:string, i:string.
   expect-in What Text Part :-
+    % lint: allow R1 -- a test: the written text contains the expected part
     if (rex.split Part Text [_, _ | _]) (coq.say What ": ok")
       (coq.error What ": no" Part "in" Text).
   main [] :-
     rex.split "\n" {std.string.concat "\n" [
       "# free", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "✅ Let `A : Prop`{.var}. Assume `A`{.hyp} (a). We prove `A`{.claim}.", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "[🔶 **[1]** We have `A`{.claim} (P)]{.p} and [❌ by *P*{.just} `A`{.claim}]{.p}.", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "<details><summary>left: A</summary></details>", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "<details><summary>not proved: A</summary></details>", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "- ✅ Assume `A`{.hyp} (b).", "  - ✅ We have `A`{.claim}.", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "  Hence `A`{.claim}."]} Lines,
     textformat.lines-tree Lines T,
     textformat.write-typst-tree textformat.code T Text,
@@ -328,6 +339,7 @@ Elpi Accumulate File lex_core lex_en pt_header pt_document pt_formulas pt_tree p
 Elpi Accumulate lp:{{
   pred expect-in i:string, i:string, i:string.
   expect-in What Text Part :-
+    % lint: allow R1 -- a test: the written text contains the expected part
     if (rex.split Part Text [_, _ | _]) (coq.say What ": ok")
       (coq.error What ": no" Part "in" Text).
   main [] :-
@@ -335,8 +347,11 @@ Elpi Accumulate lp:{{
     (R = rgoal, coq.say "tag goal: ok" ; coq.error "tag goal gives" R),
     rex.split "\n" {std.string.concat "\n" [
       "# partial", "",
+      % lint: allow R2 -- test input: a text read by the reader
       "Let `A : Prop`{.var}. Assume `A`{.hyp} (a). We prove `A /\\ A`{.claim}.", "",
+      % lint: allow R2 -- test input: a text read by the reader
       "- Prove `A`{.goal} (g).",
+      % lint: allow R2 -- test input: a text read by the reader
       "- By *g*{.just} we have `A /\\ A`{.claim}."]} Lines,
     textformat.lines-tree Lines T,
     T = textformat.proof-text _ _ Top,
@@ -364,6 +379,7 @@ Elpi Command textformat_check_stdlib_links.
 Elpi Accumulate File lex_core pt_links.
 Elpi Accumulate lp:{{
   main [] :-
+    % lint: allow R3 -- test data: the name whose documentation link is tested
     textformat.documentation-url "Nat.lt_eq_cases" Url,
     if (Url = "https://rocq-prover.org/stdlib/Stdlib.Arith.PeanoNat.html#Nat.lt_eq_cases")
       (coq.say "documentation of Nat.lt_eq_cases: ok")

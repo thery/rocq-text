@@ -124,6 +124,7 @@ pred first-line i:textformat.node, o:string.
 first-line (textformat.node _ _ _ _ Cs) L :-
   std.mem Cs (textformat.run S _), rex.split "\n" S Ls,
   std.mem Ls L1, textformat.trim L1 L0, not (L0 = ""), !,
+  % lint: allow R8 -- 80: the width of a line shown in a message
   if (size L0 > 80) (L is substring L0 0 80 ^ "...") (L = L0).
 
 % [say-heaviest Ss All]: with stats-on, the ten conditions of Ss with the
