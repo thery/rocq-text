@@ -71,9 +71,12 @@ or without installing:
 
 ```shell
 make          # textformat, prooftext (ExtractText) and cyp (library and program)
-make test     # lexicon, textformat (check.v, check_maths.v, lia_guard_check.v),
-              # prooftext's examples and tutorial/check.sh, cyp (the demos of vernac/, examples_check.sh, tutorial/check.sh),
-              # the converter (textformat/convert_check.sh), Typst (textformat/typst/check.sh)
+make test-fast  # lexicon, textformat (check.v, check_maths.v, lia_guard_check.v),
+               # prooftext (examples_check.sh: its examples written in a copy and
+               # compared with the committed ones; tutorial/check.sh), cyp (the
+               # demos of vernac/, examples_check.sh, tutorial/check.sh); run by the CI
+make test       # test-fast, then the converter (textformat/convert_check.sh)
+               # and Typst (textformat/typst/check.sh)
 ```
 
 The test scripts run in the current opam switch; set `OPAM_SWITCH`
@@ -96,7 +99,8 @@ out, saying so, when they are absent.
 repository's own examples: a home page and the gallery of proof texts
 (`textformat/gallery.sh`: prooftext's texts in ten languages, the same
 checked by cyp, cyp's examples checked), each text as a web page and a
-PDF.  It takes about 18 minutes and needs typst and the switch above, so
+PDF.  It stops when cyp cannot run on one of its examples (exit code 2, or
+no checked text written).  It takes about 18 minutes and needs typst and the switch above, so
 it is not built by CI: the site is published from the branch `gh-pages`,
 made from `_site/` by hand:
 

@@ -5,6 +5,7 @@
 #
 #   make                 the three parts (from the sources, one repository)
 #   make textformat | prooftext | cyp
+#   make test-fast       the tests that need no Typst nor coq_tmp (run by the CI)
 #   make test            the tests of all parts (current opam switch or OPAM_SWITCH, see README.md)
 #   make install PART=textformat|prooftext|cyp   (default: all three; BINDIR for cyp)
 #   make clean
@@ -29,18 +30,24 @@ cyp: textformat
 	cd cyp/vernac && $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat Gaps.v
 	cd cyp/vernac && $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat Cyp.v
 
-test: all
+test-fast: all
 	cd lexicon && $(ROCQ) -Q . Lexicon check.v
 	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat check.v
 	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat check_maths.v
 	cd textformat && $(ROCQ) $(LQ) -Q . TextFormat lia_guard_check.v
-	$(MAKE) -C prooftext all
+	# prooftext's examples written in a copy and compared with the committed ones
+	sh prooftext/examples_check.sh
 	sh prooftext/tutorial/check.sh
 	# the demos of cyp/vernac (Cyp Lemma, Cyp File, Proof blocks): each compiles
 	cd cyp/vernac && for v in vc_demo vc_file bare_demo square_pos named_v wrong errors_v errors_file goal_file match_v; do \
 	  $(ROCQ) -Q . CypV -Q ../../lexicon Lexicon -Q ../../textformat TextFormat $$v.v > /dev/null || exit 1; done
 	bash cyp/examples_check.sh
 	sh cyp/tutorial/check.sh
+
+# test-fast, then the converter (on the proposal's texts too, ../coq_tmp) and
+# Typst (typst, qpdf); prooftext's example files compiled in place for them
+test: test-fast
+	$(MAKE) -C prooftext all
 	cd textformat && bash convert_check.sh
 	sh textformat/typst/check.sh
 
@@ -68,7 +75,7 @@ clean:
 	cd cyp && dune clean
 	find lexicon textformat cyp/vernac -name '*.vo*' -o -name '*.glob' | xargs rm -f
 
-.PHONY: site all textformat prooftext cyp test install install-textformat install-prooftext install-cyp clean
+.PHONY: site all textformat prooftext cyp test test-fast install install-textformat install-prooftext install-cyp clean
 
 # the web site in _site/ (site.sh)
 site:

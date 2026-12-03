@@ -66,6 +66,7 @@ cyp does:
 # the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
 if [ -n "${OPAM_SWITCH:-}" ]; then eval "$(opam env --switch="$OPAM_SWITCH" --set-switch 2>/dev/null)" || true; fi
 make          # builds ExtractText.vo, then the example files, which write examples/*.md
+sh examples_check.sh   # the same in a copy, compared with the committed examples (make test-fast)
 ```
 
 ## Files
