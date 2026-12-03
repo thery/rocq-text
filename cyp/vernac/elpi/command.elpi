@@ -53,15 +53,11 @@ check-tree Top Ty Proof Rs Stated :-
   textformat.tree-errors Top Errors,
   proof-node Errors (pr "0" Top) Node,
   say-univ "start",
-  timed "conditions" (node-proof Node Ty Proof Concluded Rs00),
-  % the times of the conditions (timing-on, timing.elpi): the slowest printed
-  std.map-filter Rs00 (r\ t\ r = time-rep t) Times,
-  std.map-filter Rs00 (r\ s\ r = size-rep s) Sizes,
-  std.filter Rs00 (r\ not (r = time-rep _), not (r = size-rep _)) Rs0,
+  timed "conditions" (node-proof Node Ty Proof Concluded Rs0),
   textformat.all-nodes "0" Top All,
-  say-slowest Times All,
-  % the sizes of the proofs (stats-on, stats.elpi): the heaviest printed
-  say-heaviest Sizes All,
+  % the slowest conditions (timing.elpi) and the heaviest proofs (stats.elpi)
+  std.map-filter Rs0 (r\ o\ r = tried o) Os,
+  say-slowest Os All, say-heaviest Os All,
   error-reports Errors Rs1, std.append Rs1 Rs0 Rs2,
   std.map All fst Ids,
   in-text-order Ids Rs2 Rs,
@@ -86,10 +82,75 @@ check-statement Name ff Rs :-
   coq.error {msg "statement-not-read" [Name, M]}.
 
 % [in-text-order Ids Rs Sorted]: the reports Rs, those of each node of Ids
-% in turn
+% in turn, a condition tried as its rep
 pred in-text-order i:list string, i:list report, o:list report.
 in-text-order Ids Rs Sorted :-
-  std.map Ids (i\ rs\ std.filter Rs (r\ sigma S\ r = rep i S) rs) Rss, std.flatten Rss Sorted.
+  std.map Ids (i\ rs\ std.map-filter Rs (node-report i) rs) Rss, std.flatten Rss Sorted.
+
+% [node-report Id R Q]: the report R of node Id, as a rep
+pred node-report i:string, i:report, o:report.
+node-report I (rep I S) (rep I S).
+node-report I (tried (outcome I S _ _ _ _)) (rep I S).
+
+% ------------------------------------------------------------------ %
+% The summary of the conditions: the slowest (timing-on) and the heaviest
+% (stats-on)
+
+% [say-slowest Ts All]: when timing-on, the ten slowest conditions of Ts
+% printed, slowest first, each with the first line of its node (All: the
+% numbered nodes)
+pred say-slowest i:list outcome, i:list (pair string textformat.node).
+say-slowest Ts All :- timing-on, not (Ts = []), !,
+  std.length Ts N, std.fold Ts 0 (t\ a\ b\ sigma M\ t = outcome _ _ M _ _ _, b is a + M) Total,
+  say "time-slowest" [{std.any->string N}, {std.any->string Total}],
+  slowest 10 Ts All.
+say-slowest _ _.
+
+% [slowest K Ts All]: the K slowest conditions of Ts printed, slowest first
+pred slowest i:int, i:list outcome, i:list (pair string textformat.node).
+slowest 0 _ _ :- !.
+slowest _ [] _ :- !.
+slowest K Ts All :-
+  std.fold Ts (outcome "" ok -1 "" _ _) (t\ a\ b\ sigma M Ma\ t = outcome _ _ M _ _ _,
+    a = outcome _ _ Ma _ _ _, if (M > Ma) (b = t) (b = a)) (outcome Id _ Ms How _ _),
+  (std.lookup All Id N, first-line N L, ! ; L = ""),
+  say "time-slow-line" [Id, {std.any->string Ms}, How, L],
+  std.filter Ts (t\ not (t = outcome Id _ _ _ _ _)) Rest,
+  K1 is K - 1, slowest K1 Rest All.
+
+% [first-line N L]: the first line of the own text of the node N (at most
+% 80 characters)
+pred first-line i:textformat.node, o:string.
+first-line (textformat.node _ _ _ _ Cs) L :-
+  std.mem Cs (textformat.run S _), rex.split "\n" S Ls,
+  std.mem Ls L1, textformat.trim L1 L0, not (L0 = ""), !,
+  if (size L0 > 80) (L is substring L0 0 80 ^ "...") (L = L0).
+
+% [say-heaviest Ss All]: with stats-on, the ten conditions of Ss with the
+% most matches, then the ten with the biggest proofs (nodes)
+pred say-heaviest i:list outcome, i:list (pair string textformat.node).
+say-heaviest Ss All :- stats-on, not (Ss = []), !,
+  std.fold Ss 0 (s\ a\ b\ sigma M\ s = outcome _ _ _ _ (term-size _ M _ _ _ _ _) _, b is a + M) TM,
+  std.fold Ss 0 (s\ a\ b\ sigma N\ s = outcome _ _ _ _ (term-size N _ _ _ _ _ _) _, b is a + N) TN,
+  say "stats-heaviest" [{std.any->string {std.length Ss}}, {std.any->string TM}, {std.any->string TN}, "matches"],
+  heaviest 10 (s\ k\ sigma M\ s = outcome _ _ _ _ (term-size _ M _ _ _ _ _) _, k = M) Ss All,
+  say "stats-heaviest" [{std.any->string {std.length Ss}}, {std.any->string TM}, {std.any->string TN}, "nodes"],
+  heaviest 10 (s\ k\ sigma N\ s = outcome _ _ _ _ (term-size N _ _ _ _ _ _) _, k = N) Ss All.
+say-heaviest _ _.
+
+% [heaviest K Key Ss All]: the K conditions of Ss of the biggest Key, biggest first
+pred heaviest i:int, i:(outcome -> int -> prop), i:list outcome, i:list (pair string textformat.node).
+heaviest 0 _ _ _ :- !.
+heaviest _ _ [] _ :- !.
+heaviest K Key Ss All :-
+  std.fold Ss (pr -1 none) (s\ a\ b\ sigma V Va\ Key s V, a = pr Va _,
+    if (V > Va) (b = pr V (some s)) (b = a)) (pr _ (some Max)),
+  Max = outcome Id _ Ms How S _,
+  size-text S ST,
+  (std.lookup All Id N, first-line N L, ! ; L = ""),
+  say "stats-heavy-line" [Id, ST, {std.any->string Ms}, How, L],
+  std.filter Ss (s\ not (s = Max)) Rest,
+  K1 is K - 1, heaviest K1 Key Rest All.
 
 % the nodes of the reports, and those with a condition not proved or an
 % error (Ko) or left to the Proof block (Todo: the open goals of the text

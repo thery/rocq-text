@@ -64,46 +64,6 @@ pred say-univ i:string.
 say-univ L :- stats-univ, !, coq.say "cyp-univ-begin" L, coq.univ.print, coq.say "cyp-univ-end" L.
 say-univ _.
 
-% [condition-size Id Ms Size Hyps How]: the condition Id took Ms
-% milliseconds, its proof has the counts Size, its context Hyps entries
-kind condition-size type.
-type condition-size string -> int -> term-size -> int -> string -> condition-size.
-
-% [step-stats I Ms P How R]: the line of the condition I, proved by P in
-% Ms milliseconds, How; R, its record for the summary
-pred step-stats i:string, i:int, i:term, i:string, o:condition-size.
-step-stats I Ms P How (condition-size I Ms S NH How) :-
-  term-size P S, size-text S ST,
-  std.findall (local-in-scope _ _ _) Ls, std.length Ls NH,
-  say "stats-condition" [I, {std.any->string Ms}, ST, {std.any->string NH}, How],
-  say-univ I.
-
-% [say-heaviest Ss All]: the ten conditions of Ss with the most matches,
-% then the ten with the biggest proofs (nodes)
-pred say-heaviest i:list condition-size, i:list (pair string textformat.node).
-say-heaviest [] _ :- !.
-say-heaviest Ss All :-
-  std.fold Ss 0 (s\ a\ b\ sigma M\ s = condition-size _ _ (term-size _ M _ _ _ _ _) _ _, b is a + M) TM,
-  std.fold Ss 0 (s\ a\ b\ sigma N\ s = condition-size _ _ (term-size N _ _ _ _ _ _) _ _, b is a + N) TN,
-  say "stats-heaviest" [{std.any->string {std.length Ss}}, {std.any->string TM}, {std.any->string TN}, "matches"],
-  heaviest 10 (s\ k\ sigma M\ s = condition-size _ _ (term-size _ M _ _ _ _ _) _ _, k = M) Ss All,
-  say "stats-heaviest" [{std.any->string {std.length Ss}}, {std.any->string TM}, {std.any->string TN}, "nodes"],
-  heaviest 10 (s\ k\ sigma N\ s = condition-size _ _ (term-size N _ _ _ _ _ _) _ _, k = N) Ss All.
-
-% [heaviest K Key Ss All]: the K conditions of Ss of the biggest Key, biggest first
-pred heaviest i:int, i:(condition-size -> int -> prop), i:list condition-size, i:list (pair string textformat.node).
-heaviest 0 _ _ _ :- !.
-heaviest _ _ [] _ :- !.
-heaviest K Key Ss All :-
-  std.fold Ss (pr -1 none) (s\ a\ b\ sigma V Va\ Key s V, a = pr Va _,
-    if (V > Va) (b = pr V (some s)) (b = a)) (pr _ (some Max)),
-  Max = condition-size Id Ms S _ How,
-  size-text S ST,
-  (std.lookup All Id N, first-line N L, ! ; L = ""),
-  say "stats-heavy-line" [Id, ST, {std.any->string Ms}, How, L],
-  std.filter Ss (s\ not (s = Max)) Rest,
-  K1 is K - 1, heaviest K1 Key Rest All.
-
 % [whole-stats Label P]: the counts of the whole proof P, at Label
 % (type-check, definition)
 pred whole-stats i:string, i:term.

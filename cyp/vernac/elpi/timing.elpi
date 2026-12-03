@@ -87,39 +87,3 @@ tried-all M S :-
 pred given-text i:given, o:string.
 given-text (given-local X) X.
 given-text (given-lemma GR) S :- coq.gref->id GR S.
-
-% ------------------------------------------------------------------ %
-% The times of the conditions, gathered for the summary
-
-% [condition-time Id Ms How]: condition Id took Ms milliseconds, How
-kind condition-time type.
-type condition-time string -> int -> string -> condition-time.
-
-% [say-slowest Ts All]: the ten slowest conditions of Ts printed, slowest
-% first, each with the first line of its node (All: the numbered nodes)
-pred say-slowest i:list condition-time, i:list (pair string textformat.node).
-say-slowest [] _ :- !.
-say-slowest Ts All :-
-  std.length Ts N, std.fold Ts 0 (t\ a\ b\ sigma M\ t = condition-time _ M _, b is a + M) Total,
-  say "time-slowest" [{std.any->string N}, {std.any->string Total}],
-  slowest 10 Ts All.
-
-% [slowest K Ts All]: the K slowest conditions of Ts printed, slowest first
-pred slowest i:int, i:list condition-time, i:list (pair string textformat.node).
-slowest 0 _ _ :- !.
-slowest _ [] _ :- !.
-slowest K Ts All :-
-  std.fold Ts (condition-time "" -1 "") (t\ a\ b\ sigma M Ma\ t = condition-time _ M _,
-    a = condition-time _ Ma _, if (M > Ma) (b = t) (b = a)) (condition-time Id Ms How),
-  (std.lookup All Id N, first-line N L, ! ; L = ""),
-  say "time-slow-line" [Id, {std.any->string Ms}, How, L],
-  std.filter Ts (t\ not (t = condition-time Id Ms How)) Rest,
-  K1 is K - 1, slowest K1 Rest All.
-
-% [first-line N L]: the first line of the own text of the node N (at most
-% 80 characters)
-pred first-line i:textformat.node, o:string.
-first-line (textformat.node _ _ _ _ Cs) L :-
-  std.mem Cs (textformat.run S _), rex.split "\n" S Ls,
-  std.mem Ls L1, textformat.trim L1 L0, not (L0 = ""), !,
-  if (size L0 > 80) (L is substring L0 0 80 ^ "...") (L = L0).
