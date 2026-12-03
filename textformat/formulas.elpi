@@ -11,7 +11,7 @@
 namespace textformat {
 
 % [role-tag Role Tag]: the class of a formula of role Role.  A backward
-% claim (a role of the lexicon that the format no longer has) has the
+% claim (a role of the lexicon without a class of its own) has the
 % class of a claim: reading the class claim gives rclaim, the first role
 % with that class.
 pred role-tag o:role, o:string.
