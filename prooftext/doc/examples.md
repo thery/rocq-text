@@ -154,4 +154,4 @@ What breaks or becomes unreadable on the large ones:
   in 0.5 s, and cyp did not finish it within its limit (300 s).  With the
   staged translation and the tactic-built subproofs it has 184 items,
   and cyp checks it in 3 s (63 nodes proved, 1 not, 120 remarks;
-  `cyp-check/results.tsv`).
+  `cyp-check/results.tsv`; 4 s on 2026-12-03, Rocq 9.2, rocq-elpi 3.7.0, same counts).

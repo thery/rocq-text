@@ -144,23 +144,24 @@ Tests (`partial.v`, texts `examples/*_partial*.md`):
 
 The texts of the seven example files of `make_variant.sh` (`paper`,
 `lemmas`, `inductive`, `thesis`, `stdlib`, `elim_type`, `partial`; 73
-texts, the texts in progress left out of the counts), rerun 2026-11-23
-with each contraction strategy in both translations, before and after
-the time limits were removed (the guard's tactics had 1 s each, the
+texts, the texts in progress left out of the counts), with each
+contraction strategy in both translations.  The column "with limits" is
+from 2026-11-23, before the time limits were removed (the guard's tactics had 1 s each, the
 tactics of long subproofs 2 s).  The generation time is the sum of
 Rocq's `Time` over the files, on one machine (it is a measurement, not a
 bound: the texts no longer depend on it).
 
-| translation | strategy | list items | characters | time with limits (s) | time without (s) |
+| translation | strategy | list items | characters | time with limits (s), 2026-11-23 | time without (s), 2026-12-03 |
 |---|---|---|---|---|---|
-| staged | none | 1414 | 205233 | 7.7 | 8.3 |
-| staged | maximal | 872 | 106023 | 6.1 | 6.6 |
-| staged | guarded | 905 | 113547 | 6.3 | 6.9 |
-| direct | none | 1258 | 173166 | 7.7 | 8.1 |
-| direct | maximal | 1069 | 154870 | 7.7 | 8.0 |
-| direct | guarded | 1167 | 166532 | 8.7 | 9.2 |
+| staged | none | 1414 | 205371 | 7.7 | 7.5 |
+| staged | maximal | 872 | 106161 | 6.1 | 6.1 |
+| staged | guarded | 905 | 113685 | 6.3 | 6.4 |
+| direct | none | 1258 | 173298 | 7.7 | 7.7 |
+| direct | maximal | 1069 | 155002 | 7.7 | 7.7 |
+| direct | guarded | 1167 | 166674 | 8.7 | 9.0 |
 
-(items and characters: without time limits.)  In the staged
+(items, characters and the time without limits: rerun 2026-12-03, Rocq 9.2,
+rocq-elpi 3.7.0; the characters are 138 more per strategy than on 2026-11-23.)  In the staged
 translation the guarded contraction is the thesis's, syntactic, and
 costs nothing; in the direct translation the guard's tactics cost about
 1 s.  An earlier round (before the staged translation and the tree, 78

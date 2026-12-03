@@ -1,6 +1,6 @@
 ---
 require: From Stdlib Require Import Arith Lia List Bool. Import ListNotations.
-flags: -R /home/thery/git/coq_tmp-prooftextnt/prooftext ProofText
+flags: -R /home/thery/git/rocq-text/prooftext ProofText
 by: tauto | congruence | lia | firstorder | auto
 ---
 

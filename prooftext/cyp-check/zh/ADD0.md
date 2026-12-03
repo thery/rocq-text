@@ -1,7 +1,7 @@
 ---
 require: From Stdlib Require Import Arith Lia List Bool. Import ListNotations. Require Import ProofText.thesis.
 lang: zh
-flags: -R /home/thery/git/coq_tmp-goals/prooftext ProofText
+flags: -R /home/thery/git/rocq-text/prooftext ProofText
 by: tauto | congruence | lia | firstorder | auto
 ---
 

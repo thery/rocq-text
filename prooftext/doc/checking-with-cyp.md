@@ -27,7 +27,8 @@ no time limit:
 | the tree | 684 | 2 | 279 | 107 s |
 | open goals and fixed justifications | 678 (+ 6 open goals ◆) | 2 | 279 | 114 s |
 | no time limit in prooftext (2026-11-23) | 650 (+ 6 open goals ◆) | 2 | 279 | 102 s |
-| the word `arith`, `lia_guard` (now, 2026-11-23) | 650 (+ 6 open goals ◆) | 2 | 279 | 113 s |
+| the word `arith`, `lia_guard` (2026-11-23) | 650 (+ 6 open goals ◆) | 2 | 279 | 113 s |
+| rerun with Rocq 9.2, rocq-elpi 3.7.0 (2026-12-03) | 650 (+ 6 open goals ◆) | 2 | 279 | 102 s |
 
 - all 80 texts are checked, none times out;
 - with no time limit in prooftext (2026-11-23, `tauto` run as `itauto auto`,
@@ -45,6 +46,10 @@ no time limit:
   `*arith*{.just}` where they said `*tauto*{.just}` or `*lia*{.just}`) and
   cyp's `lia`, `nia` behind `lia_guard`: the same counts, text by text, in
   English and in the other languages (711, 0, 90, 156 s);
+- rerun 2026-12-03 with Rocq 9.2 and rocq-elpi 3.7.0 (no time limit): the
+  same counts, text by text, in English and in the other languages (711, 0,
+  90, 136 s); only the printing of numbers in some formulas changed
+  (`BinInt.Z.pos` where Rocq 9.1 printed `BinNums.Zpos`);
 - with the open goals tagged `{.goal}` and the eliminations justified by
   `*match*{.just}` and `*induction*{.just}` (rerun 2026-11-19): every
   node has the status it had, except the 6 open goals of the 4 texts in

@@ -1,6 +1,6 @@
 ---
 require: From Stdlib Require Import Arith Lia List Bool. Import ListNotations. Require Import ProofText.elim_type.
-flags: -R /home/thery/git/coq_tmp-goals/prooftext ProofText
+flags: -R /home/thery/git/rocq-text/prooftext ProofText
 by: tauto | congruence | lia | firstorder | auto
 ---
 
@@ -13,8 +13,8 @@ by: tauto | congruence | lia | firstorder | auto
     - ▫️ The element `2` belongs to `nat`.
     - ✅ Applying *ZifyClasses.rew_iff_rev*{.just}, we have `n0 <= 2 * n0`{.claim}.
       - ▫️ The element `n0 <= 2 * n0` belongs to `Prop`.
-      - ▫️ The element `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))` belongs to `Prop`.
-      - ✅ Applying *ZifyClasses.mkrel*{.just}, we have `n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
+      - ▫️ The element `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))` belongs to `Prop`.
+      - ✅ Applying *ZifyClasses.mkrel*{.just}, we have `n0 <= 2 * n0 <-> BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
         - ▫️ The element `nat` belongs to `Type`.
         - ▫️ The element `BinNums.Z` belongs to `Type`.
         - ▫️ The element `le` belongs to `nat -> nat -> Prop`.
@@ -24,8 +24,8 @@ by: tauto | congruence | lia | firstorder | auto
         - ▫️ The element `BinInt.Z.of_nat n0` belongs to `BinNums.Z`.
         - ✅ By definition of eq (*eq_refl*{.just}), we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0`{.claim}.
         - ▫️ The element `2 * n0` belongs to `nat`.
-        - ▫️ The element `BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)` belongs to `BinNums.Z`.
-        - ✅ Applying *ZifyClasses.mkapp2*{.just}, we have `BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)`{.claim}.
+        - ▫️ The element `BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)` belongs to `BinNums.Z`.
+        - ✅ Applying *ZifyClasses.mkapp2*{.just}, we have `BinInt.Z.of_nat (2 * n0) = BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0)`{.claim}.
           - ▫️ The element `nat` belongs to `Type`.
           - ▫️ The element `nat` belongs to `Type`.
           - ▫️ The element `nat` belongs to `Type`.
@@ -39,14 +39,14 @@ by: tauto | congruence | lia | firstorder | auto
           - ▫️ The element `BinInt.Z.mul` belongs to `BinNums.Z -> BinNums.Z -> BinNums.Z`.
           - ✅ By *Znat.Nat2Z.inj_mul*{.just} we have `forall n00 m : nat, BinInt.Z.of_nat (n00 * m) = BinInt.Z.mul (BinInt.Z.of_nat n00) (BinInt.Z.of_nat m)`{.claim}.
           - ▫️ The element `2` belongs to `nat`.
-          - ▫️ The element `BinNums.Zpos (BinNums.xO BinNums.xH)` belongs to `BinNums.Z`.
-          - ✅ By definition of eq (*eq_refl*{.just}), we have `BinNums.Zpos (BinNums.xO BinNums.xH) = BinNums.Zpos (BinNums.xO BinNums.xH)`{.claim}.
+          - ▫️ The element `BinInt.Z.pos (BinNums.xO BinNums.xH)` belongs to `BinNums.Z`.
+          - ✅ By definition of eq (*eq_refl*{.just}), we have `BinInt.Z.pos (BinNums.xO BinNums.xH) = BinInt.Z.pos (BinNums.xO BinNums.xH)`{.claim}.
           - ▫️ The element `BinInt.Z.of_nat n0` belongs to `BinNums.Z`.
           - ✅ By definition of eq (*eq_refl*{.just}), we have `BinInt.Z.of_nat n0 = BinInt.Z.of_nat n0`{.claim}.
-      - ✅ Applying *__arith*{.just}, we have `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinNums.Zpos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
+      - ✅ Applying *__arith*{.just}, we have `BinInt.Z.le (BinInt.Z.of_nat n0) (BinInt.Z.mul (BinInt.Z.pos (BinNums.xO BinNums.xH)) (BinInt.Z.of_nat n0))`{.claim}.
         - ✅ Applying *Znat.Nat2Z.is_nonneg*{.just} to n0, we have `BinInt.Z.le BinNums.Z0 (BinInt.Z.of_nat n0)`{.claim} (cstr).
-        - ✅ We have proved `forall __x10 : BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula (VarMap.find BinNums.Z0 (VarMap.Elt __x10))) (Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinNums.Zpos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt))`{.claim} (__arith).
-          - ❌ Let us choose arbitrarily `__x1 : BinNums.Z`{.var}. Let `__wit : list ZMicromega.ZArithProof := nil`{.var}. Let `__varmap : VarMap.t BinNums.Z := VarMap.Elt __x1`{.var}. Let `__ff : Tauto.BFormula (RingMicromega.Formula BinNums.Z) Tauto.isProp := Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinNums.Zpos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt)`{.var}.
+        - ✅ We have proved `forall __x10 : BinNums.Z, Tauto.eval_bf (ZMicromega.Zeval_formula (VarMap.find BinNums.Z0 (VarMap.Elt __x10))) (Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinInt.Z.pos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt))`{.claim} (__arith).
+          - ❌ Let us choose arbitrarily `__x1 : BinNums.Z`{.var}. Let `__wit : list ZMicromega.ZArithProof := nil`{.var}. Let `__varmap : VarMap.t BinNums.Z := VarMap.Elt __x1`{.var}. Let `__ff : Tauto.BFormula (RingMicromega.Formula BinNums.Z) Tauto.isProp := Tauto.IMPL (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEc BinNums.Z0; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEX BinNums.xH |} tt) None (Tauto.A Tauto.isProp {| RingMicromega.Flhs := EnvRing.PEX BinNums.xH; RingMicromega.Fop := RingMicromega.OpLe; RingMicromega.Frhs := EnvRing.PEmul (EnvRing.PEc (BinInt.Z.pos (BinNums.xO BinNums.xH))) (EnvRing.PEX BinNums.xH) |} tt)`{.var}.
 
             <details><summary>not proved: Tauto.eval_bf (ZMicromega.Zeval_formula (VarMap.find BinNums.Z0 __varmap)) __ff</summary></details>
 

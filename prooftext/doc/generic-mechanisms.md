@@ -100,99 +100,107 @@ e`* (role `{.var}`), the local definition of cyp, so that the steps after
 it may use `u`.
 
 ## Measurements
+## Measurements
 
-All 76 texts, generated with each mechanism alone and with all of them
-(measured before 6.4.1, the motive left out, which is not in the table,
-and before the tree; not rerun)
-(`PROOFTEXT_OFF`; generation time is the sum of Rocq's `Time` over the texts):
+The 73 texts of `measure_all.sh` (the example files `paper`, `lemmas`,
+`inductive`, `thesis`, `stdlib`, `elim_type`), generated with each
+mechanism alone and with all of them, rerun 2026-12-03 (Rocq 9.2,
+rocq-elpi 3.7.0, the staged translation; `PROOFTEXT_OFF`, the motive
+always on; generation time is the sum of Rocq's `Time` over the texts, on
+one machine):
 
 | mechanisms on | list items | characters | generation time (s) |
 |---|---|---|---|
-| none | 2916 | 418139 | 11.6 |
-| formulas that type-check (3a) | 2916 | 426998 | 14.8 |
-| inferable arguments (3b) | 2429 | 346399 | 8.1 |
-| tactics (5) | 2163 | 310935 | 14.7 |
-| "that is" (4) | 2916 | 431659 | 10.1 |
-| all | 1856 | 278197 | 16.1 |
+| none | 2572 | 293398 | 12.4 |
+| formulas that type-check (3a) | 2572 | 294781 | 16.0 |
+| inferable arguments (3b) | 2572 | 293398 | 12.2 |
+| tactics (5) | 905 | 113373 | 5.4 |
+| "that is" (4) | 2572 | 293478 | 12.2 |
+| all | 905 | 113685 | 6.5 |
 
-The tactics and the inferable arguments shorten the texts (by 26 % and
-17 % in items); the formulas that type-check and "that is" make them
-longer (by 2 % and 3 % in characters).  With all four, the texts have
-36 % fewer items.  All 76 texts are still generated, in 16 s in all.
+The tactics shorten the texts by 65 % in items; the inferable arguments
+alone change no text; the formulas that type-check and "that is" make
+them slightly longer (by 0.5 % and 0.03 % in characters).  With all four,
+the texts have 65 % fewer items, and are generated in 6.5 s in all.
+(An earlier round, before 6.4.1 and before the tree, on 76 texts: 2916
+items with none, 1856 with all; the inferable arguments alone then took
+17 % of the items off.)
 
 Per text: items and characters with no mechanism and with all, and the
-generation time with all (switch `native`).
+generation time with all.
 
 | example | items none → all | chars none → all | time all (s) |
 |---|---|---|---|
-| identity | 1 → 1 | 272 → 272 | 0.04 |
-| S_proof | 6 → 6 | 484 → 484 | 0.01 |
-| or_intro_example | 2 → 2 | 475 → 475 | 0.01 |
-| or_commut | 8 → 8 | 805 → 805 | 0.01 |
-| le_0_m | 8 → 8 | 882 → 882 | 0.01 |
-| praeclarum | 11 → 11 | 942 → 942 | 0.02 |
-| nearly_reflexive | 11 → 9 | 1075 → 960 | 0.02 |
-| drinker | 26 → 25 | 2387 → 2338 | 0.06 |
-| and_swap | 3 → 3 | 525 → 525 | 0.04 |
-| or_swap | 8 → 8 | 747 → 747 | 0.01 |
-| imp_trans | 5 → 5 | 444 → 444 | 0.01 |
-| not_not_intro | 4 → 4 | 375 → 404 | 0.01 |
-| ex_forall | 7 → 7 | 881 → 881 | 0.03 |
-| forall_and | 5 → 5 | 585 → 585 | 0.02 |
-| add_0_r | 11 → 11 | 1110 → 1110 | 0.04 |
-| le_add_r | 15 → 15 | 1594 → 1594 | 0.08 |
-| double_neg_em | 9 → 9 | 715 → 787 | 0.01 |
-| plus_n_Sm | 11 → 11 | 1295 → 1295 | 0.07 |
-| app_nil_r | 12 → 12 | 1224 → 1236 | 0.05 |
-| eq_trans | 3 → 3 | 437 → 437 | 0.02 |
-| le_n_S | 8 → 8 | 992 → 992 | 0.07 |
-| le_0_n_fix | 11 → 11 | 1048 → 1048 | 0.01 |
-| length_app_fix | 15 → 14 | 1676 → 1552 | 0.04 |
-| bool_cases | 8 → 8 | 977 → 977 | 0.01 |
-| Tauto | 4 → 4 | 417 → 417 | 0.09 |
-| Trans_Inv | 5 → 4 | 567 → 661 | 0.01 |
-| ABCD | 12 → 12 | 720 → 720 | 0.01 |
-| or_com | 8 → 8 | 807 → 807 | 0.01 |
-| or_sym_nd | 8 → 8 | 755 → 755 | 0.01 |
-| praeclarum_nd | 17 → 13 | 1296 → 1082 | 0.01 |
-| ADD0 | 12 → 11 | 1182 → 1114 | 0.02 |
-| std_app_assoc | 38 → 36 | 3632 → 3469 | 0.29 |
-| std_app_nil_r | 30 → 28 | 2741 → 2633 | 0.11 |
-| std_app_comm_cons | 1 → 1 | 380 → 426 | 0.01 |
-| std_rev_involutive | 15 → 15 | 1651 → 1661 | 0.04 |
-| std_rev_app_distr | 18 → 18 | 2222 → 2222 | 0.06 |
-| std_length_rev | 18 → 18 | 2276 → 2286 | 0.07 |
-| std_map_app | 15 → 15 | 1945 → 1945 | 0.05 |
-| std_map_map | 12 → 12 | 1788 → 1793 | 0.04 |
-| std_length_app | 16 → 15 | 1988 → 1908 | 0.04 |
-| std_in_app_or | 31 → 31 | 3278 → 3278 | 0.21 |
-| std_in_or_app | 69 → 18 | 5983 → 1755 | 0.08 |
-| std_in_map | 36 → 36 | 3149 → 3149 | 0.08 |
-| std_in_eq | 4 → 4 | 465 → 465 | 0.01 |
-| std_in_cons | 4 → 4 | 453 → 453 | 0.01 |
-| std_Nat_add_comm | 196 → 85 | 25194 → 11659 | 0.41 |
-| std_Nat_add_assoc | 265 → 105 | 35634 → 15181 | 0.42 |
-| std_Nat_mul_comm | 196 → 85 | 25202 → 11657 | 0.37 |
-| std_Nat_le_trans | 484 → 112 | 80900 → 21247 | 0.51 |
-| std_Nat_add_0_r | 138 → 104 | 16997 → 14066 | 0.45 |
-| std_Nat_add_succ_r | 202 → 87 | 26069 → 12046 | 0.47 |
-| std_Nat_le_refl | 19 → 16 | 1981 → 1784 | 0.04 |
-| std_Nat_lt_irrefl | 42 → 35 | 5707 → 4457 | 0.12 |
-| std_Nat_mul_1_r | 118 → 89 | 14492 → 12345 | 0.37 |
-| std_Nat_pred_succ | 1 → 1 | 301 → 338 | 0.01 |
-| std_plus_n_O | 12 → 11 | 1161 → 1093 | 0.02 |
-| std_plus_n_Sm | 12 → 11 | 1312 → 1222 | 0.03 |
-| std_andb_comm | 16 → 16 | 1568 → 1568 | 0.02 |
-| std_orb_comm | 16 → 16 | 1563 → 1563 | 0.02 |
-| std_negb_involutive | 6 → 6 | 700 → 700 | 0.01 |
-| std_andb_true_r | 6 → 6 | 676 → 676 | 0.04 |
-| std_orb_false_r | 6 → 6 | 681 → 681 | 0.01 |
-| std_andb_assoc | 36 → 36 | 3838 → 3838 | 0.06 |
-| std_negb_andb | 16 → 16 | 1785 → 1785 | 0.03 |
-| std_and_comm | 11 → 11 | 1055 → 1091 | 0.02 |
-| std_or_comm | 21 → 21 | 1536 → 1572 | 0.02 |
-| std_and_assoc | 21 → 21 | 1898 → 1946 | 0.05 |
-| std_or_assoc | 39 → 39 | 3063 → 3111 | 0.05 |
-| std_eq_sym | 2 → 2 | 425 → 425 | 0.01 |
-| std_eq_trans | 2 → 2 | 399 → 399 | 0.01 |
-| std_f_equal | 2 → 2 | 464 → 464 | 0.01 |
+| identity | 1 → 1 | 285 → 285 | 0.05 |
+| S_proof | 3 → 3 | 443 → 443 | 0.01 |
+| or_intro_example | 2 → 2 | 433 → 433 | 0.01 |
+| or_commut | 5 → 5 | 701 → 701 | 0.02 |
+| le_0_m | 5 → 5 | 768 → 768 | 0.02 |
+| praeclarum | 5 → 5 | 819 → 819 | 0.03 |
+| nearly_reflexive | 4 → 4 | 826 → 826 | 0.03 |
+| drinker | 16 → 16 | 2127 → 2127 | 0.09 |
+| and_swap | 2 → 2 | 508 → 508 | 0.07 |
+| or_swap | 5 → 5 | 700 → 700 | 0.02 |
+| imp_trans | 2 → 2 | 399 → 399 | 0.01 |
+| not_not_intro | 2 → 2 | 410 → 410 | 0.01 |
+| ex_forall | 3 → 3 | 769 → 769 | 0.02 |
+| forall_and | 3 → 3 | 559 → 559 | 0.02 |
+| add_0_r | 7 → 7 | 926 → 926 | 0.03 |
+| le_add_r | 9 → 9 | 1227 → 1227 | 0.06 |
+| double_neg_em | 7 → 7 | 775 → 775 | 0.02 |
+| plus_n_Sm | 7 → 7 | 1081 → 1081 | 0.09 |
+| app_nil_r | 7 → 7 | 1025 → 1037 | 0.04 |
+| eq_trans | 3 → 3 | 459 → 459 | 0.01 |
+| le_n_S | 5 → 5 | 867 → 867 | 0.03 |
+| le_0_n_fix | 8 → 8 | 979 → 979 | 0.02 |
+| length_app_fix | 13 → 13 | 1666 → 1666 | 0.07 |
+| bool_cases | 7 → 7 | 897 → 897 | 0.02 |
+| Tauto | 1 → 1 | 372 → 372 | 0.07 |
+| Trans_Inv | 5 → 5 | 841 → 841 | 0.03 |
+| ABCD | 6 → 6 | 623 → 623 | 0.02 |
+| or_com | 5 → 5 | 703 → 703 | 0.05 |
+| or_sym_nd | 5 → 5 | 708 → 708 | 0.02 |
+| praeclarum_nd | 11 → 11 | 916 → 916 | 0.04 |
+| ADD0 | 10 → 10 | 1024 → 1024 | 0.04 |
+| std_app_assoc | 35 → 35 | 3470 → 3470 | 0.31 |
+| std_app_nil_r | 29 → 29 | 2667 → 2677 | 0.20 |
+| std_app_comm_cons | 1 → 1 | 361 → 361 | 0.01 |
+| std_rev_involutive | 10 → 10 | 1357 → 1367 | 0.10 |
+| std_rev_app_distr | 15 → 15 | 1966 → 1966 | 0.10 |
+| std_length_rev | 15 → 15 | 2041 → 2051 | 0.10 |
+| std_map_app | 7 → 7 | 1545 → 1545 | 0.23 |
+| std_map_map | 7 → 7 | 1480 → 1485 | 0.06 |
+| std_length_app | 10 → 10 | 1562 → 1610 | 0.07 |
+| std_in_app_or | 17 → 17 | 2596 → 2596 | 0.20 |
+| std_in_or_app | 37 → 9 | 4607 → 1436 | 0.15 |
+| std_in_map | 19 → 19 | 2576 → 2576 | 0.13 |
+| std_in_eq | 2 → 2 | 425 → 425 | 0.01 |
+| std_in_cons | 1 → 1 | 414 → 414 | 0.01 |
+| std_Nat_add_comm | 195 → 1 | 20036 → 264 | 0.02 |
+| std_Nat_add_assoc | 274 → 1 | 29968 → 287 | 0.02 |
+| std_Nat_mul_comm | 200 → 1 | 20263 → 264 | 0.01 |
+| std_Nat_le_trans | 505 → 184 | 57135 → 21043 | 1.13 |
+| std_Nat_add_0_r | 139 → 1 | 13687 → 253 | 0.01 |
+| std_Nat_add_succ_r | 213 → 1 | 22260 → 278 | 0.11 |
+| std_Nat_le_refl | 14 → 14 | 1443 → 1474 | 0.07 |
+| std_Nat_lt_irrefl | 42 → 42 | 4172 → 4172 | 0.18 |
+| std_Nat_mul_1_r | 108 → 108 | 11025 → 11165 | 0.66 |
+| std_Nat_pred_succ | 1 → 1 | 282 → 282 | 0.01 |
+| std_plus_n_O | 9 → 9 | 942 → 942 | 0.03 |
+| std_plus_n_Sm | 10 → 10 | 1094 → 1094 | 0.04 |
+| std_andb_comm | 13 → 13 | 1485 → 1485 | 0.04 |
+| std_orb_comm | 13 → 13 | 1480 → 1480 | 0.04 |
+| std_negb_involutive | 5 → 5 | 654 → 654 | 0.02 |
+| std_andb_true_r | 5 → 5 | 630 → 630 | 0.02 |
+| std_orb_false_r | 5 → 5 | 635 → 635 | 0.01 |
+| std_andb_assoc | 29 → 1 | 3723 → 308 | 0.01 |
+| std_negb_andb | 13 → 13 | 1702 → 1702 | 0.04 |
+| std_and_comm | 7 → 7 | 973 → 973 | 0.22 |
+| std_or_comm | 13 → 13 | 1370 → 1370 | 0.04 |
+| std_and_assoc | 14 → 14 | 1779 → 1779 | 0.07 |
+| std_or_assoc | 25 → 25 | 2741 → 2741 | 0.18 |
+| std_eq_sym | 2 → 2 | 416 → 416 | 0.01 |
+| std_eq_trans | 2 → 2 | 418 → 418 | 0.01 |
+| std_f_equal | 2 → 2 | 455 → 455 | 0.01 |
+| half_le | 43 → 43 | 5394 → 5394 | 0.33 |
+| even_or_odd | 292 → 18 | 35333 → 2900 | 0.37 |
