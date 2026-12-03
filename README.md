@@ -83,4 +83,22 @@ in coq_tmp (`proposal/examples`): they look for them in `$PROPOSAL_DIR`,
 by default `../coq_tmp/proposal` next to this repository, and leave them
 out, saying so, when they are absent.
 
+## The web site
+
+`sh site.sh` (or `make site`) builds the site
+(https://thery.github.io/rocq-text/) into `_site/`, from the
+repository's own examples: a home page and the gallery of proof texts
+(`textformat/gallery.sh`: prooftext's texts in ten languages, the same
+checked by cyp, cyp's examples checked), each text as a web page and a
+PDF.  It takes about 18 minutes and needs typst and the switch above, so
+it is not built by CI: the site is published from the branch `gh-pages`,
+made from `_site/` by hand:
+
+```shell
+sh site.sh
+git worktree add --orphan -b gh-pages ../rocq-text-pages   # the first time
+rsync -a --delete --exclude .git _site/ ../rocq-text-pages/
+(cd ../rocq-text-pages && git add -A && git commit -m "site" && git push origin gh-pages)
+```
+
 
