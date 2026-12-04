@@ -8,7 +8,9 @@
    [ExtractText foo to "foo.typ".]: the text in Typst, for its PDF
    (../textformat/pdf.sh foo.typ).
    [ExtractText_partial.], inside a proof, prints the proof so far (with
-   #[tags], tagged). *)
+   #[tags], tagged).  The switches are attributes of both commands:
+   [#[contraction="none", off="args"] ExtractText foo.] (README.md,
+   "Switches"). *)
 From Stdlib Require Import Lia.
 From elpi Require Import elpi.
 (* the tactics the justification words mean (word_N) and the bounded
@@ -110,27 +112,27 @@ Elpi Db prooftext.db lp:{{
   pred prooftext-header-require o:string.
   :name "prooftext-header-require"
   prooftext-header-require "From Stdlib Require Import Arith Lia List Bool. Import ListNotations.".
-  % [prooftext-switch Name Variable Default]: a switch of the writer, the
-  % environment variable that sets it, and its default value.  What each
-  % switch does, its values, and when it is read: README.md, "Switches"
+  % [prooftext-switch Name Default]: a switch of the writer (Name is also
+  % the attribute of ExtractText that sets it) and its default value.  What
+  % each switch does, its values, and when it is read: README.md, "Switches"
   % (the values the writer knows: elpi/switches.elpi, switch-values).
   % Change a default with
-  % Elpi Accumulate prooftext.db lp:{{ :before "prooftext-switch" prooftext-switch "contraction" "PROOFTEXT_CONTRACTION" "none" :- !. }}.
-  pred prooftext-switch o:string, o:string, o:string.
+  % Elpi Accumulate prooftext.db lp:{{ :before "prooftext-switch" prooftext-switch "contraction" "none" :- !. }}.
+  pred prooftext-switch o:string, o:string.
   :name "prooftext-switch"
-  prooftext-switch "translation" "PROOFTEXT_TRANSLATION" "staged".
-  prooftext-switch "contraction" "PROOFTEXT_CONTRACTION" "guarded".
-  prooftext-switch "selection" "PROOFTEXT_SELECTION" "none".
-  prooftext-switch "naming" "PROOFTEXT_NAMING" "none".
-  prooftext-switch "lang" "PROOFTEXT_LANG" "en".
+  prooftext-switch "translation" "staged".
+  prooftext-switch "contraction" "guarded".
+  prooftext-switch "selection" "none".
+  prooftext-switch "naming" "none".
+  prooftext-switch "lang" "en".
 }}.
 
 Elpi Command ExtractText.
 Elpi Accumulate Db prooftext.db.
 Elpi Accumulate File xt_files.
 Elpi Accumulate lp:{{
-  main [str N] :- !, with-switches (extract-text N D), say-document D.
-  main [str N, str "in", str L] :- !, in-language L (extract-text N D), say-document D.
+  main [str N] :- !, with-switches (extract-text N D, say-document D).
+  main [str N, str "in", str L] :- !, in-language L (extract-text N D, say-document D).
   main [str N, str "to", str F] :- !, with-switches (extract-text N D), write-text F D.
   main [str N, str "to", str F, str "in", str L] :- !,
     in-language L (extract-text N D), write-text F D.
@@ -176,7 +178,7 @@ Elpi Accumulate lp:{{
     coq.say "ExtractText_partial: written" F.
   main-interp-qed _ _ P _ Name :-
     (if (var Name) (N = "proof") (N = Name)),
-    with-switches (extract-text-partial N P D), say-document D.
+    with-switches (extract-text-partial N P D, say-document D).
 }}.
 #[proof="end"]
 Elpi Export ExtractText_partial.

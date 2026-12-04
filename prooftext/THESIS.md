@@ -8,7 +8,7 @@ in the code say what a predicate is for; the reference to the thesis is in
 this file and in the comments.
 
 Two translations exist, chosen by the switch `translation`
-(`elpi/switches.elpi`; variable `PROOFTEXT_TRANSLATION`):
+(`elpi/switches.elpi`; attribute `translation`):
 
 - **staged** (default): the thesis's three stages, annotation,
   contraction, writing, each a predicate on its own data type
@@ -57,13 +57,13 @@ the contraction of Fig. 3.11.
 
 | thesis | what | code |
 |---|---|---|
-| 4.3.1, Fig. 4.10 | selection of the type expressions the text keeps, five rewriting rules; switch `selection` = `thesis` (variable `PROOFTEXT_SELECTION`), stage 2 in place of the contraction | `select` in `staged.elpi` |
+| 4.3.1, Fig. 4.10 | selection of the type expressions the text keeps, five rewriting rules; switch `selection` = `thesis` (`#[selection="thesis"]`), stage 2 in place of the contraction | `select` in `staged.elpi` |
 | 4.3.1, rules 1-3 (redundant type expressions, successive abstractions, successive applications) | the guarded contraction of Fig. 3.11: the same three rules | `select` calls `contract "guarded"` |
 | 4.3.1, rules 4-5 (argument, head of application) | an identifier loses its single annotation as argument or head of an application | `identifiers-unannotated`, `application-argument`, `application-head` in `staged.elpi` |
 | 4.3.1, Fig. 4.11 | one term per rule, before and after | `selection.v` (`rule_redundant`, `rule_abstractions`, `rule_applications`, `rule_argument`, `rule_head`) |
 | 4.4.1, Fig. 4.23-4.24 | ABCD with all its annotations, then with its selected annotations | `selection.v` (`check-selection "ABCD"`; the term is printed by `aterm-string`); its text `examples-staged-selection/ABCD.md` |
 | 4.4.1, Fig. 4.30 ("Nous appliquons h2 à h4 et P1") | an argument with no annotation is named in the sentence of its application | rules (2) and (4) of `application-text` in `staged.elpi` (`named-only`, `texts-and-names`) |
-| 4.3.2, Fig. 4.12 | translatable occurrences: the head of a type annotation, the body of an abstraction, the function of an application, and an argument whose function has the type T ⇒ T' (T a proposition, T' not depending on it); a proof argument that is not translatable is written as a term; switch `naming` = `all` or `shared` (variable `PROOFTEXT_NAMING`), after the selection | `translatable` in `subproofs.elpi` (`arg-kind` in `kinds.elpi` for T ⇒ T') |
+| 4.3.2, Fig. 4.12 | translatable occurrences: the head of a type annotation, the body of an abstraction, the function of an application, and an argument whose function has the type T ⇒ T' (T a proposition, T' not depending on it); a proof argument that is not translatable is written as a term; switch `naming` = `all` or `shared` (`#[naming="all"]`, `#[naming="shared"]`), after the selection | `translatable` in `subproofs.elpi` (`arg-kind` in `kinds.elpi` for T ⇒ T') |
 | 4.3.2, Fig. 4.13 | argument of an abstraction: a binder of a proposition is a hypothesis only when the rest of the type does not depend on it, else a variable ("Let b : B") | `abstraction-binder-kind` in `kinds.elpi`, used by the statement (`top-run`, `document.elpi`) and the series of abstractions (`series-binder-kind`, `staged.elpi`) |
 | 4.3.3, Fig. 4.14 | β-expansion: each translatable subproof that is the function or an argument of an application and keeps a type expression becomes a local definition, let P : T = M, in postfix order; Dewey names under a named abstraction (rules Cast, App♡♡, App♡◇, App◇♡, App◇◇, Abs, Ident, Défaut) | `name-subproofs`, `name-in-scope`, `name-node`, `name-part`, `name-subproof` in `subproofs.elpi`; the types `alet`, `aresult`, `named` in `staged.elpi` |
 | 4.3.3, Fig. 4.16, 4.27 | ABCD with its intermediate results, let P1 : C = (h3 h4) in let P2 : B = (h2 h4 P1) in let P3 : C = (h3 h4) in ((h1 h4 P2 P3) : D) | `subproofs.v` (`check-naming "ABCD" "all"`), exactly |
@@ -148,7 +148,7 @@ Where the code departs from the thesis:
 | 6.2.2 (Elim*) | elimination theorems, first and second kind | `tr-elim1`, `tr-elim2` in `inductive-text.elpi` |
 | 6.3.1, 6.3.2 | eliminations with one case, with zero cases | `inductive-text.elpi` |
 | 6.3.3, 6.3.4 | dependent eliminations, eliminations with recursion (base and inductive cases) | `inductive-text.elpi` (`recursive`) |
-| 6.4.1 | implicit arguments in eliminations: the generalised predicate (the motive) of a dependent elimination left out when it follows from the instance and the object, "Montrons (P x0) par une preuve par cas sur x0"; the motive is found as Rocq's elim finds it, the indices and the object abstracted in the instance, and must be the motive of the proof; always on, as 5.4's inferable arguments (`PROOFTEXT_OFF=motive` for measurements) | `instance-without-motive`, `abstract-terms` in `applications.elpi`; `implicit_motive.v` (the schemes of 6.3.3-6.3.4: booleans, pairs, lists; `add_0_r'`; a motive not found, `partial_motive`) |
+| 6.4.1 | implicit arguments in eliminations: the generalised predicate (the motive) of a dependent elimination left out when it follows from the instance and the object, "Montrons (P x0) par une preuve par cas sur x0"; the motive is found as Rocq's elim finds it, the indices and the object abstracted in the instance, and must be the motive of the proof; always on, as 5.4's inferable arguments (`#[off="motive"]` for measurements) | `instance-without-motive`, `abstract-terms` in `applications.elpi`; `implicit_motive.v` (the schemes of 6.3.3-6.3.4: booleans, pairs, lists; `add_0_r'`; a motive not found, `partial_motive`) |
 | 6.4.2 | elimination theorems recognised by their type, whatever their name | `elim-info` in `inductive.elpi` |
 | (end of 6.4.2) | rewriting: the thesis asks for a specific rule but gives none | `tr-rewrite` in `inductive-text.elpi`; the rewriting principles recognised by their type, `rewrite-info` in `inductive.elpi` |
 

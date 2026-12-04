@@ -41,4 +41,4 @@ Let `x : nat`{.var}. We prove `~ x < x`{.claim}.
         - Using *Morphisms.subrelation_proper*{.just} we get `forall (A : Type) (R' : Relation_Definitions.relation A) (m : A), Morphisms.Proper R' m -> forall R : Relation_Definitions.relation A, Init.Unconvertible (Relation_Definitions.relation A) R R' -> RelationClasses.subrelation R' R -> Morphisms.Proper R m`{.claim}.
 
     By *firstorder*{.just} we deduce `Basics.flip Basics.impl (~ x < x) ((x ?= x) <> Lt)`{.claim}.
-- By *lia*{.just} we deduce `~ x < x`{.claim}.
+- By *arith*{.just} we deduce `~ x < x`{.claim}.

@@ -118,13 +118,12 @@ extract-text Name D :-
 
 % [say-document D]: the document D printed: as plain text (no header, no
 % title, no markup: textformat.write-document-as untagged), or in Markdown
-% with its classes when the command has the attribute #[tags]; a file
-% is always written with them (cyp, the Typst writer and the gallery
-% read them)
+% with its classes when the command has the attribute #[tags] (read by
+% with-switches, switches.elpi); a file is always written with them (cyp,
+% the Typst writer and the gallery read them)
 pred say-document i:textformat.document.
 say-document D :-
-  attributes A, coq.parse-attributes A [att "tags" bool] Opts, !,
-  (if (std.mem! Opts (get-option "tags" tt)) (M = textformat.tagged) (M = textformat.untagged)),
+  (if (command-option "tags" tt) (M = textformat.tagged) (M = textformat.untagged)),
   textformat.write-document-as M D T, coq.say T.
 
 % The vocabulary of the writer in language L (the lexicon): every use of

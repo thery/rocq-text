@@ -45,7 +45,7 @@ constructor.
 
 The 77 English texts of `examples/` (the private ones excluded), written
 in two modes: default (`guarded`, `all`: the texts of `examples/`) and
-maximal (`PROOFTEXT_CONTRACTION=maximal`, `PROOFTEXT_ANNOTATION=thesis`).  prooftext
+maximal (`#[contraction="maximal", selection="thesis"]`).  prooftext
 writes in each header `by: tauto | congruence | lia | firstorder | auto`;
 each mode is also checked with that line removed (cyp's own default
 tactics only, `tauto`, `lia`, `nia`, `lra`), which leaves many more
@@ -229,7 +229,7 @@ the old ones in brackets):
 | calls of | calls | succeeded | largest success: splits, hypotheses | largest failure: splits, hypotheses |
 |---|---|---|---|---|
 | prooftext, default texts (`make all`) | 41 | 8 | 3, 2 (6, 3) | 1, 2 (7, 3) |
-| prooftext, direct translation (`PROOFTEXT_TRANSLATION=direct`) | 71 | 44 | 3, 4 (19, 3) | 9, 4 (36, 4) |
+| prooftext, direct translation (`#[translation="direct"]`) | 71 | 44 | 3, 4 (19, 3) | 9, 4 (36, 4) |
 | cyp on the 188 texts (`cyprun.sh`, English and languages) | 359 | 10 | 3, 2 (28, 6) | 9, 3 (42, 8) |
 | cyp on its examples (`cyp/gaps_regress.sh`) | 221 | 129 | 5, 8 (7, 19) | 0, 5 (4, 5) |
 | the probe (`t_lia`, `t_nia`, `t_simpl_lia`, `BARE=1`) | 2214 | 677 | 12, 5 (34, 7) | 9, 6 (34, 9) |

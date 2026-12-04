@@ -102,5 +102,5 @@ Let `n m p : nat`{.var}. We prove `n + (m + p) = n + m + p`{.claim}.
     We deduce `Basics.flip Basics.impl (0 + (m + p) = 0 + m + p) (m + p = 0 + m + p)`{.claim}.
 - By *lia*{.just} we have `forall n0 : nat, n0 + (m + p) = n0 + m + p <-> S n0 + (m + p) = S n0 + m + p`{.claim}.
 - Using *PeanoNat.Nat.bi_induction*{.just} we get `forall A : nat -> Prop, Morphisms.Proper (Morphisms.respectful eq iff) A -> A 0 -> (forall n0 : nat, A n0 <-> A (S n0)) -> forall n0 : nat, A n0`{.claim}.
-- By *lia*{.just} we deduce `forall n0 : nat, n0 + (m + p) = n0 + m + p`{.claim}.
+- By *arith*{.just} we deduce `forall n0 : nat, n0 + (m + p) = n0 + m + p`{.claim}.
 - In particular `n + (m + p) = n + m + p`{.claim}.

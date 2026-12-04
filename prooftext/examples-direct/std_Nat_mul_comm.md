@@ -84,5 +84,5 @@ Let `n m : nat`{.var}. We prove `n * m = m * n`{.claim}.
     By *congruence*{.just} we deduce `Basics.flip Basics.impl (0 * m = m * 0) (0 * m = 0)`{.claim}.
 - By *lia*{.just} we have `forall n0 : nat, n0 * m = m * n0 <-> S n0 * m = m * S n0`{.claim}.
 - Using *PeanoNat.Nat.bi_induction*{.just} we get `forall A : nat -> Prop, Morphisms.Proper (Morphisms.respectful eq iff) A -> A 0 -> (forall n0 : nat, A n0 <-> A (S n0)) -> forall n0 : nat, A n0`{.claim}.
-- By *lia*{.just} we deduce `forall n0 : nat, n0 * m = m * n0`{.claim}.
+- By *arith*{.just} we deduce `forall n0 : nat, n0 * m = m * n0`{.claim}.
 - In particular `n * m = m * n`{.claim}.

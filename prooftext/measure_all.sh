@@ -1,8 +1,11 @@
 #!/bin/sh
-# Regenerate every example with the mechanisms of PROOFTEXT_OFF switched off;
-# print one line per text: name, time, items, chars.  The texts are written
-# in a temporary copy of this directory: the committed ones are not touched.
-# A file that does not compile stops the script (exit 1).
+# Regenerate every example with the attributes ATTRIBUTES on each
+# ExtractText (e.g. 'off="args,motive"': mechanisms switched off, see
+# README.md, "Switches"); print one line per text: name, time, items,
+# chars.  The texts are written in a temporary copy of this directory: the
+# committed ones are not touched.  A file that does not compile stops the
+# script (exit 1).
+#   usage: sh measure_all.sh [ATTRIBUTES]
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/.." && pwd)
 # the current opam switch; OPAM_SWITCH (and OPAMROOT) choose another one
@@ -13,4 +16,6 @@ ln -s "$root/lexicon" "$tmp/lexicon"; ln -s "$root/textformat" "$tmp/textformat"
 mkdir "$tmp/prooftext"
 (cd "$here" && tar cf - --exclude=./cyp-check .) | (cd "$tmp/prooftext" && tar xf -)
 cd "$tmp/prooftext" || exit 2
-for v in paper lemmas inductive thesis stdlib elim_type; do sh measure.sh $v.v || exit 1; done
+files="paper lemmas inductive thesis stdlib elim_type"
+for v in $files; do sh add_attributes.sh "${1:-}" $v.v; done
+for v in $files; do sh measure.sh $v.v || exit 1; done

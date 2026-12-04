@@ -16,7 +16,7 @@ be read against its figure:
    `whnf` (`elpi/printing.elpi`);
 2. **contraction** (2.3, and its guarded form, 3.4.2, Fig. 3.11,
    `contract`): nested applications and series of abstractions are
-   merged.  The switch `contraction` (variable `PROOFTEXT_CONTRACTION`):
+   merged.  The switch `contraction` (attribute `contraction`):
    `none`, `maximal` (every contraction of 2.3) or `guarded` (only the
    contractions that drop a single annotation, so that no conversion step
    disappears); or, with the switch `selection`, the selection of
@@ -30,7 +30,7 @@ The forms that the thesis treats only in chapter 6 (eliminations,
 introductions, rewriting, `fix`) and `let`, `match`, casts are written by
 the direct writer; their subproofs come back to the stages.
 
-The direct translation (`PROOFTEXT_TRANSLATION=direct`, texts in
+The direct translation (`#[translation="direct"]`, texts in
 `examples-direct/`) writes a proof in one walk.  Its contraction of
 application steps (`applications.elpi`) is not the thesis's: a merge is
 kept when a tactic (`prooftext-guard-tactic`, `ExtractText.v`) proves the merged
@@ -62,7 +62,7 @@ z"), Fig. 3.13 (guarded contraction) `examples/Trans_Inv.md`.
 ## The selection of type annotations (thesis 4.3.1, Fig. 4.10)
 
 With the switch `selection` set to `thesis` (variable
-`PROOFTEXT_SELECTION=thesis`), the second stage is the thesis's selection
+`#[selection="thesis"]`), the second stage is the thesis's selection
 (`select`) instead of the contraction: it decides on the term which type
 expressions the text says, by five rewriting rules.  The first three
 (redundant type expressions, successive abstractions, successive

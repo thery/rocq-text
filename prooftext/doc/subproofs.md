@@ -2,8 +2,8 @@
 
 # The subproofs (thesis 4.3.2-4.3.3, `elpi/subproofs.elpi`)
 
-With the switch `naming` set to `all` (variable `PROOFTEXT_NAMING=all`) and
-the selection (`PROOFTEXT_SELECTION=thesis`; with another selection `naming`
+With the switch `naming` set to `all` (`#[naming="all"]`) and
+the selection (`#[selection="thesis"]`; with another selection `naming`
 is an error), the selected term goes through the two next steps of the
 thesis before it is written:
 
@@ -23,7 +23,7 @@ thesis before it is written:
    so that the proof reads as a list of facts.  The results under a named
    abstraction stay under it and are numbered after its name (P1.1); so
    are those of a case analysis or an induction inside an application.
-   With `shared` (`PROOFTEXT_NAMING=shared`, Fig. 4.17) a subproof whose type
+   With `shared` (`#[naming="shared"]`, Fig. 4.17) a subproof whose type
    a result in scope already proves is not proved again: that result is
    used.
 

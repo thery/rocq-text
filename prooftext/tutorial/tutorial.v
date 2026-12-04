@@ -66,9 +66,9 @@ ExtractText_partial.
 (* ------------------------------------------------------------------ *)
 (* 7. Switches *)
 
-(* Switches change how texts are written.  Each is set by an environment
-   variable (PROOFTEXT_CONTRACTION=none, ...), or its default is changed
-   in the file, as here; this lasts to the end of the file.
+(* Switches change how texts are written.  Each is an attribute of the
+   command, for this command only: #[contraction="none"] ExtractText foo.
+   Several are separated by commas: #[contraction="none", lang="fr"].
 
    By default (contraction guarded) an application of hypotheses is one
    step: "Applying f to a, we have B". *)
@@ -79,12 +79,7 @@ ExtractText imp_trans.
 
 (* With the contraction none, every function and argument is a step of
    its own. *)
-Elpi Accumulate prooftext.db lp:{{
-  :before "prooftext-switch"
-  prooftext-switch "contraction" "PROOFTEXT_CONTRACTION" "none" :- !.
-}}.
-
-ExtractText imp_trans.
+#[contraction="none"] ExtractText imp_trans.
 
 (* ------------------------------------------------------------------ *)
 (* 9. Arithmetic *)

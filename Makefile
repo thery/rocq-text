@@ -49,6 +49,8 @@ test-fast: all lint
 # test-fast, then the converter (on the proposal's texts too, ../coq_tmp) and
 # Typst (typst, qpdf); prooftext's example files compiled in place for them
 test: test-fast
+	# the texts with other switches (examples-NAME/) written afresh and compared
+	sh prooftext/variants_check.sh
 	$(MAKE) -C prooftext all
 	cd textformat && bash convert_check.sh
 	sh textformat/typst/check.sh

@@ -301,8 +301,9 @@ cyp: wrong, 3 steps, 1 condition(s) left for the Proof block: 1
 
 In the browser: step to section 8 of [tutorial.v](tutorial/tutorial.v).
 
-**Timing.**  With the environment variable `CYP_TIME` set, cyp prints the
-time spent on each condition (`cyp: time 2.1 1234 ms`).
+**Timing.**  With the attribute `#[time]` (`#[time] Cyp File "goals.md".`,
+or `cyp --time`), cyp prints the time spent on each condition
+(`cyp: time 2.1 1234 ms`).
 
 ## 9. Writing a text from a Rocq proof: prooftext
 

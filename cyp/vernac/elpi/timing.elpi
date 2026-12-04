@@ -1,15 +1,13 @@
 % Timing: with the attribute #[time] (Cyp File, Cyp Lemma, CypFile: the
-% program's option --time) or the environment variable CYP_TIME set, cyp
-% prints the time spent on each condition and how it was closed, the time
-% of each phase of a check, and at the end the slowest conditions.  It is
+% program's option --time), cyp prints the time spent on each condition
+% and how it was closed, the time of each phase of a check, and at the end
+% the slowest conditions.  It is
 % a measure only: nothing that cyp tries or decides depends on it.
 
 % [timing-on]: the times are printed
 pred timing-on.
 timing-on :- attributes A, std.mem A (attribute "time" _), !.
 timing-on :- attributes A, std.mem A (attribute "stats" _), !.
-% lint: known K8 R5
-timing-on :- getenv "CYP_TIME" (some _).
 
 % [timed Label P]: P, its time printed as that of Label when timing-on
 pred timed i:string, i:prop.

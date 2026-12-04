@@ -1,12 +1,13 @@
 % prooftext: the switches, the choices that change how a text is written.
 % (part of prooftext's writer; the files are loaded in the order of ExtractText.v)
 %
-% A switch has a name, an environment variable that sets it, a default
-% value (prooftext-switch in prooftext.db, ExtractText.v, where the default can be
+% A switch has a name, which is also the attribute of the command that sets
+% it (#[contraction="none"] ExtractText foo.), a default value
+% (prooftext-switch in prooftext.db, ExtractText.v, where the default can be
 % changed) and the values the writer knows (switch-values, below).  Its
-% value is the variable's, if the variable is set, else the default.  A
+% value is the attribute's, if the command has it, else the default.  A
 % value the writer does not know, an empty one included, is an error: a
-% misspelt PROOFTEXT_CONTRACTION=gaurded must not give the texts of another
+% misspelt #[contraction="gaurded"] must not give the texts of another
 % strategy without a word.  What each switch does, and when it is read:
 % ../README.md, "Switches".
 
@@ -34,13 +35,19 @@ switch-values "lang" Ls :-
   std.findall (write-role _ "let" _ _) Rs,
   std.map Rs (r\ l\ r = write-role l _ _ _) Ls.
 
-% [read-switch Name Value]: the value of the switch, from the environment
-% or the default
+% [command-option Name V]: the command has the attribute Name, of value V
+% (tt for #[tags]); [command-options Os]: the attributes parsed by
+% with-switches
+pred command-options o:list prop.
+pred command-option i:string, o:A.
+command-option Name V :- command-options Os, std.exists Os (o\ o = get-option Name V), !.
+
+% [read-switch Name Value]: the value of the switch, from the attribute
+% Name of the command or the default (with-switches gives the attributes)
 pred read-switch i:string, o:string.
-read-switch Name V :- prooftext-switch Name Var Default, !,
-  % lint: known K8 R5
-  (if (getenv Var (some S)) (known-value Name Var S, V = S)
-                            (known-value Name "its default" Default, V = Default)).
+read-switch Name V :- prooftext-switch Name Default, !,
+  (if (command-option Name S) (known-value Name "the attribute" S, V = S)
+                          (known-value Name "its default" Default, V = Default)).
 read-switch Name _ :- coq.error "prooftext: there is no switch" Name.
 
 % [known-value Name Origin V]: V is a value of the switch Name; Origin says
@@ -52,13 +59,19 @@ known-value Name Origin V :- switch-values Name Vs,
   coq.error {calc ("prooftext: the switch " ^ Name ^ " is set by " ^ Origin ^ " to \"" ^ V ^
     "\"; its values are " ^ Known)}.
 
-% [with-switches G]: G, with every switch read and checked once (the
-% words of a text look up the language thousands of times)
+% [with-switches G]: G, with the attributes of the command parsed (the
+% switches, #[off], #[tags]; an attribute not in this list is an error) and
+% every switch read and checked once (the words of a text look up the
+% language thousands of times).  Outside a command (Elpi Query, in the
+% tests) there are no attributes.
 pred with-switches i:prop.
 with-switches G :-
   std.findall (switch-values _ _) Ss,
   std.map Ss (s\ n\ sigma Vs\ s = switch-values n Vs) Names,
-  with-values-of Names G.
+  std.map Names (n\ a\ a = att n string) Atts,
+  (attributes A, ! ; A = []),
+  coq.parse-attributes A [att "tags" bool, att "off" string | Atts] Opts, !,
+  (command-options Opts :- !) => with-values-of Names G.
 
 % [with-values-of Names G]: G, with each switch of Names read once and its
 % value fixed by a clause
@@ -75,17 +88,17 @@ with-switch Name Origin V G :- known-value Name Origin V,
   (pi X\ switch Name X :- !, X = V) => G.
 
 % ------------------------------------------------------------------
-% Mechanisms switched off, for measurements: PROOFTEXT_OFF is a
+% Mechanisms switched off, for measurements: the attribute off is a
 % comma-separated list of explicit, args, motive, tactics, thatis (doc/generic-mechanisms.md,
-% "Inferable arguments, tactics, unfolding").  An unknown name is an error.
+% "Inferable arguments, tactics, unfolding"; #[off="args,motive"] ExtractText foo.).
+% An unknown name is an error.
 pred off i:string.
-% lint: known K8 R5
-off M :- getenv "PROOFTEXT_OFF" (some S), rex.split "," S L,
+off M :- command-option "off" S, rex.split "," S L,
   std.forall L known-mechanism, std.mem! L M.
 
-% [known-mechanism M]: M is a mechanism that PROOFTEXT_OFF may name; an error
+% [known-mechanism M]: M is a mechanism that the attribute off may name; an error
 % for any other name
 pred known-mechanism i:string.
 known-mechanism M :- std.mem! ["explicit", "args", "motive", "tactics", "thatis"] M, !.
-known-mechanism M :- coq.error {calc ("prooftext: PROOFTEXT_OFF names \"" ^ M ^
+known-mechanism M :- coq.error {calc ("prooftext: the attribute off names \"" ^ M ^
   "\"; the mechanisms are explicit, args, motive, tactics, thatis")}.
