@@ -129,6 +129,7 @@ ends-sentence S :- stop-regexp M, rex.match {calc ("^.*" ^ M ^ "$")} {sentence-e
 % names at its end (a justification after its sentence: `C`{.claim}.
 % *lia*{.just})
 pred sentence-end i:string, o:string.
+% lint: allow R2 -- the reader of the input text: the justifications *X*{.just} at the end of a sentence
 sentence-end S T :- rex.replace "\\( *[*][^*]+[*]{[.][A-Za-z]+}\\)+$" "" {flat {strip S}} T0, strip T0 T.
 
 % [starts-lower S], [starts-capital S]: S starts with a lower-case, an

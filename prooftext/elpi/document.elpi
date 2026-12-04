@@ -15,6 +15,7 @@ top-run Acc (fun N A F) Ty Stmt L :- not (statement-stops-at Ty N A), !,
   (if (Ty = prod _ _ B) true (whnf Ty (prod _ _ B) ; B = (_\ Ty))),
   abstraction-binder-kind A B K,
   pi x\ (decl x N1 A, ctx-name Id) => top-run [b K Id FA|Acc] (F x) (B x) Stmt L.
+% lint: allow R6 -- the end of the recursion on the abstractions of the statement, not a fallback
 top-run Acc Body Ty0 Stmt L :-
   std.rev Acc Bs, beta-ty Ty0 Ty, formula rclaim Ty FT,
   statement Bs Ss, sentence [wd "we-prove", FT, tx "."] WP, std.append Ss [WP] Ss1,

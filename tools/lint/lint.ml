@@ -12,7 +12,13 @@
      lint: allow <rule> -- <reason>        (same line or the line before)
      lint: allow-file <rule> -- <reason>   (the whole file)
    in a comment of the language (% Elpi, # shell, (* *) OCaml).  An
-   annotation without a reason is itself reported. *)
+   annotation without a reason is itself reported.
+
+   A site that is ad hoc, but whose general fix is not done yet, is marked
+     lint: known <id> <rule>                (same line or the line before)
+   <id> an entry of KNOWN.md (K1, K2, ..), which says why the site is ad
+   hoc and what the general fix is.  These hits are not listed and do not
+   fail; a last line counts them per entry. *)
 
 open Elpi_util
 open Elpi_parser
@@ -87,12 +93,23 @@ type hit = { file : string; line : int; rule : string; msg : string }
 let hits : hit list ref = ref []
 let report file line rule msg = hits := { file; line; rule; msg } :: !hits
 
-(* annotations of a file: (line, rule) for allow, rule for allow-file *)
+(* annotations of a file: (line, rule) for allow, rule for allow-file;
+   (line, rule) -> id for known *)
 let annot_re = Str.regexp "lint: *\\(allow\\|allow-file\\) +\\([A-Za-z0-9,]+\\)\\(.*\\)"
+let known_re = Str.regexp "lint: *known +\\(K[0-9]+\\) +\\([A-Za-z0-9,]+\\)"
+
+type verdict = Allowed | Known of string | Reported
 
 let annotations file lines =
-  let line_allow = Hashtbl.create 7 and file_allow = Hashtbl.create 7 in
+  let line_allow = Hashtbl.create 7 and file_allow = Hashtbl.create 7
+  and line_known = Hashtbl.create 7 in
   Array.iteri (fun i l ->
+    match Str.search_forward known_re l 0 with
+    | _ ->
+      let id = Str.matched_group 1 l in
+      List.iter (fun r -> Hashtbl.replace line_known (i + 1, r) id)
+        (String.split_on_char ',' (Str.matched_group 2 l))
+    | exception Not_found ->
     match Str.search_forward annot_re l 0 with
     | exception Not_found -> ()
     | _ ->
@@ -108,9 +125,14 @@ let annotations file lines =
           else Hashtbl.replace file_allow r ())
           (String.split_on_char ',' rs)) lines;
   fun line rule ->
-    Hashtbl.mem file_allow rule
-    || Hashtbl.mem line_allow (line, rule)
-    || Hashtbl.mem line_allow (line - 1, rule)
+    if Hashtbl.mem file_allow rule
+       || Hashtbl.mem line_allow (line, rule)
+       || Hashtbl.mem line_allow (line - 1, rule) then Allowed
+    else match Hashtbl.find_opt line_known (line, rule) with
+      | Some id -> Known id
+      | None -> match Hashtbl.find_opt line_known (line - 1, rule) with
+        | Some id -> Known id
+        | None -> Reported
 
 (* ------------------------------------------------------------------ *)
 (* Elpi AST helpers *)
@@ -499,10 +521,17 @@ let () =
   let printers = derived_printers elpi in
   r1 printers elpi;
   List.iter (fun (f, cs) -> r6 printers f cs) elpi;
-  let hs = List.filter (fun h ->
-    (h.rule = "annotation" || h.rule = "parse" || on h.rule)
-    && not (match Hashtbl.find_opt allowed h.file with
-            | Some a -> a h.line h.rule | None -> false)) !hits in
+  let verdict h = match Hashtbl.find_opt allowed h.file with
+    | Some a -> a h.line h.rule | None -> Reported in
+  let hs = List.filter (fun h -> h.rule = "annotation" || h.rule = "parse" || on h.rule) !hits in
   let hs = List.sort_uniq (fun a b -> compare (a.file, a.line, a.rule, a.msg) (b.file, b.line, b.rule, b.msg)) hs in
-  List.iter (fun h -> Printf.printf "%s:%d: %s: %s\n" h.file h.line h.rule h.msg) hs;
-  exit (if hs = [] then 0 else 1)
+  let shown = List.filter (fun h -> verdict h = Reported) hs in
+  List.iter (fun h -> Printf.printf "%s:%d: %s: %s\n" h.file h.line h.rule h.msg) shown;
+  let known = List.filter_map (fun h -> match verdict h with Known id -> Some id | _ -> None) hs in
+  if known <> [] then begin
+    let ids = List.sort_uniq compare known in
+    Printf.printf "known (tools/lint/KNOWN.md): %d hit(s): %s\n" (List.length known)
+      (String.concat ", " (List.map (fun id ->
+         Printf.sprintf "%s %d" id (List.length (List.filter (( = ) id) known))) ids))
+  end;
+  exit (if shown = [] then 0 else 1)

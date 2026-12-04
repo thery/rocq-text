@@ -64,6 +64,7 @@ tr-p T _ _ P :- open-goal T P, !.
 tr-p T _ _ P :- tactic-step T P, !.
 % (the staged translation, staged.elpi)
 tr-p T Ctx Path P :- staged-mode, not (is-direct-only T), !, staged-text T Ctx Path P.
+% lint: allow R6 -- tr-p: the tactics and the staged translation tried first, then the rules of tr-root (documented above), not a fallback
 tr-p T Ctx Path P :- tr-root T Ctx Path P.
 
 % the whole proof (no tactic is tried on it): the body of the theorem,
@@ -79,6 +80,7 @@ tr-root T _ _ P :- open-goal T P, !.
 tr-root T Ctx Path P :- staged-mode, not (is-direct-only T), !, staged-text T Ctx Path P.
 tr-root T Ctx Path P :- tr.aux T Ctx Path P, !.
 tr-root T _ _ P :- unchanged T P, !.
+% lint: allow R6 -- a term that no rule translates is written as a term, marked "not translated" in the text: visible, not hidden
 tr-root T _ _ P :- pp T S,
   conclusion-only [wd "the-term", untagged S, tx "(", wd "not-translated", tx ")"] P.
 

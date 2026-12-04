@@ -154,6 +154,7 @@ extract-goal Lemma S NB NH (goal Ctx _ Ty _ _) [] :-
 % existential variable left by a formula that a later step would fix) as _
 pred extract-print i:term, o:string.
 extract-print T S :- (@ppall! => coq.term->string T S0),
+  % lint: known K2 R1,R7
   rex.replace "[?][A-Za-z_][A-Za-z0-9_']*\\(@{[^}]*}\\)?" "_" S0 S.
 pred extract-binder i:list prop, i:prop, o:string.
 extract-binder _Ctx (decl _ N T) S :- !, coq.name->id N Id,

@@ -6,6 +6,8 @@ From elpi Require Import elpi.
 From Lexicon Extra Dependency "lexicon.elpi" as lex_core.
 From TextFormat Extra Dependency "header.elpi" as pt_header.
 From TextFormat Extra Dependency "document.elpi" as pt_document.
+From TextFormat Extra Dependency "ident-table.elpi" as pt_ident_table.
+From TextFormat Extra Dependency "ident.elpi" as pt_ident.
 From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
 From TextFormat Extra Dependency "tree.elpi" as pt_tree.
 From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
@@ -13,7 +15,7 @@ From TextFormat Extra Dependency "names.elpi" as pt_names.
 From TextFormat Extra Dependency "tactics.elpi" as pt_tactics.
 
 Elpi Command textformat_check.
-Elpi Accumulate File lex_core pt_header pt_document pt_formulas pt_names pt_tactics.
+Elpi Accumulate File lex_core pt_header pt_document pt_ident_table pt_ident pt_formulas pt_names pt_tactics.
 Elpi Accumulate lp:{{
   pred expect i:string, i:string, i:string.
   expect What Got Wanted :- if (Got = Wanted) (coq.say What ": ok")
@@ -21,6 +23,7 @@ Elpi Accumulate lp:{{
   main [] :-
     textformat.formula rhyp "A /\\ B" F, expect "formula" F "`A /\\ B`{.hyp}",
     textformat.role-tag R "claim", !, expect "tag claim" {std.any->string R} "rclaim",
+    % lint: allow R3 -- test data: a name in a justification
     textformat.justification-name "Nat.add_comm" JN, expect "justification name" JN "*Nat.add_comm*{.just}",
     (textformat.is-justification "*by lia*", ! ; coq.error "is-justification" "*by lia*"),
     textformat.step-number "" 2 SN1, expect "step number 2" SN1 "2",
@@ -31,6 +34,15 @@ Elpi Accumulate lp:{{
     textformat.header-lang [] HL2, expect "no lang" HL2 "en",
     textformat.fresh-name ["h", "h0"] "h" N1, expect "fresh h" N1 "h1",
     textformat.fresh-name ["h"] "x" N2, expect "fresh x" N2 "x",
+    % identifiers follow Rocq's lexer (ident.elpi): Unicode letters and
+    % subscripts are in, symbols out
+    % lint: allow R3 -- test data: a qualified identifier
+    (textformat.is-ident "α₁", textformat.is-qualid "Nat.x'", coq.say "identifier α₁: ok" ;
+     coq.error "α₁ and Nat.x' are identifiers"),
+    (not (textformat.is-ident "∀"), not (textformat.is-ident "x≤y"), not (textformat.is-ident "₁x"),
+     coq.say "no identifier ∀, x≤y, ₁x: ok" ; coq.error "∀, x≤y and ₁x are no identifiers"),
+    textformat.formula-name " (α₁) ≤ 1" (some FN) FR, expect "formula name α₁" FN "α₁", expect "after the name" FR " ≤ 1",
+    textformat.char-prefix "αβγ" 2 CP, expect "two characters" CP "αβ",
     textformat.unknown-tactics ["lia", "omega"] U, expect "unknown tactics" {std.any->string U} "[omega]",
     textformat.lang-fields "fr" LF, textformat.lang-fields "en" LE,
     textformat.by-field ["tauto", "lia"] By,
@@ -84,7 +96,7 @@ From Lexicon Extra Dependency "lang_en.elpi" as lex_en.
 From Lexicon Extra Dependency "lang_fr.elpi" as lex_fr.
 
 Elpi Command textformat_check_typst.
-Elpi Accumulate File lex_core lex_en lex_fr pt_header pt_document pt_formulas pt_tree pt_nodes pt_checked
+Elpi Accumulate File lex_core lex_en lex_fr pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes pt_checked
   pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
 Elpi Accumulate lp:{{
   pred expect i:string, i:string, i:string.
@@ -118,7 +130,7 @@ Elpi textformat_check_typst.
    mixed; the justifications *X*{.just}; the remarks; each error of the
    reader, at its node and its line. *)
 Elpi Command textformat_check_tree.
-Elpi Accumulate File lex_core pt_header pt_document pt_formulas pt_tree pt_nodes.
+Elpi Accumulate File lex_core pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes.
 Elpi Accumulate lp:{{
   pred expect-term i:string, i:A, i:A.
   expect-term What Got Wanted :- if (Got = Wanted) (coq.say What ": ok")
@@ -159,6 +171,7 @@ Elpi Accumulate lp:{{
     expect-term "structured, closing paragraph" S1
       ["0: P /\\ P", "1: P /\\ Q x", "1.1: P", "1.2: Q x", "2: P /\\ P"],
     textformat.node-children "0" T1 [pr _ N1 | _], textformat.node-parts N1 Ps1,
+    % lint: allow R3 -- test data: a name in a justification
     textformat.justification-names Ps1 J1, expect-term "justifications" J1 ["q", "Nat.add_comm"],
     textformat.hypothesis-names Ps1 H1, expect-term "hypotheses" H1 ["h1"],
     textformat.variable-names Ps1 V1, expect-term "variables" V1 ["x"],
@@ -241,17 +254,19 @@ Elpi textformat_check_tree.
    the corelib links to its documentation, a tactic does not; the
    legend, in the language of the text. *)
 Elpi Command textformat_check_links.
-Elpi Accumulate File lex_core lex_en lex_fr pt_header pt_document pt_formulas pt_tree pt_nodes pt_checked
+Elpi Accumulate File lex_core lex_en lex_fr pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes pt_checked
   pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
 Elpi Accumulate lp:{{
   % [expect-in What Text Part]: Part is in Text (Part read as a regexp
   % of rex: its dots match any character)
   pred expect-in i:string, i:string, i:string.
   expect-in What Text Part :-
+    % lint: allow R1 -- a test: the written text contains the expected part
     if (rex.split Part Text [_, _ | _]) (coq.say What ": ok")
       (coq.error What ": no" Part "in" Text).
   pred expect-not-in i:string, i:string, i:string.
   expect-not-in What Text Part :-
+    % lint: allow R1 -- a test: the written text does not contain the part
     if (rex.split Part Text [_, _ | _]) (coq.error What ":" Part "in" Text)
       (coq.say What ": ok").
   main [] :-
@@ -289,21 +304,28 @@ Elpi textformat_check_links.
    the nodes, each with the status of its node (todo before ko here); a
    checked list item, its closing paragraph after its sub-item. *)
 Elpi Command textformat_check_typst_tree.
-Elpi Accumulate File lex_core lex_en pt_header pt_document pt_formulas pt_tree pt_nodes pt_checked
+Elpi Accumulate File lex_core lex_en pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes pt_checked
   pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
 Elpi Accumulate lp:{{
   pred expect-in i:string, i:string, i:string.
   expect-in What Text Part :-
+    % lint: allow R1 -- a test: the written text contains the expected part
     if (rex.split Part Text [_, _ | _]) (coq.say What ": ok")
       (coq.error What ": no" Part "in" Text).
   main [] :-
     rex.split "\n" {std.string.concat "\n" [
       "# free", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "✅ Let `A : Prop`{.var}. Assume `A`{.hyp} (a). We prove `A`{.claim}.", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "[🔶 **[1]** We have `A`{.claim} (P)]{.p} and [❌ by *P*{.just} `A`{.claim}]{.p}.", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "<details><summary>left: A</summary></details>", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "<details><summary>not proved: A</summary></details>", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "- ✅ Assume `A`{.hyp} (b).", "  - ✅ We have `A`{.claim}.", "",
+      % lint: allow R2 -- test input: a checked text read by the reader
       "  Hence `A`{.claim}."]} Lines,
     textformat.lines-tree Lines T,
     textformat.write-typst-tree textformat.code T Text,
@@ -323,11 +345,12 @@ Elpi textformat_check_typst_tree.
    a text with a goal.  The fixed justifications, match and induction,
    are no tactics. *)
 Elpi Command textformat_check_goals.
-Elpi Accumulate File lex_core lex_en pt_header pt_document pt_formulas pt_tree pt_nodes pt_checked
+Elpi Accumulate File lex_core lex_en pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes pt_checked
   pt_tactics pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
 Elpi Accumulate lp:{{
   pred expect-in i:string, i:string, i:string.
   expect-in What Text Part :-
+    % lint: allow R1 -- a test: the written text contains the expected part
     if (rex.split Part Text [_, _ | _]) (coq.say What ": ok")
       (coq.error What ": no" Part "in" Text).
   main [] :-
@@ -335,8 +358,11 @@ Elpi Accumulate lp:{{
     (R = rgoal, coq.say "tag goal: ok" ; coq.error "tag goal gives" R),
     rex.split "\n" {std.string.concat "\n" [
       "# partial", "",
+      % lint: allow R2 -- test input: a text read by the reader
       "Let `A : Prop`{.var}. Assume `A`{.hyp} (a). We prove `A /\\ A`{.claim}.", "",
+      % lint: allow R2 -- test input: a text read by the reader
       "- Prove `A`{.goal} (g).",
+      % lint: allow R2 -- test input: a text read by the reader
       "- By *g*{.just} we have `A /\\ A`{.claim}."]} Lines,
     textformat.lines-tree Lines T,
     T = textformat.proof-text _ _ Top,
@@ -361,9 +387,13 @@ Elpi textformat_check_goals.
 (* A lemma of the stdlib, in a module (Nat) of its file (PeanoNat) *)
 From Stdlib Require Import Arith.
 Elpi Command textformat_check_stdlib_links.
-Elpi Accumulate File lex_core pt_links.
+Elpi Accumulate File lex_core pt_ident_table pt_ident pt_links.
 Elpi Accumulate lp:{{
   main [] :-
+    textformat.text-pieces "α₁ ≤ β by h4, ∀x" TP,
+    if (TP = [textformat.word "α₁", textformat.other " ", textformat.other "≤", textformat.other " ", textformat.word "β", textformat.other " ", textformat.word "by", textformat.other " ", textformat.word "h4", textformat.other ", ", textformat.other "∀x"])
+      (coq.say "words of a text: ok") (coq.error "words of a text:" TP),
+    % lint: allow R3 -- test data: the name whose documentation link is tested
     textformat.documentation-url "Nat.lt_eq_cases" Url,
     if (Url = "https://rocq-prover.org/stdlib/Stdlib.Arith.PeanoNat.html#Nat.lt_eq_cases")
       (coq.say "documentation of Nat.lt_eq_cases: ok")

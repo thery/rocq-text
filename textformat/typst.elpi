@@ -95,6 +95,7 @@ write-typst D Text :- write-typst-in maths D Text.
 pred write-typst-in i:formula-style, i:textformat.document, o:string.
 write-typst-in Style D Text :-
   textformat.write-document D Markdown,
+  % lint: known K7 R1
   rex.split "\n" Markdown Lines,
   textformat.lines-tree Lines T,
   write-typst-tree Style T Text.
@@ -468,6 +469,7 @@ maths-or-code _ Formula Shown :- textformat.typst-string Formula Shown.
 % Typst for a file .typ, Markdown otherwise
 pred write-as i:string, i:textformat.document, o:string.
 write-as File D Text :- rex.match ".*[.]typ$" File, !, write-typst D Text.
+% lint: allow R6 -- the format chosen by the file name: Typst for .typ, Markdown for any other file (documented above)
 write-as _ D Text :- textformat.write-document D Text.
 
 }

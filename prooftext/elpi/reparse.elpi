@@ -132,6 +132,7 @@ node-at I [_|L] A :- node-at I L A.
 
 pred ppf i:term, o:string.
 ppf T S :- off "explicit", !, pp T S.
+% lint: allow R6 -- the normal path; the clause before is the switch PROOFTEXT_OFF=explicit for measurements
 ppf T S :- droppable T D N, ints 0 N All,
   std.filter All (i\ not (std.mem! D i)) Keep,
   if (Keep = []) (pp T S) (pp-keep T Keep S).
@@ -142,12 +143,14 @@ pp-keep T Keep S :- nodes 0 T _ Ns,
   std.map Keep (k\ p\ sigma A\ node-at k Ns A, p = pr k A) KA,
   pp T S0, placeholder-prefix S0 "ph" P,
   pp-ph P KA [] T S, !.
+% lint: known K1 R6
 pp-keep T _ S :- (@ppall! => pp T S).
 
 % [placeholder-prefix S P0 P]: P0 followed by as few "_" as needed so that
 % it does not occur in S (the printing of the formula): the placeholders
 % P ^ K ^ "q" then clash with no name of the formula
 pred placeholder-prefix i:string, i:string, o:string.
+% lint: known K1 R1
 placeholder-prefix S P P :- not (rex.match {calc (".*" ^ P)} S), !.
 placeholder-prefix S P0 P :- placeholder-prefix S {calc (P0 ^ "_")} P.
 
@@ -173,8 +176,10 @@ pp-ph P [] Acc T S :-
 % an application written in full
 pred explicit-app i:term, o:string.
 explicit-app (app [H|As]) S :-
+  % lint: known K1 R1
   pp H SH0, (if (rex.match "^@.*" SH0) (SH = SH0) (SH is "@" ^ SH0)),
   std.map As (a\ s\ sigma Sa\ ppf a Sa,
+    % lint: known K1 R1
     if (rex.match "^[A-Za-z0-9_.']*$" Sa) (s = Sa) (s is "(" ^ Sa ^ ")")) SAs,
   std.string.concat " " SAs SA, S is "(" ^ SH ^ " " ^ SA ^ ")".
 

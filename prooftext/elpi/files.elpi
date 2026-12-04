@@ -14,6 +14,8 @@ accumulate "Lexicon/lang_ko".
 accumulate "Lexicon/lang_la".
 accumulate "TextFormat/header".
 accumulate "TextFormat/document".
+accumulate "TextFormat/ident-table".
+accumulate "TextFormat/ident".
 accumulate "TextFormat/formulas".
 accumulate "TextFormat/tree".
 accumulate "TextFormat/nodes".

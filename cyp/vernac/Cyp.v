@@ -146,6 +146,8 @@ From Lexicon Extra Dependency "lexicon.elpi" as lexicon.
    names.elpi gives the names H1, H2, ... of unnamed hypotheses) *)
 From TextFormat Extra Dependency "header.elpi" as pt_header.
 From TextFormat Extra Dependency "document.elpi" as pt_document.
+From TextFormat Extra Dependency "ident-table.elpi" as pt_ident_table.
+From TextFormat Extra Dependency "ident.elpi" as pt_ident.
 From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
 From TextFormat Extra Dependency "tactics.elpi" as pt_tactics.
 (* the files of the commands CypFile, Cyp, CypQed, CypTermStats, in their
@@ -184,7 +186,7 @@ From CypV Extra Dependency "elpi/files.elpi" as cyp_files.
 Elpi Command CypJustification.
 Elpi Accumulate Db cyp.db.
 Elpi Accumulate File lexicon.
-Elpi Accumulate File pt_header pt_document pt_formulas.
+Elpi Accumulate File pt_header pt_document pt_ident_table pt_ident pt_formulas.
 Elpi Accumulate lp:{{
   main [str W0, str ":=", str "rules"] :- !,
     word-of W0 W,

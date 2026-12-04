@@ -152,6 +152,7 @@ tr-elim1 C R Tau Maj Ns Cis Path (prf LM (some (with-closing [H] LC [[wd "have",
 
 tr-elim2 C R Tau _ _ [] _ _ P :- !,
   formula rclaim Tau F, conclusion-only [wd "no-element" | {std.append {elim-type-rule C R ff ff} [tx ",", wd "so", F]}] P.
+% lint: allow R6 -- the general case after the case of no constructor ([]), not a fallback
 tr-elim2 C R Tau Fin On Ns Cis Path P :-
   formula rclaim Tau F, untagged-formula Tau U, recursive Cis Rec, how Rec How,
   % the object eliminated: a variable is named as a justification

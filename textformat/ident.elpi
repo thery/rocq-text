@@ -1,0 +1,80 @@
+% textformat: the identifiers of Rocq in a text, and the characters of a
+% UTF-8 string.  An identifier follows Rocq's lexer: a first character
+% that can start one (a letter, _), then characters that can follow
+% (letters, digits, _, ', subscripts): α₁, x', é are identifiers, ∀ and
+% ≤ are not.  The classes are in ident-table.elpi (load it before this
+% file), generated from Rocq's own classification.  Strings are bytes in
+% Elpi: a character is decoded from its UTF-8 bytes.
+
+namespace textformat {
+
+% [utf8-char S I C J]: the character at byte I of S, of code point C,
+% ends before byte J.  Fails at the end of S and on a byte that starts no
+% UTF-8 character
+pred utf8-char i:string, i:int, o:int, o:int.
+utf8-char S I C J :-
+  I < size S, utf8-byte S I B,
+  utf8-lead B N C0, J is I + N, J =< size S,
+  utf8-continuation S {calc (I + 1)} J C0 C.
+
+% [utf8-byte S I B]: the byte I of S
+pred utf8-byte i:string, i:int, o:int.
+utf8-byte S I B :- B is rhc (substring S I 1).
+
+% [utf8-lead B N C]: B is the first byte of a character of N bytes, whose
+% bits for the code point are C
+pred utf8-lead i:int, o:int, o:int.
+utf8-lead B 1 B :- B < 128, !.
+utf8-lead B 2 C :- B >= 192, B < 224, !, C is B - 192.
+utf8-lead B 3 C :- B >= 224, B < 240, !, C is B - 224.
+utf8-lead B 4 C :- B >= 240, B < 248, C is B - 240.
+
+% [utf8-continuation S I J A C]: the bytes I..J-1 of S are continuation
+% bytes (10xxxxxx), whose bits follow A in the code point C
+pred utf8-continuation i:string, i:int, i:int, i:int, o:int.
+utf8-continuation _ J J C C :- !.
+utf8-continuation S I J A C :-
+  utf8-byte S I B, B >= 128, B < 192,
+  A1 is A * 64 + B - 128,
+  utf8-continuation S {calc (I + 1)} J A1 C.
+
+% [char-prefix S N P]: the first N characters of S (S if it has fewer); a
+% byte that starts no UTF-8 character counts as one character
+pred char-prefix i:string, i:int, o:string.
+char-prefix S N P :- char-end S 0 N J, P is substring S 0 J.
+
+pred char-end i:string, i:int, i:int, o:int.
+char-end _ I 0 I :- !.
+char-end S I _ I :- I >= size S, !.
+char-end S I N J :-
+  (utf8-char S I _ I1, ! ; I1 is I + 1),
+  N1 is N - 1, char-end S I1 N1 J.
+
+% [ident-char-kind C K]: the code point C can start an identifier (K =
+% initial) or only follow in one (trailing)
+pred ident-char-kind i:int, o:ident-kind.
+ident-char-kind C K :- ident-char {calc (C div 256)} Lo Hi K, Lo =< C, C =< Hi, !.
+
+% [ident-end S I J]: an identifier of S starts at byte I and ends before
+% byte J (the longest one)
+pred ident-end i:string, i:int, o:int.
+ident-end S I J :- utf8-char S I C I1, ident-char-kind C initial, ident-rest S I1 J.
+
+pred ident-rest i:string, i:int, o:int.
+ident-rest S I J :- utf8-char S I C I1, ident-char-kind C _, !, ident-rest S I1 J.
+ident-rest _ I I.
+
+% [is-ident S]: S is an identifier: h4, x', α₁
+pred is-ident i:string.
+is-ident S :- ident-end S 0 J, J is size S.
+
+% [is-qualid S]: S is an identifier, possibly qualified: Nat.add_comm,
+% Corelib.Init.Logic.conj
+pred is-qualid i:string.
+is-qualid S :- ident-end S 0 J, qualid-rest S J.
+
+pred qualid-rest i:string, i:int.
+qualid-rest S J :- J is size S, !.
+qualid-rest S J :- "." is substring S J 1, ident-end S {calc (J + 1)} K, qualid-rest S K.
+
+}

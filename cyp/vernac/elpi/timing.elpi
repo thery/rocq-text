@@ -8,6 +8,7 @@
 pred timing-on.
 timing-on :- attributes A, std.mem A (attribute "time" _), !.
 timing-on :- attributes A, std.mem A (attribute "stats" _), !.
+% lint: known K8 R5
 timing-on :- getenv "CYP_TIME" (some _).
 
 % [timed Label P]: P, its time printed as that of Label when timing-on
@@ -40,6 +41,7 @@ pred head-name i:term, o:string.
 head-name (global GR) S :- !, coq.gref->id GR S.
 head-name (pglobal GR _) S :- !, coq.gref->id GR S.
 head-name (app [H | _]) S :- !, head-name H S.
+% lint: allow R6 -- the name shown in a message for a head that is no constant: its printing
 head-name T S :- coq.term->string T S.
 
 % [ltac-how N How]: the name of a default tactic of cyp.db (an Ltac name)

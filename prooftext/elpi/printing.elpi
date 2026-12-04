@@ -32,6 +32,7 @@ pred pp i:term, o:string.
 pp T0 S :-
   away-from-context T0 T,
   (@ppwidth! 100000 => coq.term->string T S0),
+  % lint: allow R1 -- pp prints on one line: Rocq's printer breaks long lines, the spaces are normalised
   rex.replace "[\n ]+" " " S0 S.
 
 % [rename Used T T1]: T with its bound names that are in Used renamed

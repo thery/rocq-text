@@ -14,13 +14,15 @@ From TextFormat Extra Dependency "typst.elpi" as pt_typst.
 From Lexicon Extra Dependency "lexicon.elpi" as lex_core.
 From TextFormat Extra Dependency "header.elpi" as pt_header.
 From TextFormat Extra Dependency "document.elpi" as pt_document.
+From TextFormat Extra Dependency "ident-table.elpi" as pt_ident_table.
+From TextFormat Extra Dependency "ident.elpi" as pt_ident.
 From TextFormat Extra Dependency "formulas.elpi" as pt_formulas.
 From TextFormat Extra Dependency "tree.elpi" as pt_tree.
 From TextFormat Extra Dependency "nodes.elpi" as pt_nodes.
 From TextFormat Extra Dependency "checked.elpi" as pt_checked.
 
 Elpi Command textformat_check_maths.
-Elpi Accumulate File lex_core pt_header pt_document pt_formulas pt_tree pt_nodes pt_checked
+Elpi Accumulate File lex_core pt_header pt_document pt_ident_table pt_ident pt_formulas pt_tree pt_nodes pt_checked
   pt_maths_table pt_maths pt_maths_typst pt_links pt_typst.
 Elpi Accumulate lp:{{
   % [formula Scope Declarations F Wanted]: F gives the code Wanted

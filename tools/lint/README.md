@@ -11,7 +11,7 @@ magic offsets). It reports places to look at; a hit is not always a bug.
     tools/lint/_build/default/lint.exe -rules R1,R6 PATH...
 
 Output: `file:line: rule: message`, exit status 1 when there is a hit.
-`make lint` is not part of `make test` yet.
+`make lint` is part of `make test` and `make test-fast`.
 
 ## Rules
 
@@ -44,6 +44,16 @@ or for a whole file (a notation table, a reader):
     % lint: allow-file R3 -- a table of notations
 
 An annotation without a reason is reported. The tool has no list of files.
+
+## Known ad hoc sites
+
+A site that is ad hoc, but whose general fix is not done yet (big, or a
+design decision), is listed in [KNOWN.md](KNOWN.md) and marked
+
+    % lint: known K1 R1
+
+(the entry, then the rules). These hits are not listed one by one and do
+not fail; the last line of the output counts them per entry.
 
 ## Build
 

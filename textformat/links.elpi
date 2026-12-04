@@ -64,7 +64,7 @@ pred name-url o:string, o:string.
 % Rocq locates identifiers only).
 pred documentation-url i:string, o:string.
 documentation-url Name Url :-
-  rex.match "^[A-Za-z_][A-Za-z0-9_']*\\([.][A-Za-z_][A-Za-z0-9_']*\\)*$" Name,
+  is-qualid Name,
   std.mem {coq.locate-all Name} (loc-gref GR), !,
   coq.gref->path GR Path,
   Path = [Root | _], library-documentation Root Base, !,
@@ -91,8 +91,8 @@ type other string -> text-piece.     % the rest: spaces, punctuation, other word
 % [text-pieces Text Pieces]: Text cut into its words and the rest.  A
 % run is the text between two separators (ASCII spaces and punctuation
 % marks but _ ' .); a run, its final dots left out, is a word when it
-% has the form of a (qualified) Rocq name: Nat.add_succ_r, h4, IHn, x'.
-% A name glued to other characters (réécrit, 由h4) is not a word
+% has the form of a (qualified) Rocq name (is-qualid): Nat.add_succ_r, h4,
+% IHn, x', α₁, réécrit.  A name glued to a symbol (h4≤x, ∀x) is not a word
 pred text-pieces i:string, o:list text-piece.
 text-pieces "" [] :- !.
 text-pieces Text [other S | Ps] :-
@@ -100,7 +100,7 @@ text-pieces Text [other S | Ps] :-
 text-pieces Text Pieces :-
   leading "[^" Text Run,
   rex.replace "[.]*$" "" Run W,
-  rex.match "^[A-Za-z_][A-Za-z0-9_']*\\([.][A-Za-z_][A-Za-z0-9_']*\\)*$" W, !,
+  is-qualid W, !,
   after W Run Dots,
   (if (Dots = "") (Pieces = [word W | Ps]) (Pieces = [word W, other Dots | Ps])),
   text-pieces {after Run Text} Ps.

@@ -12,6 +12,8 @@
 % Proof block (status todo), after it; the message of the checker, in a
 % folded block below the item (read back, a continuation line, so at the
 % end of the step's text).
+%
+% lint: allow-file R2 -- the reader of the checked text format: the marks and messages of a .checked.md file read back (its regexps read that format)
 
 namespace textformat {
 

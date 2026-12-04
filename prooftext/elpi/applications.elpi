@@ -44,6 +44,7 @@ tr-app H Args Path P :-
             tr-elim2 C EN Tau Fin none Ns Cis Path P0))))),
   apply-rest T1 P0 Rest1 Path P.
 % introduction theorems
+% lint: allow R6 -- a case of tr-app guarded by intro-info (and later clauses follow), not a fallback
 tr-app H Args Path P :-
   intro-info H I NC, std.length Args L, L >= NC, !,
   std.split-at NC Args Cons Rest,

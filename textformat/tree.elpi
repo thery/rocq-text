@@ -349,7 +349,9 @@ scan-at T P Rest _ "]" Frames Is :-
 % text of both
 pred closing-class i:string, o:string, o:string.
 closing-class Rest Class Close :-
+  % lint: allow R2 -- the reader of the text format: the class after a closing ]
   rex.match "^.{[.][A-Za-z]+}" Rest, !,
+  % lint: allow R2 -- the reader of the text format: the class after a closing ]
   rex.replace "^.{[.]\\([A-Za-z]+\\)}.*" "\\1" Rest Class,
   Close is "]{." ^ Class ^ "}".
 closing-class _ "" "]".

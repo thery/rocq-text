@@ -112,6 +112,7 @@ declared-maths Scope D E :-
 pred is-declaration i:string, i:string.
 is-declaration "var" _ :- !.
 is-declaration "" F :- binder-formula F, !, fail.
+% lint: known K5 R7
 is-declaration "" F :- rex.match "^ *[A-Za-z_][A-Za-z0-9_' ]* *:[^:=]" F, !.
 is-declaration "" F :- definition-declaration F.
 
@@ -124,12 +125,14 @@ binder-formula F :-
 % [definition-declaration D]: D is a definition, name := term (or name :
 % type := term)
 pred definition-declaration i:string.
+% lint: known K5 R7
 definition-declaration D :- rex.match "^ *[A-Za-z_][A-Za-z0-9_']* *\\(:[^=]*\\)?:=" D.
 
 % [definition-parts D Name Body]: the name and the body of the
 % definition D (its type, if it is given, is left out: the body's is used)
 pred definition-parts i:string, o:string, o:string.
 definition-parts D Name Body :-
+  % lint: known K5 R7
   rex.replace "^ *\\([A-Za-z_][A-Za-z0-9_']*\\).*" "\\1" D Name,
   rex.replace "^[^=]*:=" "" D Body.
 
@@ -214,6 +217,7 @@ term-maths (app [X | Args]) M :- name X, !,
   variable-maths X V, function-maths V Args M.
 term-maths (sort S) M :- !, sort-maths S M.
 term-maths T M :- constant-head T G Args, !, constant-maths G Args M.
+% lint: allow R6 -- the terms that the table and the forms above do not cover are written as Rocq's text, upright (documented at rocq-text)
 term-maths T M :- rocq-text T M.
 
 % [constant-head T G Args]: T is the constant G (universe polymorphic or
@@ -242,14 +246,18 @@ pred numeral i:term, o:typeset.
 numeral T M :-
   (T = global (indc _) ; T = app [global _ | _]),
   coq.term->string T S,
+  % lint: known K6 R1
   rex.match "^(?-?[0-9]+\\([.][0-9]+\\)?)?\\(%[A-Za-z_]+\\)?$" S,
+  % lint: known K6 R1
   rex.replace "%.*\\|[()]" "" S N,
+  % lint: known K6 R1
   if (rex.match "^-" N) (M = typeset (mnum N) 35 signed) (atom (mnum N) M).
 
 % [rocq-text T M]: Rocq's text of T, upright: the printing of a term
 % that the table and the forms above do not cover, on one line
 pred rocq-text i:term, o:typeset.
 rocq-text T (typeset (mtext S) L unsigned) :-
+  % lint: allow R1 -- Rocq's text on one line: Rocq's printer breaks long lines, the spaces are normalised
   coq.term->string T S0, rex.replace "[ \n]+" " " S0 S, rocq-text-level L.
 
 % [sort-maths S M]: a sort (Prop, Set, Type), as Rocq writes it, upright
