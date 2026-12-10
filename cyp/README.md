@@ -385,8 +385,6 @@ compiled library, never in a file loaded with `Load`: a lemma proved by
 Example: [examples/rules_demo.md](examples/rules_demo.md) with
 [examples/rules_demo.elpi](examples/rules_demo.elpi) proves its three
 nodes; without the rule file, `lra` proves only one.
-A larger case study, a floating-point paper with a library of lemmas and
-shared rules, is kept in a private branch.
 
 ## Declaring justification words
 

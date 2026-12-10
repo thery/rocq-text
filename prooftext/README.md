@@ -112,8 +112,7 @@ Examples and checks:
   6.4.1),
   `partial.v` (proofs in progress), `reals.v` (two texts on real
   numbers, with fractions, powers, square roots and absolute values, for
-  the formulas in mathematics of their PDF): the texts in `examples/` (87
-  with those of a private case study, kept in a private branch, 82 here);
+  the formulas in mathematics of their PDF): the texts in `examples/` (82);
 - `multilingual.v`: 12 of them in each of the other languages of the
   lexicon (`examples/fr`, `it`, `de`, `nl`, `ru`, `zh`, `ar`, `ko`, `la`);
 - `typst_examples.v`: ten texts in Typst, for their PDFs (`examples-typst/`,

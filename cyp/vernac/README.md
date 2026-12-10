@@ -231,7 +231,6 @@ defines `square_pos`
 ([square_pos.v](square_pos.v)); `"{.claim} by *monotonicity*{.just}"` gives
 a formula its class and the node a justification ([named_v.v](named_v.v)).  A false node leaves a condition
 that the Proof block cannot prove ([wrong.v](wrong.v)).
-(A lemma of the private case study has also been written this way.)
 
 ## How it works
 
