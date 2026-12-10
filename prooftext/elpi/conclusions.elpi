@@ -1,6 +1,6 @@
 % prooftext: Every node has its conclusion (the tree of the 2003 paper; the
 % format of proof texts, ../textformat/README.md, "The format"; decision 2
-% of PROPOSAL.md in github.com/thery/coq_tmp, proposal/).
+% of ../../textformat/proposal/PROPOSAL.md).
 % (part of prooftext's writer; the files are loaded in the order of ExtractText.v)
 %
 % A line is a node of the proof (a list item) when its text has tags.  A

@@ -33,11 +33,7 @@ Proofs written as text, read and written by Rocq.  Three opam packages:
   tutorial: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md).
 
 cyp and prooftext both use textformat and lexicon, and not each other (a text
-written by prooftext can be checked by cyp: `prooftext/cyprun.sh`).  These parts
-were developed in [coq_tmp](https://github.com/thery/coq_tmp), where
-prooftext/ was named xtext/ (logical name XText) and textformat/ was
-named prooftext/ (logical name ProofText), and moved
-here with their history."""
+written by prooftext can be checked by cyp: `prooftext/cyprun.sh`)."""
 
 build: [make "-j%{jobs}%" "cyp"]
 install: [make "install" "PART=cyp"]

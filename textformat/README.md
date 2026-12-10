@@ -59,7 +59,7 @@ those of the converter between the two styles, `bash convert_check.sh`
 
 A proof text is the tree of the 2003 paper (§2.2, its tags `p`, `c`, `h`,
 `v`, `n`, `f`, `j`), written in Markdown.  Its proposal, with the paper's
-examples in both syntaxes, is [PROPOSAL.md](https://github.com/thery/coq_tmp/blob/main/proposal/PROPOSAL.md) (in coq_tmp).
+examples in both syntaxes, is [PROPOSAL.md](proposal/PROPOSAL.md).
 
 ```markdown
 ---
@@ -794,7 +794,7 @@ the web page starts with only their switches on.
 
 `sh textformat/gallery.sh OUT` makes the web page and the PDF of each text
 of the repository, and an index (the published gallery,
-https://thery.github.io/coq_tmp/txt/).  It first writes the Typst source
+https://thery.github.io/rocq-text/txt/).  It first writes the Typst source
 of every text, then compiles each page with its links, given on the
 command line (`pdf.sh --links`, Typst's `--input links=...`, the
 template's `page-links`), above the text: the index, the same text in the

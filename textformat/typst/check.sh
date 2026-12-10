@@ -142,9 +142,8 @@ html "$out/half_le.checked.typ" "formula claim" "formula hyp" "formula var" \
   "mark ok" "mark ko" "message ko" "number"
 html "$out/check_maths.typ"
 
-# the proposal's examples are in coq_tmp (proposal/examples): $PROPOSAL_DIR,
-# default ../coq_tmp/proposal next to this repository; left out when absent
-pdir=${PROPOSAL_DIR:-$repo/../coq_tmp/proposal}
+# the proposal's examples: textformat/proposal/examples
+pdir=$repo/textformat/proposal
 if [ -d "$pdir/examples" ]; then
 echo "7. the two syntaxes (the proposal's examples, structured and free)"
 mkdir -p "$out/syntaxes"
@@ -173,7 +172,7 @@ typ=$out/syntaxes/praeclarum.free.typ
 grep -q '#node("1.1")' "$typ" && ! grep -q 'steps((' "$typ" \
   || { echo "FAIL praeclarum.free: not written as paragraphs and spans"; exit 1; }
 echo "ok   a free text is paragraphs with spans"
-else echo "7. SKIPPED: no proposal examples ($pdir; set PROPOSAL_DIR to coq_tmp/proposal)"; fi
+else echo "7. SKIPPED: no proposal examples ($pdir)"; fi
 
 echo "8. the round: prooftext's text, checked by cyp, then its PDF"
 cyp=$repo/cyp/_build/default/bin/cyp.exe

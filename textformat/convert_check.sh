@@ -15,9 +15,7 @@
 #     line numbers left out: the fields first and last, and "line N" in
 #     the messages) is that of C1 and of C2.
 # Then the twins written by hand in the other style (the examples of the
-# proposal, in coq_tmp: proposal/examples, found in $PROPOSAL_DIR, default
-# coq_tmp next to this repository, ../coq_tmp/proposal; left out, and said so,
-# when absent;
+# proposal, textformat/proposal/examples;
 # ../cyp/tutorial/ch08_*): the converted text compared with its twin.
 # Prints the counts; the details in the log (the last line says where).
 # Needs: the cyp library compiled and the driver built (../cyp/README.md),
@@ -33,10 +31,10 @@ exe=${CYP_EXE:-$root/cyp/_build/default/bin/cyp.exe}
 ulimit -v 8000000
 tmp=$(mktemp -d) || exit 2
 # the texts are read from src: links to cyp, prooftext and the proposal
-pdir=${PROPOSAL_DIR:-$root/../coq_tmp/proposal}
+pdir=$root/textformat/proposal
 mkdir -p "$tmp/src"; ln -s "$root/cyp" "$tmp/src/cyp"; ln -s "$root/prooftext" "$tmp/src/prooftext"
 if [ -d "$pdir/examples" ]; then ln -s "$(cd "$pdir" && pwd)" "$tmp/src/proposal"
-else echo "convert_check: no proposal examples ($pdir): the texts and twins of the proposal are left out (set PROPOSAL_DIR)"; fi
+else echo "convert_check: no proposal examples ($pdir): the texts and twins of the proposal are left out"; fi
 log=$tmp/convert_check.log
 Q="-Q $root/lexicon Lexicon -Q $here TextFormat"
 (cd "$here" && rocq c $Q Convert.v) || exit 1

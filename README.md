@@ -32,11 +32,7 @@ Proofs written as text, read and written by Rocq.  Three opam packages:
   tutorial: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md).
 
 cyp and prooftext both use textformat and lexicon, and not each other (a text
-written by prooftext can be checked by cyp: `prooftext/cyprun.sh`).  These parts
-were developed in [coq_tmp](https://github.com/thery/coq_tmp), where
-prooftext/ was named xtext/ (logical name XText) and textformat/ was
-named prooftext/ (logical name ProofText), and moved
-here with their history.
+written by prooftext can be checked by cyp: `prooftext/cyprun.sh`).
 
 ## Meta
 
@@ -88,10 +84,9 @@ The test scripts run in the current opam switch; set `OPAM_SWITCH`
 (`make install`: all three).  Without installing, cyp is run with
 `CYP_LIB=$PWD/cyp/vernac` (see [cyp/README.md](cyp/README.md)).
 
-Two tests also use the examples of the proposal of the format, which stay
-in coq_tmp (`proposal/examples`): they look for them in `$PROPOSAL_DIR`,
-by default `../coq_tmp/proposal` next to this repository, and leave them
-out, saying so, when they are absent.
+Two tests also use the examples of the proposal of the format
+([textformat/proposal/PROPOSAL.md](textformat/proposal/PROPOSAL.md), its
+examples in `textformat/proposal/examples`).
 
 ## The web site
 

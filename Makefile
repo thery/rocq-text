@@ -5,7 +5,7 @@
 #
 #   make                 the three parts (from the sources, one repository)
 #   make textformat | prooftext | cyp
-#   make test-fast       the tests that need no Typst nor coq_tmp (run by the CI)
+#   make test-fast       the tests that need no Typst (run by the CI)
 #   make test            the tests of all parts (current opam switch or OPAM_SWITCH, see README.md)
 #   make install PART=textformat|prooftext|cyp   (default: all three; BINDIR for cyp)
 #   make lint            ad hoc code signatures (tools/lint), part of test-fast
@@ -46,7 +46,7 @@ test-fast: all lint
 	bash cyp/extract_check.sh
 	sh cyp/tutorial/check.sh
 
-# test-fast, then the converter (on the proposal's texts too, ../coq_tmp) and
+# test-fast, then the converter (on the proposal's texts too) and
 # Typst (typst, qpdf); prooftext's example files compiled in place for them
 test: test-fast
 	# the texts with other switches (examples-NAME/) written afresh and compared
