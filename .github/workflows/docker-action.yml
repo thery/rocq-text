@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: coq-community/docker-coq-action@v1
         with:
-          opam_file: '.'  # the three packages (edited after generation: the templates know one opam file)
+          opam_file: '.'  # the two packages (edited after generation: the templates know one opam file)
           custom_image: ${{ matrix.image }}
           # the repository is mounted as root, the build runs as the image's
           # user (uid 1000): chown before opam reads the repository (git ls-files)

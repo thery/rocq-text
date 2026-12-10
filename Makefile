@@ -1,13 +1,12 @@
-# rocq-text: three opam packages (see README.md and meta.yml)
-#   rocq-textformat  lexicon/ (Lexicon) and textformat/ (TextFormat)
-#   rocq-prooftext      prooftext/ (ProofText)            needs rocq-textformat
-#   rocq-cyp        cyp/vernac/ (CypV), cyp   needs rocq-textformat
+# rocq-text: two opam packages (see README.md and meta.yml)
+#   rocq-prooftext  lexicon/ (Lexicon), textformat/ (TextFormat), prooftext/ (ProofText)
+#   rocq-cyp        cyp/vernac/ (CypV), cyp   needs rocq-prooftext (only lexicon and textformat)
 #
 #   make                 the three parts (from the sources, one repository)
 #   make textformat | prooftext | cyp
 #   make test-fast       the tests that need no Typst (run by the CI)
 #   make test            the tests of all parts (current opam switch or OPAM_SWITCH, see README.md)
-#   make install PART=textformat|prooftext|cyp   (default: all three; BINDIR for cyp)
+#   make install PART=prooftext|cyp   (default: both; BINDIR for cyp; PART=prooftext installs lexicon and textformat too)
 #   make lint            ad hoc code signatures (tools/lint), part of test-fast
 #   make clean
 ROCQ = rocq c
@@ -67,7 +66,7 @@ install-textformat:
 	cd lexicon && $(call install_files,$(USERCONTRIB)/Lexicon,*.elpi)
 	cd textformat && $(call install_files,$(USERCONTRIB)/TextFormat,*.elpi Tactics.v Tactics.vo Tactics.glob Convert.v Convert.vo Typst.v Typst.vo)
 
-install-prooftext:
+install-prooftext: install-textformat
 	cd prooftext && $(call install_files,$(USERCONTRIB)/ProofText,ExtractText.v ExtractText.vo ExtractText.glob ArithReals.v ArithReals.vo ArithReals.glob elpi/*.elpi)
 
 install-cyp:

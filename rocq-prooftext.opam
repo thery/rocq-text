@@ -13,33 +13,32 @@ license: "LGPL-2.1-only"
 
 synopsis: "Generating text for Rocq: prooftext, a proof term written as text"
 description: """
-Proofs written as text, read and written by Rocq.  Three opam packages:
+Proofs written as text, read and written by Rocq.  Two opam packages:
 
-- `rocq-textformat` ([lexicon/](lexicon/README.md) and
-  [textformat/](textformat/README.md), logical names `Lexicon` and
-  `TextFormat`): the words of proof texts in ten languages, and the format
-  of proof texts (a proof as a Markdown file, its formulas in Rocq
-  syntax), its reader and writer, the tactics a text may name, the PDF
-  and web page (Typst), the converter between the two styles;
+- `rocq-prooftext` ([lexicon/](lexicon/README.md),
+  [textformat/](textformat/README.md) and [prooftext/](prooftext/README.md),
+  logical names `Lexicon`, `TextFormat` and `ProofText`): the words of
+  proof texts in ten languages, and the format of proof texts (a proof as
+  a Markdown file, its formulas in Rocq syntax), its reader and writer,
+  the tactics a text may name, the PDF and web page (Typst), the converter
+  between the two styles; and the command `ExtractText foo.`, which
+  writes the proof term of `foo` as a proof text, after *Extracting Text
+  from Proofs* (Coscoy, Kahn, Théry, TLCA 1995) and Y. Coscoy's thesis
+  (2000); tutorial: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md);
 - `rocq-cyp` ([cyp/](cyp/README.md), logical name `CypV`, and the
   program `cyp`): reads a proof text and checks it step by step in Rocq,
   writing it back with ✅ / ❌ on each step, after *Colouring proofs: a
   lightweight approach to adding formal structure to proofs* (UITP 2003);
-  tutorial: [cyp/TUTORIAL.md](cyp/TUTORIAL.md);
-- `rocq-prooftext` ([prooftext/](prooftext/README.md), logical name `ProofText`): the
-  command `ExtractText foo.`, which writes the proof term of `foo` as a
-  proof text, after *Extracting Text from Proofs* (Coscoy, Kahn, Théry,
-  TLCA 1995) and Y. Coscoy's thesis (2000);
-  tutorial: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md).
+  tutorial: [cyp/TUTORIAL.md](cyp/TUTORIAL.md).
 
-cyp and prooftext both use textformat and lexicon, and not each other (a text
-written by prooftext can be checked by cyp: `prooftext/cyprun.sh`)."""
+rocq-cyp uses only the text format of rocq-prooftext (textformat/ and
+lexicon/), not its extraction of texts from proofs (a text written by
+prooftext can be checked by cyp: `prooftext/cyprun.sh`)."""
 
 build: [make "-j%{jobs}%" "prooftext"]
 install: [make "install" "PART=prooftext"]
 depends: [
   "rocq-core" {(>= "9.2")}
-  "rocq-textformat" {= version}
   "rocq-elpi" {(>= "3.7.0")}
   "rocq-itauto" {(>= "9.2")}
   "rocq-stdlib" 

@@ -109,7 +109,7 @@ let textformat () =
 
 (* the load paths of the libraries: those of a build of the repository when
    CYP_LIB is set, none when it is not (the libraries installed by opam,
-   rocq-cyp and rocq-textformat, are found by Rocq in user-contrib) *)
+   rocq-cyp and rocq-prooftext, are found by Rocq in user-contrib) *)
 let lib_flags () =
   if Sys.getenv_opt "CYP_LIB" = None then []
   else [ "-Q"; cyp_lib (); "CypV"; "-Q"; lexicon (); "Lexicon"; "-Q"; textformat (); "TextFormat" ]
