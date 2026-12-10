@@ -41,6 +41,7 @@ depends: [
   "rocq-core" {(>= "9.2")}
   "dune" {>= "3.0"}
   "rocq-textformat" {= version}
+  "rocq-prooftext" {= version}
   "rocq-elpi" {(>= "3.7.0")}
   "rocq-itauto" {(>= "9.2")}
   "rocq-stdlib" 

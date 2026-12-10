@@ -59,6 +59,11 @@ dependencies:
   description: |-
     `rocq-textformat` (this repository: lexicon and textformat)
 - opam:
+    name: rocq-prooftext
+    version: '{= version}'
+  description: |-
+    `rocq-prooftext` (this repository: prooftext)
+- opam:
     name: rocq-elpi
     version: '{(>= "3.7.0")}'
   description: |-
