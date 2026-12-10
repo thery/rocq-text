@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rocq-text</title>
+<style>
+:root { --bg: #fdfdfb; --fg: #1d1d1b; --muted: #6b6b66; --link: #1f5fa8; --rule: #e3e3dc; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #17181a; --fg: #e8e8e3; --muted: #9a9a94; --link: #7fb2ee; --rule: #33343a; }
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif;
+       max-width: 44rem; margin: 2rem auto; padding: 0 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: .3rem; }
+h2 { font-size: 1.15rem; margin: 1.8rem 0 .2rem; }
+p.intro, span.what { color: var(--muted); }
+ul { list-style: none; padding: 0; }
+li { padding: .7rem 0; border-top: 1px solid var(--rule); }
+a { color: var(--link); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+span.what { display: block; }
+span.what a { font-weight: 400; }
+</style></head><body>
+<h1>rocq-text</h1>
+<p class="intro">Generating text for Rocq: proofs written as text, checked step by step,
+and text written from Rocq proofs.  Sources:
+<a href="https://github.com/thery/rocq-text">github.com/thery/rocq-text</a>.</p>
+
+<h2>The gallery</h2>
+<ul>
+  <li><a href="txt/index.html">Proof texts</a>
+    <span class="what">Each text as a web page (its formulas as mathematics) and a PDF:
+    the texts written by prooftext from Rocq proofs, in ten languages, the same checked by cyp,
+    and cyp's own examples, checked.</span></li>
+</ul>
+
+<h2>The parts</h2>
+<ul>
+  <li><a href="https://github.com/thery/rocq-text/blob/main/prooftext/README.md">prooftext</a>
+    <span class="what"><code>ExtractText foo.</code> writes the proof term of <code>foo</code> as a text,
+    after <i>Extracting Text from Proofs</i> (Coscoy, Kahn, Théry, TLCA 1995) and Y. Coscoy's thesis.</span></li>
+  <li><a href="https://github.com/thery/rocq-text/blob/main/cyp/README.md">cyp</a>
+    <span class="what">A proof written in Markdown, checked step by step by Rocq;
+    tutorial: <a href="https://github.com/thery/rocq-text/blob/main/cyp/TUTORIAL.md">TUTORIAL.md</a>.</span></li>
+  <li><a href="https://github.com/thery/rocq-text/blob/main/textformat/README.md">textformat</a> and <a href="https://github.com/thery/rocq-text/blob/main/lexicon/README.md">lexicon</a>
+    <span class="what">The format of proof texts, their PDF and web pages, and their words in ten languages,
+    shared by prooftext and cyp.</span></li>
+</ul>
+</body></html>
