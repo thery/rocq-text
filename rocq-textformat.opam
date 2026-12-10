@@ -4,7 +4,7 @@
 
 opam-version: "2.0"
 maintainer: "thery@sophia.inria.fr"
-version: "dev"
+version: "1.0.0"
 
 homepage: "https://github.com/thery/rocq-text"
 dev-repo: "git+https://github.com/thery/rocq-text.git"

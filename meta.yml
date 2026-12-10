@@ -40,6 +40,7 @@ maintainers:
   nickname: thery
 
 opam-file-maintainer: thery@sophia.inria.fr
+opam-file-version: 1.0.0
 
 supported_coq_versions:
   text: '9.2 or later'
