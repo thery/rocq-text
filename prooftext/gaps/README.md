@@ -43,7 +43,7 @@ constructor.
 
 ## The test sets (2026-11-18)
 
-The 77 English texts of `examples/` (the private ones excluded), written
+The 77 English texts of `examples/`, written
 in two modes: default (`guarded`, `all`: the texts of `examples/`) and
 maximal (`#[contraction="maximal", selection="thesis"]`).  prooftext
 writes in each header `by: tauto | congruence | lia | firstorder | auto`;
