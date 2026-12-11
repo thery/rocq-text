@@ -12,27 +12,30 @@ Follow the instructions on https://github.com/coq-community/templates to regener
 
 
 
-Proofs written as text, read and written by Rocq.  Two opam packages:
+Proofs written as text, read and written by Rocq.
 
-- `rocq-prooftext` ([lexicon/](lexicon/README.md),
-  [textformat/](textformat/README.md) and [prooftext/](prooftext/README.md),
-  logical names `Lexicon`, `TextFormat` and `ProofText`): the words of
-  proof texts in ten languages, and the format of proof texts (a proof as
-  a Markdown file, its formulas in Rocq syntax), its reader and writer,
-  the tactics a text may name, the PDF and web page (Typst), the converter
-  between the two styles; and the command `ExtractText foo.`, which
-  writes the proof term of `foo` as a proof text, after *Extracting Text
-  from Proofs* (Coscoy, Kahn, Théry, TLCA 1995) and Y. Coscoy's thesis
-  (2000); tutorial: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md);
-- `rocq-cyp` ([cyp/](cyp/README.md), logical name `CypV`, and the
-  program `cyp`): reads a proof text and checks it step by step in Rocq,
-  writing it back with ✅ / ❌ on each step, after *Colouring proofs: a
-  lightweight approach to adding formal structure to proofs* (UITP 2003);
-  tutorial: [cyp/TUTORIAL.md](cyp/TUTORIAL.md).
+- **prooftext**: the command `ExtractText foo.` writes the proof of `foo`
+  as a readable text, in ten languages, after *Extracting Text from
+  Proofs* (Coscoy, Kahn, Théry, TLCA 1995).
+- **cyp**: checks a proof written as text, step by step in Rocq, and
+  writes it back with ✅ or ❌ on each step, after *Colouring proofs: a
+  lightweight approach to adding formal structure to proofs* (Théry,
+  UITP 2003).
 
-rocq-cyp uses only the text format of rocq-prooftext (textformat/ and
-lexicon/), not its extraction of texts from proofs (a text written by
-prooftext can be checked by cyp: `prooftext/cyprun.sh`).
+Try them:
+
+- live demos in the browser:
+  [prooftext](https://thery.github.io/rocq-web/?example=prooftext) and
+  [cyp](https://thery.github.io/rocq-web/?example=cyp);
+- tutorials: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md) and
+  [cyp/TUTORIAL.md](cyp/TUTORIAL.md);
+- the gallery of proof texts, as web pages and PDFs:
+  https://thery.github.io/rocq-text/txt/.
+
+Two opam packages: `rocq-prooftext` (prooftext, with the format of proof
+texts in [textformat/](textformat/README.md) and its words in
+[lexicon/](lexicon/README.md)) and `rocq-cyp` ([cyp/](cyp/README.md)),
+which uses the text format of rocq-prooftext.
 
 ## Meta
 
@@ -50,7 +53,9 @@ package rocq-itauto)
   - for cyp's program: OCaml and [dune](https://dune.build); for the PDF
 and web pages: [Typst](https://typst.app) 0.15 and qpdf
 - Rocq/Coq namespace: `CypV, ProofText, TextFormat, Lexicon`
-- Related publication(s): none
+- Related publication(s):
+  - *Extracting Text from Proofs*, Y. Coscoy, G. Kahn, L. Théry, TLCA 1995 (LNCS 902)
+  - *Colouring proofs: a lightweight approach to adding formal structure to proofs*, L. Théry, UITP 2003
 
 ## Building and tests
 
