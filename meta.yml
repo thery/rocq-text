@@ -29,7 +29,12 @@ description: |-
     <a href="https://thery.github.io/rocq-web/?example=cyp"><img src="images/demo-cyp.png" width="80%" alt="cyp in the browser (rocq-web)"></a>
 
   - tutorials: [prooftext/TUTORIAL.md](prooftext/TUTORIAL.md) and
-    [cyp/TUTORIAL.md](cyp/TUTORIAL.md)
+    [cyp/TUTORIAL.md](cyp/TUTORIAL.md), also step by step in the browser
+    ([prooftext](https://thery.github.io/rocq-web/?example=prooftext-tutorial),
+    [cyp](https://thery.github.io/rocq-web/?example=cyp-tutorial&file=tutorial.v))
+
+    <a href="https://thery.github.io/rocq-web/?example=cyp-tutorial&file=tutorial.v"><img src="images/tutorial-cyp.png" width="80%" alt="The cyp tutorial in the browser (rocq-web)"></a>
+
   - the gallery of proof texts, as web pages and PDFs:
     https://thery.github.io/rocq-text/txt/, for instance a proof written as
     text by prooftext and a text checked by cyp, with ✔ and ✘ on its steps
