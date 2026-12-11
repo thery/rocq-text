@@ -32,6 +32,13 @@ Try them:
 - the gallery of proof texts, as web pages and PDFs:
   https://thery.github.io/rocq-text/txt/.
 
+<a href="https://thery.github.io/rocq-text/txt/prooftext/drinker.html"><img src="images/prooftext-drinker.png" width="32%" alt="A proof written as text by prooftext (the gallery)"></a>
+<a href="https://thery.github.io/rocq-text/txt/cyp/errors_demo.checked.html"><img src="images/cyp-errors-demo.png" width="32%" alt="A text checked by cyp, step by step (the gallery)"></a>
+<a href="https://thery.github.io/rocq-web/?example=cyp"><img src="images/demo-cyp.png" width="32%" alt="cyp in the browser (rocq-web)"></a>
+
+*Left: a proof written as text by prooftext. Middle: a text checked by cyp,
+with ✔ and ✘ on its steps. Right: the demo in the browser. Click to open.*
+
 Two opam packages: `rocq-prooftext` (prooftext, with the format of proof
 texts in [textformat/](textformat/README.md) and its words in
 [lexicon/](lexicon/README.md)) and `rocq-cyp` ([cyp/](cyp/README.md)),
